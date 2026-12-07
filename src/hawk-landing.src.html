@@ -463,7 +463,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
             <h3>Istanbul</h3>
             <p class="lead">Istanbul is the most detailed area, a 72 km square of real satellite imagery draped over the city's real hills; the altitude readout is above sea level, with height above the ground shown below 2,500 ft. Land at Istanbul Airport (IST), Sabiha Gökçen (SAW), Atatürk (ISL) or the short strip at Samandıra (SMD). Fly the Bosphorus past the 15 July Martyrs, Fatih Sultan Mehmet and Yavuz Sultan Selim bridges; you can fly under them, but the decks, ramps and towers are solid. Look for Hagia Sophia, the Blue Mosque, Galata Tower, the Maiden's Tower, the Çamlıca tower and the Levent, Maslak and Ataşehir skylines. The map shows the same imagery.</p>
             <h3>Aerobatics</h3>
-            <p class="lead">The aircraft flies like a fighter: roll it inverted, loop it, pull a 9 g turn. Climb to 8,000 ft at full power and over 350 kt first — you will punch through the cumulus deck around 4,000–6,000 ft (whiteout inside, then a clear breakout above the tops), with thin cirrus much higher. A full-stick loop from 400 kt takes about 16 s. Pull too hard when slow and it stalls; hard turns bleed speed fast.</p>
+            <p class="lead">The aircraft flies like a fighter: roll it inverted, loop it, pull a 9 g turn. Climb to 8,000 ft at full power and over 350 kt first — you will punch through the cumulus deck around 4,000–6,000 ft (whiteout inside, then a clear breakout above the tops into a deeper blue sky), with thin cirrus much higher. The sky is a live atmosphere (Rayleigh / Mie): it warms at dusk, shows stars at night, and darkens toward space as you climb. A full-stick loop from 400 kt takes about 16 s. Pull too hard when slow and it stalls; hard turns bleed speed fast.</p>
             <h3>Controls</h3>
           <dl class="keys">
             <dt>↓ ↑ / S W</dt><dd>Pull back (nose up) / push forward (nose down), as in flight sims <button type="button" class="chip" id="chipInv" aria-pressed="false" style="margin-left:6px;padding:1px 6px;font-size:11px">Arcade pitch (↑ nose up)</button></dd>
@@ -1180,11 +1180,10 @@ function addDetail(mat,slot,o){const d=DET[slot];o=o||{};
 {const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(12,12,12),new THREE.MeshBasicMaterial({color:new THREE.Color(0.5,0.6,0.75),side:THREE.BackSide})));
  const L=(w,h,x,y,z,rx,ry,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);es.add(m);};
  L(6,2,0,5.9,0,PI/2,0,new THREE.Color(7,7,7));L(8,1.5,0,-5.9,0,PI/2,0,new THREE.Color(0.3,0.35,0.2));scene.environment=pm.fromScene(es,0.04).texture;pm.dispose();}
-// sky
+// sky dome (procedural atmosphere is installed once HDR helpers and time-of-day uniforms exist below)
 const SUN=new THREE.Vector3(-3000,5000,2000).normalize(),SUNOFF=new THREE.Vector3(-300,500,200);
-const skyMesh=new THREE.Mesh(new THREE.SphereGeometry(40000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color(0x2a5f9e)},hor:{value:new THREE.Color(0xd2dde6)},sun:{value:SUN}},
-  vertexShader:'varying vec3 vP;void main(){vP=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p.xyww;}',
-  fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 sun;varying vec3 vP;void main(){vec3 d=normalize(vP);float h=d.y;float t=pow(clamp(h,0.0,1.0),0.5);vec3 c=mix(hor,top,t);if(h<0.0)c=mix(hor,vec3(0.55,0.6,0.62),clamp(-h*4.0,0.0,1.0));float s=max(dot(d,sun),0.0);c+=vec3(1.0,0.92,0.75)*(pow(s,800.0)*4.0+pow(s,24.0)*0.25);gl_FragColor=vec4(c,1.0);}'}));
+const SKYU={alt:{value:0},above:{value:0}};
+const skyMesh=new THREE.Mesh(new THREE.SphereGeometry(42000,64,32),new THREE.MeshBasicMaterial({color:0x6a93c0,side:THREE.BackSide,depthWrite:false,fog:false}));
 skyMesh.frustumCulled=false;skyMesh.renderOrder=-1;scene.add(skyMesh);
 // sun flare: a soft bloom on the sun and faint ghosts mirrored across the view when looking toward it, drawn over the finished
 // image; it fades toward the screen edge, inside cloud and at dusk, and is off at night
@@ -1255,15 +1254,65 @@ function renderMain(){
   m=POST.mOut;m.uniforms.src.value=POST.rt.texture;m.uniforms.blm.value=U[0].texture;m.uniforms.str.value=POST.str;postPass(m,null);}
 function setPost(on){on=!!on&&POST.want&&renderer.capabilities.isWebGL2;if(on===POST.on)return;POST.on=on;POST.scan=0;
   if(!on&&POST.rt){POST.rt.dispose();POST.down.forEach(r=>r.dispose());POST.up.forEach(r=>r.dispose());POST.rt=null;POST.w=0;}}
-/* time of day: day, dusk and night tint the sky photo, haze, clouds and reflections, dim the sun and sky light, show stars,
+/* time of day: day, dusk and night retune the atmosphere, haze, clouds and reflections, dim the sun and sky light, show stars,
    light the city windows and backlight the cockpit legends; runway and aircraft lights grow brighter with darkness */
 let tod=0;const TODK=[0,0.55,1],TODU={tint:{value:new THREE.Color(1,1,1)},night:{value:0}},ENVS={},CKPLATES=[];let CITYM=null,CITYM2=null;
+const SUN_AZ=(0.593-0.5)*2*PI; // matches the Poly Haven panorama's sun bearing
+function setSunElev(elDeg){const el=elDeg*DEG;SUN.set(cos(SUN_AZ)*cos(el),sin(el),sin(SUN_AZ)*cos(el));SUNOFF.copy(SUN).multiplyScalar(600);}
 function applyTOD(){const k=TODK[tod],seg=(a,b,c)=>k<0.55?lerp(a,b,k/0.55):lerp(b,c,(k-0.55)/0.45),segC=(a,b,c)=>k<0.55?new THREE.Color(a).lerp(new THREE.Color(b),k/0.55):new THREE.Color(b).lerp(new THREE.Color(c),(k-0.55)/0.45);
-  TODU.night.value=k;GLU.uNight.value=k;TODU.tint.value.copy(segC(0xffffff,0xd8907a,0x161c2c));
-  if(scene.fog)scene.fog.color.copy(segC(0xa8c2e6,0x9a7a72,0x0a0e18));
-  sun.intensity=seg(2.8,1.0,0.07);sun.color.copy(segC(0xfff4e2,0xffa868,0x8090ff));hemi.intensity=seg(0.2,0.14,0.045);hemi.color.copy(segC(0xd6e6ff,0xc8988a,0x34446e));hemi.groundColor.copy(segC(0x8a7c66,0x3a2e28,0x06080c));
-  renderer.toneMappingExposure=seg(1.0,0.95,1.2);if(ENVS.day)scene.environment=k<0.3?ENVS.day:k<0.8?ENVS.dusk:ENVS.night;
-  if(CITYM)CITYM.emissiveIntensity=seg(0,0.35,1.25);if(CITYM2)CITYM2.emissiveIntensity=seg(0,0.35,1.25);CKPLATES.forEach(m=>m.emissive.setHex(k>0.5?0x6a5c48:k>0.2?0x2a241c:0x000000));}
+  TODU.night.value=k;GLU.uNight.value=k;TODU.tint.value.copy(segC(0xffffff,0xffc09a,0x6a7aa0));
+  // sun elevation: high day, on the horizon at dusk, below at night (atmosphere handles the colour shift)
+  setSunElev(seg(42,4,-14));
+  if(scene.fog)scene.fog.color.copy(segC(0xa8c2e6,0xc4886a,0x0a0e18));
+  sun.intensity=seg(2.8,1.15,0.07);sun.color.copy(segC(0xfff4e2,0xff9a58,0x8090ff));hemi.intensity=seg(0.22,0.16,0.045);hemi.color.copy(segC(0xd6e6ff,0xffb090,0x34446e));hemi.groundColor.copy(segC(0x8a7c66,0x4a3228,0x06080c));
+  renderer.toneMappingExposure=seg(1.0,1.05,1.15);if(ENVS.day)scene.environment=k<0.3?ENVS.day:k<0.8?ENVS.dusk:ENVS.night;
+  if(CITYM)CITYM.emissiveIntensity=seg(0,0.35,1.25);if(CITYM2)CITYM2.emissiveIntensity=seg(0,0.35,1.25);CKPLATES.forEach(m=>m.emissive.setHex(k>0.5?0x6a5c48:k>0.2?0x2a241c:0x000000));
+  if(SKYU.fogC)SKYU.fogC.value.copy(scene.fog.color);}
+/* Atmospheric sky: Rayleigh blue + Mie sun glow, optical depth from view angle and altitude, warm dusk limb, night stars.
+   Replaces the old equirectangular photo dome so climbing changes the sky (deeper blue above the haze, near-black at height). */
+{SKYU.fogC={value:scene.fog.color.clone()};
+ const U={sun:{value:SUN},fogC:SKYU.fogC,tint:TODU.tint,night:TODU.night,alt:SKYU.alt,above:SKYU.above,invOn:POST.inv,invExp:POST.expo};
+ skyMesh.material.dispose();
+ skyMesh.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:U,
+  vertexShader:'varying vec3 vP;void main(){vP=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p.xyww;}',
+  fragmentShader:`${INVTM}
+    uniform vec3 sun;uniform vec3 fogC;uniform vec3 tint;uniform float night;uniform float alt;uniform float above;
+    varying vec3 vP;
+    const vec3 betaR=vec3(5.8e-6,13.5e-6,33.1e-6);
+    const vec3 betaM=vec3(2.0e-5);
+    float phaseR(float mu){return 0.0596831*(1.0+mu*mu);}
+    float phaseM(float mu,float g){float g2=g*g;return 0.1193662*(1.0-g2)*(1.0+mu*mu)/pow(max(1e-4,1.0+g2-2.0*g*mu),1.5);}
+    float path(float cy,float h){float r=max(0.02,cy+0.15*sqrt(max(cy,0.0)));return exp(-max(h,0.0)/8500.0)/r;}
+    void main(){
+      vec3 d=normalize(vP);float cy=d.y;float mu=dot(d,sun);float sunY=sun.y;
+      float h=max(alt,0.0);float dens=exp(-h/8500.0);float densHi=exp(-h/12000.0);
+      dens=mix(dens,dens*0.55,above);densHi=mix(densHi,densHi*0.4,above);
+      float pView=path(max(cy,0.0),h);
+      // scale scattering into displayable HDR ranges; zenith bias keeps overhead bluer than the haze belt
+      vec3 ray=betaR*2.6e5*phaseR(mu)*pView*dens;
+      vec3 mie=betaM*9.0e4*phaseM(mu,0.78)*pView*densHi;
+      vec3 day=ray*(0.55+0.45*smoothstep(-0.05,0.75,cy))+mie;
+      // soft exposure curve so the sky never blows to flat white near the horizon
+      day=1.0-exp(-day*1.15);
+      float hor=smoothstep(0.28,-0.02,cy);
+      day=mix(day,fogC*vec3(1.02,1.04,1.06),hor*clamp(0.5+0.4*dens,0.35,0.92));
+      float lowSun=smoothstep(0.38,-0.02,sunY);float sunSide=pow(max(mu,0.0),7.0);
+      vec3 dusk=mix(vec3(0.45,0.22,0.38),vec3(1.2,0.52,0.18),sunSide);
+      day=mix(day,mix(day,dusk,0.7)*1.05,lowSun*(0.4+0.5*hor));
+      day=mix(day,vec3(0.18,0.14,0.38),lowSun*(1.0-sunSide)*smoothstep(-0.02,0.55,cy)*0.5);
+      float disc=smoothstep(0.99955,0.99996,mu);float corona=pow(max(mu,0.0),160.0)*1.1+pow(max(mu,0.0),18.0)*0.22;
+      day+=vec3(1.0,0.93,0.8)*(disc*36.0+corona)*(1.0-night)*smoothstep(-0.1,0.06,sunY);
+      if(cy<0.0)day=mix(fogC*0.5,vec3(0.16,0.18,0.2),clamp(-cy*3.0,0.0,1.0));
+      float space=smoothstep(3500.0,16000.0,h);
+      day=mix(day,mix(day*vec3(0.5,0.62,0.98),vec3(0.008,0.012,0.035),space),space*smoothstep(0.04,0.75,cy));
+      vec3 nightCol=mix(fogC*0.15,vec3(0.015,0.02,0.045),smoothstep(-0.05,0.8,cy));
+      if(cy>0.02){vec3 sd=floor(d*900.0);float rh=fract(sin(dot(sd,vec3(12.9898,78.233,37.719)))*43758.5453);
+        float star=step(0.99935,rh)*smoothstep(0.02,0.35,cy);nightCol+=vec3(0.85,0.9,1.0)*star*(0.55+0.45*fract(rh*17.0));}
+      float band=exp(-pow((d.y-0.15)*4.0,2.0))*exp(-pow(d.x*1.2+d.z*0.4,2.0))*0.04;nightCol+=vec3(0.35,0.4,0.55)*band;
+      vec3 c=mix(day,nightCol,smoothstep(0.25,0.85,night))*tint;
+      c=invTM(c,1.2);
+      gl_FragColor=linearToOutputTexel(vec4(max(c,0.0),1.0));
+    }`});}
 /* Cumulus deck + thin high cirrus, built the way classic flight simulators do it: each cloud is a cluster of soft camera-facing
    puffs with a flat base and a domed top, brighter on the sun side and greyer underneath. The main deck sits around 4,000–6,000 ft
    so a climb punches through it (whiteout inside, then a clear breakout above the tops). Sparse cirrus sits much higher and does
@@ -1335,30 +1384,16 @@ function updateClouds(now,dt){const cam=camera.position,w=SCEN[scen].wind,R=CLD.
   for(let i=0;i<n;i++){const j=ord[i];P[i*3]=CLD.px[j*3];P[i*3+1]=CLD.px[j*3+1];P[i*3+2]=CLD.px[j*3+2];Q[i*4]=CLD.pp[j*4];Q[i*4+1]=CLD.pp[j*4+1];Q[i*4+2]=CLD.pp[j*4+2];Q[i*4+3]=CLD.pp[j*4+3];}
   CLD.aPos.needsUpdate=true;CLD.aPar.needsUpdate=true;CLD.mesh.geometry.instanceCount=n;CLD.mat.uniforms.fogC.value.copy(scene.fog.color);}
 loadTex(MOB?'sky_m.jpg':'sky.jpg',t=>{t.anisotropy=1;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;
-  // sun position in the panorama (u 0.593, 42° up) becomes the light direction
-  const az=(0.593-0.5)*2*PI,el=42*DEG;SUN.set(cos(az)*cos(el),sin(el),sin(az)*cos(el));SUNOFF.copy(SUN).multiplyScalar(600);
+  // visible sky is procedural; the photo is only used for environment reflections on paint and water
+  setSunElev(42);
   scene.fog.color.setRGB(0.66,0.76,0.90);scene.fog.near=8000;scene.fog.far=230000;CLD.fogN=8000;CLD.fogF=230000;
-  skyMesh.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{map:{value:t},fogC:{value:scene.fog.color},tint:TODU.tint,night:TODU.night,sun:{value:SUN},invOn:POST.inv,invExp:POST.expo},
-    vertexShader:'varying vec3 vP;void main(){vP=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p.xyww;}',
-    fragmentShader:`${INVTM}uniform sampler2D map;uniform vec3 fogC;uniform vec3 tint;uniform float night;uniform vec3 sun;varying vec3 vP;
-      void main(){vec3 d=normalize(vP);float u=atan(d.z,d.x)/6.2831853+0.5;float v=asin(clamp(d.y,-1.0,1.0))/3.14159265+0.5;
-        vec3 c=invTM(texture2D(map,vec2(u,max(v,0.503))).rgb*tint,0.95);
-        if(invOn>0.5){float s=max(dot(d,sun),0.0);c+=tint*vec3(1.0,0.93,0.82)*(pow(s,9000.0)*90.0+pow(s,600.0)*2.5+pow(s,40.0)*0.35)*(1.0-night);}
-        #ifdef TONE_MAPPING
-        vec3 f=toneMapping(fogC);
-        #else
-        vec3 f=fogC;
-        #endif
-        c=mix(c,f,smoothstep(0.035,-0.012,d.y));
-        if(night>0.45&&d.y>0.02){vec3 sd=floor(d*720.0);float h=fract(sin(dot(sd,vec3(12.9898,78.233,37.719)))*43758.5453);c+=vec3(0.9,0.93,1.0)*step(0.9992,h)*smoothstep(0.02,0.3,d.y)*(night-0.45)*1.8;}
-        gl_FragColor=linearToOutputTexel(vec4(c,1.0));}`});
+  if(SKYU.fogC)SKYU.fogC.value.copy(scene.fog.color);
   const env=t.clone();env.mapping=THREE.EquirectangularReflectionMapping;env.needsUpdate=true;const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(env).texture;pm.dispose();env.dispose();ENVS.day=scene.environment;
   // darker copies of the sky for dusk and night reflections (same size, so swapping them never rebuilds shaders)
   for(const [k,tc] of [['dusk','rgb(190,128,104)'],['night','rgb(14,16,26)']]){const cv=document.createElement('canvas');cv.width=t.image.width;cv.height=t.image.height;const g=cv.getContext('2d');g.drawImage(t.image,0,0);g.globalCompositeOperation='multiply';g.fillStyle=tc;g.fillRect(0,0,cv.width,cv.height);
     const ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;ct.mapping=THREE.EquirectangularReflectionMapping;const pm2=new THREE.PMREMGenerator(renderer);ENVS[k]=pm2.fromEquirectangular(ct).texture;pm2.dispose();ct.dispose();}
-  hemi.intensity=0.2;hemi.color.setHex(0xd6e6ff);hemi.groundColor.setHex(0x8a7c66);sun.intensity=2.8;sun.color.setHex(0xfff4e2);renderer.toneMappingExposure=1.0;
+  hemi.intensity=0.22;hemi.color.setHex(0xd6e6ff);hemi.groundColor.setHex(0x8a7c66);sun.intensity=2.8;sun.color.setHex(0xfff4e2);renderer.toneMappingExposure=1.0;
   PHOTO.sky=true;clouds.forEach(c=>{c.visible=false;});applyTOD();
-  // moving clouds: a second dome of procedural cumulus that drifts with the scenario wind (and a slow base drift), over the photo sky
 });
 const hemi=new THREE.HemisphereLight(0xcfe0ff,0x3a4a2a,0.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,1.7);sun.position.set(-3000,5000,2000);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:4096,MOB?1024:4096);
@@ -3268,7 +3303,8 @@ function frame(now){
   if(camMode==='cockpit'&&ndMode==='cam'){ck.eoT=(ck.eoT||0)+1;if(ck.eoT%(MOB?4:3)===1){renderEO();drawEOOverlay(now);}}PERF.m('eo');
   if(SAT.far){SAT.far.position.x=camera.position.x;SAT.far.position.z=camera.position.z;}if((now/500|0)!==FINE.tick){FINE.tick=now/500|0;fineWatch();}if((now/1000|0)!==patchWatch.t){patchWatch.t=now/1000|0;patchWatch();}
   {const R=MOB?11000:22000;for(const c of cityChunks)c.m.visible=camera.position.distanceTo(c.c)<R+c.r;}PERF.m('stream');if(osmCity)osmCity.tick(now);PERF.m('city');
-  skyMesh.position.copy(camera.position);updateClouds(now,dtFrame);clouds.forEach(c=>{c.position.x+=SCEN[scen].wind[0]*0.3*dt;});PERF.m('clouds');renderMain();renderFlare(dt);PERF.m('render');
+  skyMesh.position.copy(camera.position);SKYU.alt.value=camera.position.y;SKYU.above.value=CLD.above||0;
+  updateClouds(now,dtFrame);clouds.forEach(c=>{c.position.x+=SCEN[scen].wind[0]*0.3*dt;});PERF.m('clouds');renderMain();renderFlare(dt);PERF.m('render');
   {const m=!$('title').hidden;if(m!==frame.menu){frame.menu=m;$('app').classList.toggle('menu',m);}}
   updateHUD(dt);updateRunwaySymbol();drawCombatOverlay();PERF.m('hud');if(ipol){ac.pos.copy(PHYS.real);ac.Q.copy(PHYS.realQ);}if((now/100|0)%2===0)drawMap();PERF.m('map');updatePanel(dt);renderLever();PERF.m('panel');PERF.end(pf0,now);
 }

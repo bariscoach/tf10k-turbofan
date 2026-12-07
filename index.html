@@ -473,7 +473,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
             <h3>Istanbul</h3>
             <p class="lead">Istanbul is the most detailed area, a 72 km square of real satellite imagery draped over the city's real hills; the altitude readout is above sea level, with height above the ground shown below 2,500 ft. Land at Istanbul Airport (IST), Sabiha Gökçen (SAW), Atatürk (ISL) or the short strip at Samandıra (SMD). Fly the Bosphorus past the 15 July Martyrs, Fatih Sultan Mehmet and Yavuz Sultan Selim bridges; you can fly under them, but the decks, ramps and towers are solid. Look for Hagia Sophia, the Blue Mosque, Galata Tower, the Maiden's Tower, the Çamlıca tower and the Levent, Maslak and Ataşehir skylines. The map shows the same imagery.</p>
             <h3>Aerobatics</h3>
-            <p class="lead">The aircraft flies like a fighter: roll it inverted, loop it, pull a 9 g turn. Climb to 8,000 ft at full power and over 350 kt first. A full-stick loop from 400 kt takes about 16 s. Pull too hard when slow and it stalls; hard turns bleed speed fast.</p>
+            <p class="lead">The aircraft flies like a fighter: roll it inverted, loop it, pull a 9 g turn. Climb to 8,000 ft at full power and over 350 kt first — you will punch through the cumulus deck around 4,000–6,000 ft (whiteout inside, then a clear breakout above the tops), with thin cirrus much higher. A full-stick loop from 400 kt takes about 16 s. Pull too hard when slow and it stalls; hard turns bleed speed fast.</p>
             <h3>Controls</h3>
           <dl class="keys">
             <dt>↓ ↑ / S W</dt><dd>Pull back (nose up) / push forward (nose down), as in flight sims <button type="button" class="chip" id="chipInv" aria-pressed="false" style="margin-left:6px;padding:1px 6px;font-size:11px">Arcade pitch (↑ nose up)</button></dd>
@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-11-19 03:40 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-07 01:43 UTC</div>
     </aside>
   </main>
 </div>
@@ -1569,20 +1569,23 @@ function applyTOD(){const k=TODK[tod],seg=(a,b,c)=>k<0.55?lerp(a,b,k/0.55):lerp(
   sun.intensity=seg(2.8,1.0,0.07);sun.color.copy(segC(0xfff4e2,0xffa868,0x8090ff));hemi.intensity=seg(0.2,0.14,0.045);hemi.color.copy(segC(0xd6e6ff,0xc8988a,0x34446e));hemi.groundColor.copy(segC(0x8a7c66,0x3a2e28,0x06080c));
   renderer.toneMappingExposure=seg(1.0,0.95,1.2);if(ENVS.day)scene.environment=k<0.3?ENVS.day:k<0.8?ENVS.dusk:ENVS.night;
   if(CITYM)CITYM.emissiveIntensity=seg(0,0.35,1.25);if(CITYM2)CITYM2.emissiveIntensity=seg(0,0.35,1.25);CKPLATES.forEach(m=>m.emissive.setHex(k>0.5?0x6a5c48:k>0.2?0x2a241c:0x000000));}
-/* Cumulus clouds, built the way classic flight simulators do it: each cloud is a cluster of soft camera-facing puffs with a flat
-   base and a domed top, brighter on the sun side and greyer underneath. Clouds are scattered around the aircraft and recycled as it
-   moves, drift with the wind, hide in the haze with distance, and can be flown through (puffs thin out close to the eye and the view
-   whites out inside a cloud). */
-const CLD={R:MOB?32000:46000,n:MOB?38:96,list:[],N:0,tick:0,drift:new THREE.Vector2(),white:0};
+/* Cumulus deck + thin high cirrus, built the way classic flight simulators do it: each cloud is a cluster of soft camera-facing
+   puffs with a flat base and a domed top, brighter on the sun side and greyer underneath. The main deck sits around 4,000–6,000 ft
+   so a climb punches through it (whiteout inside, then a clear breakout above the tops). Sparse cirrus sits much higher and does
+   not white out. Clouds recycle around the aircraft, drift with the wind and fade into the haze with distance. */
+const CLD={R:MOB?26000:34000,n:MOB?52:120,list:[],N:0,tick:0,drift:new THREE.Vector2(),white:0,above:0,deck:1400,tops:2200,fogN:8000,fogF:230000};
 {let sd=977;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
  // puff texture: a lumpy soft blob
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
  for(let i=0;i<26;i++){const an=rnd()*2*PI,rr=Math.sqrt(rnd())*30,x=64+cos(an)*rr,y=64+sin(an)*rr,r=20+rnd()*22;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,0.20)');gr.addColorStop(0.6,'rgba(255,255,255,0.08)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);}
  const tex=new THREE.CanvasTexture(c);
- for(let i=0;i<CLD.n;i++){const W=900+rnd()*rnd()*3200,H=W*(0.32+rnd()*0.3),np=Math.round((MOB?9:15)+W/260+rnd()*6),puffs=[];
-   for(let k=0;k<np;k++){const an=rnd()*2*PI,rr=Math.pow(rnd(),0.7)*W/2,x=cos(an)*rr,z=sin(an)*rr*0.8,prof=1-Math.pow(rr/(W/2),2),y=rnd()*H*prof,size=W*(0.3+rnd()*0.26)*(0.75+0.5*prof);
-     const nx=x/(W/2),ny=(y/H)*2-0.6,nz=z/(W/2),nl=Math.hypot(nx,ny,nz)||1;puffs.push({x,y:y+size*0.22,z,size,n:[nx/nl,ny/nl,nz/nl],hf:y/H,rot:rnd()*6.28});}
-   CLD.list.push({hx:(rnd()*2-1)*CLD.R,hz:(rnd()*2-1)*CLD.R,base:1500+rnd()*700,W,H,puffs,x:0,y:0,z:0});CLD.N+=np;}
+ const nCu=Math.round(CLD.n*0.82);
+ for(let i=0;i<CLD.n;i++){const cir=i>=nCu;const W=cir?2400+rnd()*3200:850+rnd()*rnd()*2800,H=W*(cir?0.07+rnd()*0.05:0.38+rnd()*0.34),np=Math.round((cir?(MOB?5:8):(MOB?10:16))+W/(cir?520:240)+rnd()*5),puffs=[];
+   for(let k=0;k<np;k++){const an=rnd()*2*PI,rr=Math.pow(rnd(),cir?0.55:0.7)*W/2,x=cos(an)*rr,z=sin(an)*rr*(cir?1.1:0.8),prof=1-Math.pow(rr/(W/2),2),y=rnd()*H*prof,size=W*(cir?0.42+rnd()*0.3:0.3+rnd()*0.26)*(0.75+0.5*prof);
+     const nx=x/(W/2),ny=(y/H)*2-0.6,nz=z/(W/2),nl=Math.hypot(nx,ny,nz)||1;puffs.push({x,y:y+size*(cir?0.08:0.22),z,size,n:[nx/nl,ny/nl,nz/nl],hf:y/H,rot:rnd()*6.28});}
+   // cumulus deck ~4,100–5,600 ft ASL; cirrus ~28,000–36,000 ft
+   CLD.list.push({hx:(rnd()*2-1)*CLD.R,hz:(rnd()*2-1)*CLD.R,base:cir?8500+rnd()*2500:1250+rnd()*450,W,H,puffs,cir,x:0,y:0,z:0});CLD.N+=np;}
+ CLD.nCu=nCu;CLD.nCi=CLD.n-nCu;
  const geo=new THREE.InstancedBufferGeometry();const q=new THREE.PlaneGeometry(1,1);geo.index=q.index;geo.setAttribute('position',q.attributes.position);geo.setAttribute('uv',q.attributes.uv);
  CLD.aPos=new THREE.InstancedBufferAttribute(new Float32Array(CLD.N*3),3);CLD.aPar=new THREE.InstancedBufferAttribute(new Float32Array(CLD.N*4),4);CLD.aPos.setUsage(THREE.DynamicDrawUsage);CLD.aPar.setUsage(THREE.DynamicDrawUsage);
  geo.setAttribute('iPos',CLD.aPos);geo.setAttribute('iPar',CLD.aPar);
@@ -1611,16 +1614,27 @@ const CLD={R:MOB?32000:46000,n:MOB?38:96,list:[],N:0,tick:0,drift:new THREE.Vect
 }
 function updateClouds(now,dt){const cam=camera.position,w=SCEN[scen].wind,R=CLD.R,wrap=(v,c)=>c+((((v-c)+R)%(2*R))+2*R)%(2*R)-R;
   CLD.drift.x+=(w[0]*2.2+5)*dt;CLD.drift.y+=(w[2]*2.2+2)*dt;
-  const cover=SCEN[scen].cloud??0.5,show=Math.round(CLD.list.length*clamp(cover*1.5,0.25,1));
-  // cloud centres (recycled around the camera) and how deep the eye is inside the nearest one
-  let inside=0;for(let i=0;i<CLD.list.length;i++){const c=CLD.list[i];c.x=wrap(c.hx+CLD.drift.x,cam.x);c.z=wrap(c.hz+CLD.drift.y,cam.z);c.y=c.base;c.on=i<show;
-    if(c.on){const dx=(cam.x-c.x)/(c.W*0.5),dz=(cam.z-c.z)/(c.W*0.42),dy=(cam.y-(c.y+c.H*0.45))/(c.H*0.62),d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<1)inside=max(inside,1-d);}}
-  CLD.white+=(clamp(inside*2.2,0,0.93)-CLD.white)*(1-exp(-dt/0.35));
+  // denser deck than the scenario cover alone: climbing through should feel like punching a real layer
+  const cover=SCEN[scen].cloud??0.5,showCu=Math.round(CLD.nCu*clamp(cover*1.85,0.45,1)),showCi=Math.round(CLD.nCi*clamp(0.55+cover*0.5,0.4,1));
+  // cloud centres (recycled around the camera) and how deep the eye is inside the nearest cumulus
+  let inside=0,deckLo=1e9,deckHi=-1e9,nCuOn=0,nCiOn=0;
+  for(let i=0;i<CLD.list.length;i++){const c=CLD.list[i];c.x=wrap(c.hx+CLD.drift.x,cam.x);c.z=wrap(c.hz+CLD.drift.y,cam.z);c.y=c.base;
+    if(c.cir){c.on=nCiOn++<showCi;}else{c.on=nCuOn++<showCu;if(c.on){deckLo=min(deckLo,c.y);deckHi=max(deckHi,c.y+c.H);}}
+    if(c.on&&!c.cir){const dx=(cam.x-c.x)/(c.W*0.48),dz=(cam.z-c.z)/(c.W*0.4),dy=(cam.y-(c.y+c.H*0.42))/(c.H*0.58),d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<1)inside=max(inside,1-d);}}
+  if(deckHi>deckLo){CLD.deck=deckLo;CLD.tops=deckHi;}
+  CLD.white+=(clamp(inside*2.4,0,0.95)-CLD.white)*(1-exp(-dt/0.28));
+  // breakout: once above the deck tops, haze thins so the carpet of cloud tops reads against clear sky
+  const aboveT=clamp((cam.y-(CLD.tops+120))/700,0,1)*(1-CLD.white);
+  CLD.above+=(aboveT-CLD.above)*(1-exp(-dt/0.8));
+  if(PHOTO.sky&&scene.fog){scene.fog.near=CLD.fogN*(1+1.6*CLD.above);scene.fog.far=CLD.fogF*(1+0.55*CLD.above);}
   {const v=CLD.veil;v.visible=CLD.white>0.01;if(v.visible){const d=camMode==='cockpit'?6:camera.position.distanceTo(ac.pos)+28;camera.getWorldDirection(_v1);v.position.copy(cam).addScaledVector(_v1,d);v.quaternion.copy(camera.quaternion);v.scale.setScalar(d*6);v.material.opacity=CLD.white;}}
   // puffs are re-sorted back to front four times a second
   if(now-CLD.tick<250)return;CLD.tick=now;const S=SUN;let n=0;
+  // from above the deck, tops wash brighter; from below, bases stay greyer
+  const fromAbove=clamp((cam.y-CLD.deck)/max(200,CLD.tops-CLD.deck),0,1.4);
   for(const c of CLD.list){if(!c.on)continue;for(const p of c.puffs){const x=c.x+p.x,y=c.y+p.y,z=c.z+p.z,k3=n*3,k4=n*4;CLD.px[k3]=x;CLD.px[k3+1]=y;CLD.px[k3+2]=z;
-      CLD.pp[k4]=p.size;CLD.pp[k4+1]=clamp(0.42+0.38*(p.n[0]*S.x+p.n[1]*S.y+p.n[2]*S.z)+0.3*p.hf,0,1);CLD.pp[k4+2]=p.rot;CLD.pp[k4+3]=1;
+      const lit=0.42+0.38*(p.n[0]*S.x+p.n[1]*S.y+p.n[2]*S.z)+0.3*p.hf+(c.cir?0.18:0.22*fromAbove*p.hf)-0.16*(1-fromAbove)*(1-p.hf);
+      CLD.pp[k4]=p.size;CLD.pp[k4+1]=clamp(lit,0,1);CLD.pp[k4+2]=p.rot;CLD.pp[k4+3]=c.cir?0.55:1;
       const dx=x-cam.x,dy=y-cam.y,dz=z-cam.z;CLD.dist[n]=dx*dx+dy*dy+dz*dz;CLD.order[n]=n;n++;}}
   const ord=CLD.order.subarray(0,n);ord.sort((a,b)=>CLD.dist[b]-CLD.dist[a]);const P=CLD.aPos.array,Q=CLD.aPar.array;
   for(let i=0;i<n;i++){const j=ord[i];P[i*3]=CLD.px[j*3];P[i*3+1]=CLD.px[j*3+1];P[i*3+2]=CLD.px[j*3+2];Q[i*4]=CLD.pp[j*4];Q[i*4+1]=CLD.pp[j*4+1];Q[i*4+2]=CLD.pp[j*4+2];Q[i*4+3]=CLD.pp[j*4+3];}
@@ -1628,7 +1642,7 @@ function updateClouds(now,dt){const cam=camera.position,w=SCEN[scen].wind,R=CLD.
 loadTex(MOB?'sky_m.jpg':'sky.jpg',t=>{t.anisotropy=1;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;
   // sun position in the panorama (u 0.593, 42° up) becomes the light direction
   const az=(0.593-0.5)*2*PI,el=42*DEG;SUN.set(cos(az)*cos(el),sin(el),sin(az)*cos(el));SUNOFF.copy(SUN).multiplyScalar(600);
-  scene.fog.color.setRGB(0.66,0.76,0.90);scene.fog.near=8000;scene.fog.far=230000;
+  scene.fog.color.setRGB(0.66,0.76,0.90);scene.fog.near=8000;scene.fog.far=230000;CLD.fogN=8000;CLD.fogF=230000;
   skyMesh.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{map:{value:t},fogC:{value:scene.fog.color},tint:TODU.tint,night:TODU.night,sun:{value:SUN},invOn:POST.inv,invExp:POST.expo},
     vertexShader:'varying vec3 vP;void main(){vP=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p.xyww;}',
     fragmentShader:`${INVTM}uniform sampler2D map;uniform vec3 fogC;uniform vec3 tint;uniform float night;uniform vec3 sun;varying vec3 vP;
@@ -2458,12 +2472,13 @@ function updateVapor(dt){
       for(let i=0;i<n;i++)puff(p0.clone().lerp(p1,(i+1)/n),new THREE.Vector3((Math.random()-0.5)*0.3,(Math.random()-0.5)*0.3,(Math.random()-0.5)*0.3),0.45+0.35*I,0.35,1.1+1.0*I,0.3*I,0xffffff);}}
   vapor.prev=tips;}
 /* ================= Virtual cockpit (as if a pilot sat in the nose) ================= */
-const EYE=new THREE.Vector3(0,1.27,-3.9);
+// eye a little high and aft of the HUD glass for a fighter-style over-the-nose sight picture
+const EYE=new THREE.Vector3(0,1.34,-3.82);
 const cockpit=new THREE.Group();cockpit.position.copy(EYE);cockpit.visible=false;drone.add(cockpit);
 // default cockpit field of view: a little narrower on short game views (13-14 inch laptops), which makes the HUD and displays bigger
-const ckFov=()=>Hh<700?60:Hh<900?64:74;
-const CKP=-0.17;const ck={headY:0,headP:CKP,fov:74,drag:null,t:1,was:false,autoP:0,eoT:0,eoDist:0,eoLos:0,eoLock:false,glance:false,glP:0};
-if(MOB)ck.headP=-0.26;
+const ckFov=()=>Hh<700?58:Hh<900?62:70;
+const CKP=-0.12;const ck={headY:0,headP:CKP,fov:70,drag:null,t:1,was:false,autoP:0,eoT:0,eoDist:0,eoLos:0,eoLock:false,glance:false,glP:0};
+if(MOB)ck.headP=-0.22;
 const ckTex={};
 const DS=MOB?1:2; // display canvas scale: drawing code works in 512-unit space, canvases are 512*DS
 // fine surface grain shared by the cockpit's painted and moulded parts (a bump map, so light catches it)
@@ -3160,21 +3175,31 @@ function updateCamera(dt){
   const aero=B?clamp(max((abs(a.phi)-50*DEG)/(40*DEG),(abs(a.theta)-40*DEG)/(30*DEG)),0,1):0;
   camUpT.copy(up).lerp(B?B.u:up,aero);if(camUpT.lengthSq()<1e-4)camUpT.copy(B.u);camUpT.normalize();camUp.lerp(camUpT,1-exp(-dt/0.25)).normalize();
   let want,look;
-  if(camMode==='chase'){const f=B&&aero>0?dir.clone().lerp(B.f,aero).normalize():dir;want=a.pos.clone().addScaledVector(f,-20).addScaledVector(camUp,5.2);look=a.pos.clone().addScaledVector(f,30);want.y=max(want.y,gnd(want.x,want.z)+2.2);}
+  if(camMode==='chase'){
+    // pull back and up with speed so high-speed passes and climbs keep the whole airframe in frame
+    const f=B&&aero>0?dir.clone().lerp(B.f,aero).normalize():dir,spd=clamp((a.ias||a.V/KT)/260,0.55,1.75),back=22*spd,lift=4.6+2.4*(spd-0.55);
+    const lookF=a.va&&a.V>8?dir.clone().lerp(a.va.clone().normalize(),0.45).normalize():f;
+    want=a.pos.clone().addScaledVector(f,-back).addScaledVector(camUp,lift);look=a.pos.clone().addScaledVector(lookF,28+12*spd).addScaledVector(camUp,0.8);
+    want.y=max(want.y,gnd(want.x,want.z)+2.2);}
   else if(camMode==='nose'){const f=B?B.f:dir,u=B?B.u:up;want=a.pos.clone().addScaledVector(f,7.9).addScaledVector(u,0.35);look=want.clone().addScaledVector(f,200);}
   else if(camMode==='cockpit'){
     // the head rides on the neck like a damped spring: it sinks under g, leans away from sideways force, moves back when the
     // aircraft accelerates, and overshoots a little when the load changes
-    {const M=ac.mot||{nz:1,ny:0,nx:0},H=ck.hd||(ck.hd={x:new THREE.Vector3(),v:new THREE.Vector3()});const tg=_mv.set(clamp(-0.035*M.ny,-0.06,0.06),clamp(-0.016*(M.nz-1),-0.13,0.05),clamp(0.03*M.nx,-0.05,0.05));
-     const w=13,z=0.55,hh=min(dt,0.033);for(let i=0;i<2;i++){H.v.addScaledVector(_ma.copy(tg).sub(H.x),w*w*hh/2).addScaledVector(H.v,-2*z*w*hh/2);H.x.addScaledVector(H.v,hh/2);}}
+    {const M=ac.mot||{nz:1,ny:0,nx:0},H=ck.hd||(ck.hd={x:new THREE.Vector3(),v:new THREE.Vector3()});const tg=_mv.set(clamp(-0.04*M.ny,-0.07,0.07),clamp(-0.018*(M.nz-1),-0.14,0.055),clamp(0.034*M.nx,-0.055,0.055));
+     const w=12,z=0.58,hh=min(dt,0.033);for(let i=0;i<2;i++){H.v.addScaledVector(_ma.copy(tg).sub(H.x),w*w*hh/2).addScaledVector(H.v,-2*z*w*hh/2);H.x.addScaledVector(H.v,hh/2);}}
     // collimated HUD: its symbols are focused at infinity, so they move with the eye and stay on the real horizon
     if(ck.hudT)ck.hudT.offset.set(-ck.hd.x.x/0.27,-ck.hd.x.y/0.27);
     drone.updateMatrixWorld(true);const eye=EYE.clone().add(ck.hd.x).applyMatrix4(drone.matrixWorld);camPos.copy(eye);camera.position.copy(eye);
     if(shake>0){const tt=performance.now()/1000;camera.position.x+=(sin(tt*23.1)+sin(tt*37.7))*0.25*shake*0.12;camera.position.y+=(sin(tt*29.3)+sin(tt*41.9))*0.25*shake*0.16;}
-    const q=drone.getWorldQuaternion(new THREE.Quaternion());{const want=(!a.onGround&&a.agl<2500&&abs(ck.headY)<0.6)?clamp(-(a.theta-1*DEG)*0.55,-0.14,0):0;ck.autoP+=(want-ck.autoP)*(1-exp(-dt/1.2));}
+    // light seat buzz from the engine and afterburner, felt more than seen
+    {const tt=performance.now()/1000,buzz=(sim.n1||0)/100*0.004+(sim.ab||0)*0.01;if(buzz>0.0005){camera.position.x+=sin(tt*61.3)*buzz;camera.position.y+=sin(tt*79.1)*buzz*1.2;}}
+    // approach: ease the head down toward the runway; cruise: keep a slight downward bias so the nose stays in the lower frame
+    const q=drone.getWorldQuaternion(new THREE.Quaternion());{const want=(!a.onGround&&a.agl<2500&&abs(ck.headY)<0.6)?clamp(-(a.theta-1*DEG)*0.62,-0.16,0.02):(!a.onGround&&abs(ck.headY)<0.5)?-0.03:0;ck.autoP+=(want-ck.autoP)*(1-exp(-dt/1.1));}
     ck.glP+=((ck.glance?-0.62:0)-ck.glP)*(1-exp(-dt/0.15));
-    camera.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((ck.glance?ck.glP:ck.headP+ck.autoP+ck.glP)+ck.hd.x.y*0.25,ck.glance?0:ck.headY,0,'YXZ')));
-    camera.fov=ck.fov;camera.near=0.03;camera.updateProjectionMatrix();return;}
+    camera.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((ck.glance?ck.glP:ck.headP+ck.autoP+ck.glP)+ck.hd.x.y*0.25,ck.glance?0:ck.headY,ck.hd.x.x*0.35,'YXZ')));
+    // slight FOV tighten at high IAS (tunnel vision) without fighting a manual zoom
+    const fovBias=ck.fovSet?0:clamp(((a.ias||0)-220)/400,0,0.12)*ck.fov;
+    camera.fov=ck.fov-fovBias;camera.near=0.03;camera.updateProjectionMatrix();return;}
   else if(camMode==='inspect'){drone.updateMatrixWorld(true);want=new THREE.Vector3(ck.insp?ck.insp[0]:3.2,ck.insp?ck.insp[1]:-0.9,ck.insp?ck.insp[2]:4.2).applyMatrix4(drone.matrixWorld);look=new THREE.Vector3(ck.insp?ck.insp[3]:1.5,-1.25,ck.insp?ck.insp[4]:2.0).applyMatrix4(drone.matrixWorld);camPos.copy(want);camLook.copy(look);camera.position.copy(want);camera.up.set(0,1,0);camera.fov=40;camera.near=0.05;camera.updateProjectionMatrix();camera.lookAt(look);return;}
   else if(camMode==='flyby'){
     // fly-by: a fixed camera is set down ahead of the aircraft and to one side, watches it pass, then jumps ahead again
@@ -3186,20 +3211,20 @@ function updateCamera(dt){
     want=fb.pos;look=a.pos.clone();}
   else{want=target.ap.tower.clone();look=a.pos.clone();}
   camera.near=1;
-  const k=camMode==='nose'||camMode==='flyby'?1:1-exp(-dt/(a.agl<300?0.3:0.18));camPos.lerp(want,k);camLook.lerp(look,camMode==='nose'?1:camMode==='flyby'?1-exp(-dt/0.06):1-exp(-dt/0.12));
+  const k=camMode==='nose'||camMode==='flyby'?1:1-exp(-dt/(a.agl<300?0.28:0.16));camPos.lerp(want,k);camLook.lerp(look,camMode==='nose'?1:camMode==='flyby'?1-exp(-dt/0.06):1-exp(-dt/0.1));
   camera.position.copy(camPos);
   if(camMode==='chase'){const off=camPos.clone().sub(a.pos),rt=new THREE.Vector3().crossVectors(off,camUp);if(rt.lengthSq()<1e-6)rt.set(1,0,0);rt.normalize();
     off.applyAxisAngle(rt,ORB.pitch).applyAxisAngle(camUp,ORB.yaw).multiplyScalar(ORB.zoom);camera.position.copy(a.pos).add(off);
     camera.position.y=max(camera.position.y,gnd(camera.position.x,camera.position.z)+1.5);
     const ow=clamp(max(abs(ORB.yaw),abs(ORB.pitch))/0.35,0,1);if(ow>0)camLook.lerp(a.pos,ow);
     // the camera dips under g so a hard pull lifts the aircraft in the frame; gusty air shakes it
-    if(a.mot){camera.position.addScaledVector(camUp,-0.3*clamp(a.mot.nz-1,-3,8)*ORB.zoom);}
+    if(a.mot){camera.position.addScaledVector(camUp,-0.35*clamp(a.mot.nz-1,-3,8)*ORB.zoom);}
     if(SCEN[scen].gust&&!a.onGround){const tt=performance.now()/1000,gv=min(1,a.gustV.length()/6);camera.position.x+=(sin(tt*3.1)+sin(tt*5.3))*0.12*gv;camera.position.y+=(sin(tt*2.7)+sin(tt*6.1))*0.1*gv;}}
   if(shake>0){const tt=performance.now()/1000;camera.position.x+=(sin(tt*23.1)+sin(tt*37.7))*0.25*shake;camera.position.y+=(sin(tt*29.3)+sin(tt*41.9))*0.3*shake;}
   // never let a bad value (a zero-length vector, a jump in time) leave the camera stranded: put it back behind the aircraft
   if(!isFinite(camera.position.x+camera.position.y+camera.position.z+camLook.x+camLook.y+camLook.z)){camPos.copy(a.pos).add(new THREE.Vector3(0,8,30));camLook.copy(a.pos);camera.position.copy(camPos);}
   camera.up.set(0,1,0);if(camMode==='chase')camera.up.copy(camUp);
-  if(camMode==='nose'){if(B)camera.up.copy(B.u);else camera.up.set(sin(a.phi)*cos(a.psiB),cos(a.phi),sin(a.phi)*sin(a.psiB));camera.fov=60;}else camera.fov=camMode==='tower'?clamp(30000/max(50,a.pos.distanceTo(want))/ORB.zoom,1.5,70):camMode==='flyby'?clamp(3400/max(20,a.pos.distanceTo(want))/ORB.zoom,2,75):55+5*abLvl;
+  if(camMode==='nose'){if(B)camera.up.copy(B.u);else camera.up.set(sin(a.phi)*cos(a.psiB),cos(a.phi),sin(a.phi)*sin(a.psiB));camera.fov=55;}else camera.fov=camMode==='tower'?clamp(30000/max(50,a.pos.distanceTo(want))/ORB.zoom,1.5,70):camMode==='flyby'?clamp(3400/max(20,a.pos.distanceTo(want))/ORB.zoom,2,75):52+4*abLvl+clamp((a.ias||0)/400,0,3);
   camera.updateProjectionMatrix();camera.lookAt(camLook);
 }
 document.querySelectorAll('.viewbar button').forEach(b=>b.addEventListener('click',()=>{camMode=b.dataset.view;fb.set=false;}));

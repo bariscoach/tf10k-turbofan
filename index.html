@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-07 01:43 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-07 01:46 UTC</div>
     </aside>
   </main>
 </div>
@@ -682,6 +682,11 @@ function step(dt){
     if(s.phase==='start')fft=s.lit?300+220*clamp((s.n2-20)/40,0,1):300;
     else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=520+3080*pow(x,1.6)+520*clamp(n2dot/8,0,1);}
   }
+  // EGT is turbine-exit temperature: driven by core (dry) fuel only. Afterburner fuel is sprayed aft of the turbine, so it must
+  // not shove EGT into the ENG FIRE / EGT HIGH bands when the burner lights.
+  let egtT=ENG.ambient;
+  if(s.lit)egtT=380+0.155*fft+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);
+  else if(s.n2>1)egtT=ENG.ambient+0.15*s.n2;
   // afterburner: past the detent, with the core at full speed, it lights after a short delay; thrust and fuel flow build over
   // about a second (min burner 15 % of the extra thrust, max 100 %) and it drops out at once when the throttle comes back
   {const abCmd=s.phase==='run'&&s.lit&&s.throttle>0.905&&s.n2>97?clamp((s.throttle-0.9)/0.1,0.15,1):0;
@@ -689,9 +694,6 @@ function step(dt){
    s.ab+=((s.abOn?abCmd:0)-s.ab)*(1-exp(-dt/(s.abOn?0.7:0.25)));if(s.ab<1e-3&&!s.abOn)s.ab=0;
    s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
   s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
-  let egtT=ENG.ambient;
-  if(s.lit)egtT=380+0.155*s.ff+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);
-  else if(s.n2>1)egtT=ENG.ambient+0.15*s.n2;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
   const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.3):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
   s.epr=1+0.65*s.thrust/ENG.thrustMax;s.opr=1+(ENG.opr-1)*pow(s.n2/100,2.5);s.p3=14.7*s.opr;s.t3=288*(1+(pow(s.opr,0.2857)-1)/0.85)-273;
@@ -3191,8 +3193,6 @@ function updateCamera(dt){
     if(ck.hudT)ck.hudT.offset.set(-ck.hd.x.x/0.27,-ck.hd.x.y/0.27);
     drone.updateMatrixWorld(true);const eye=EYE.clone().add(ck.hd.x).applyMatrix4(drone.matrixWorld);camPos.copy(eye);camera.position.copy(eye);
     if(shake>0){const tt=performance.now()/1000;camera.position.x+=(sin(tt*23.1)+sin(tt*37.7))*0.25*shake*0.12;camera.position.y+=(sin(tt*29.3)+sin(tt*41.9))*0.25*shake*0.16;}
-    // light seat buzz from the engine and afterburner, felt more than seen
-    {const tt=performance.now()/1000,buzz=(sim.n1||0)/100*0.004+(sim.ab||0)*0.01;if(buzz>0.0005){camera.position.x+=sin(tt*61.3)*buzz;camera.position.y+=sin(tt*79.1)*buzz*1.2;}}
     // approach: ease the head down toward the runway; cruise: keep a slight downward bias so the nose stays in the lower frame
     const q=drone.getWorldQuaternion(new THREE.Quaternion());{const want=(!a.onGround&&a.agl<2500&&abs(ck.headY)<0.6)?clamp(-(a.theta-1*DEG)*0.62,-0.16,0.02):(!a.onGround&&abs(ck.headY)<0.5)?-0.03:0;ck.autoP+=(want-ck.autoP)*(1-exp(-dt/1.1));}
     ck.glP+=((ck.glance?-0.62:0)-ck.glP)*(1-exp(-dt/0.15));

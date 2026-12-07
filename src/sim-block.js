@@ -46,6 +46,11 @@ function step(dt){
     if(s.phase==='start')fft=s.lit?300+220*clamp((s.n2-20)/40,0,1):300;
     else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=520+3080*pow(x,1.6)+520*clamp(n2dot/8,0,1);}
   }
+  // EGT is turbine-exit temperature: driven by core (dry) fuel only. Afterburner fuel is sprayed aft of the turbine, so it must
+  // not shove EGT into the ENG FIRE / EGT HIGH bands when the burner lights.
+  let egtT=ENG.ambient;
+  if(s.lit)egtT=380+0.155*fft+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);
+  else if(s.n2>1)egtT=ENG.ambient+0.15*s.n2;
   // afterburner: past the detent, with the core at full speed, it lights after a short delay; thrust and fuel flow build over
   // about a second (min burner 15 % of the extra thrust, max 100 %) and it drops out at once when the throttle comes back
   {const abCmd=s.phase==='run'&&s.lit&&s.throttle>0.905&&s.n2>97?clamp((s.throttle-0.9)/0.1,0.15,1):0;
@@ -53,9 +58,6 @@ function step(dt){
    s.ab+=((s.abOn?abCmd:0)-s.ab)*(1-exp(-dt/(s.abOn?0.7:0.25)));if(s.ab<1e-3&&!s.abOn)s.ab=0;
    s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
   s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
-  let egtT=ENG.ambient;
-  if(s.lit)egtT=380+0.155*s.ff+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);
-  else if(s.n2>1)egtT=ENG.ambient+0.15*s.n2;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
   const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.3):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
   s.epr=1+0.65*s.thrust/ENG.thrustMax;s.opr=1+(ENG.opr-1)*pow(s.n2/100,2.5);s.p3=14.7*s.opr;s.t3=288*(1+(pow(s.opr,0.2857)-1)/0.85)-273;

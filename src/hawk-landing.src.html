@@ -2724,8 +2724,6 @@ function updateCamera(dt){
     if(ck.hudT)ck.hudT.offset.set(-ck.hd.x.x/0.27,-ck.hd.x.y/0.27);
     drone.updateMatrixWorld(true);const eye=EYE.clone().add(ck.hd.x).applyMatrix4(drone.matrixWorld);camPos.copy(eye);camera.position.copy(eye);
     if(shake>0){const tt=performance.now()/1000;camera.position.x+=(sin(tt*23.1)+sin(tt*37.7))*0.25*shake*0.12;camera.position.y+=(sin(tt*29.3)+sin(tt*41.9))*0.25*shake*0.16;}
-    // light seat buzz from the engine and afterburner, felt more than seen
-    {const tt=performance.now()/1000,buzz=(sim.n1||0)/100*0.004+(sim.ab||0)*0.01;if(buzz>0.0005){camera.position.x+=sin(tt*61.3)*buzz;camera.position.y+=sin(tt*79.1)*buzz*1.2;}}
     // approach: ease the head down toward the runway; cruise: keep a slight downward bias so the nose stays in the lower frame
     const q=drone.getWorldQuaternion(new THREE.Quaternion());{const want=(!a.onGround&&a.agl<2500&&abs(ck.headY)<0.6)?clamp(-(a.theta-1*DEG)*0.62,-0.16,0.02):(!a.onGround&&abs(ck.headY)<0.5)?-0.03:0;ck.autoP+=(want-ck.autoP)*(1-exp(-dt/1.1));}
     ck.glP+=((ck.glance?-0.62:0)-ck.glP)*(1-exp(-dt/0.15));

@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-07 03:12 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-09 23:20 UTC</div>
     </aside>
   </main>
 </div>
@@ -3228,18 +3228,20 @@ function updateCamera(dt){
     want.y=max(want.y,gnd(want.x,want.z)+2.2);}
   else if(camMode==='nose'){const f=B?B.f:dir,u=B?B.u:up;want=a.pos.clone().addScaledVector(f,7.9).addScaledVector(u,0.35);look=want.clone().addScaledVector(f,200);}
   else if(camMode==='cockpit'){
-    // the head rides on the neck like a damped spring: it sinks under g, leans away from sideways force, moves back when the
-    // aircraft accelerates, and overshoots a little when the load changes
-    {const M=ac.mot||{nz:1,ny:0,nx:0},H=ck.hd||(ck.hd={x:new THREE.Vector3(),v:new THREE.Vector3()});const tg=_mv.set(clamp(-0.04*M.ny,-0.07,0.07),clamp(-0.018*(M.nz-1),-0.14,0.055),clamp(0.034*M.nx,-0.055,0.055));
-     const w=12,z=0.58,hh=min(dt,0.033);for(let i=0;i<2;i++){H.v.addScaledVector(_ma.copy(tg).sub(H.x),w*w*hh/2).addScaledVector(H.v,-2*z*w*hh/2);H.x.addScaledVector(H.v,hh/2);}}
+    // the head rides on a well-damped neck spring: sinks under g, leans from sideslip, eases aft under accel —
+    // soft enough that AB spool-up and high-speed flight stay readable (no seat rattle)
+    {const M=ac.mot||{nz:1,ny:0,nx:0},H=ck.hd||(ck.hd={x:new THREE.Vector3(),v:new THREE.Vector3()});
+     const tg=_mv.set(clamp(-0.022*M.ny,-0.04,0.04),clamp(-0.012*(M.nz-1),-0.08,0.035),clamp(0.014*M.nx,-0.028,0.028));
+     const w=9,z=0.92,hh=min(dt,0.033);for(let i=0;i<2;i++){H.v.addScaledVector(_ma.copy(tg).sub(H.x),w*w*hh/2).addScaledVector(H.v,-2*z*w*hh/2);H.x.addScaledVector(H.v,hh/2);}}
     // collimated HUD: its symbols are focused at infinity, so they move with the eye and stay on the real horizon
     if(ck.hudT)ck.hudT.offset.set(-ck.hd.x.x/0.27,-ck.hd.x.y/0.27);
     drone.updateMatrixWorld(true);const eye=EYE.clone().add(ck.hd.x).applyMatrix4(drone.matrixWorld);camPos.copy(eye);camera.position.copy(eye);
-    if(shake>0){const tt=performance.now()/1000;camera.position.x+=(sin(tt*23.1)+sin(tt*37.7))*0.25*shake*0.12;camera.position.y+=(sin(tt*29.3)+sin(tt*41.9))*0.25*shake*0.16;}
+    // cockpit buffet is a faint tremor only (stall / touchdown / rough runway); keep it off the accelerative feel
+    if(shake>0){const tt=performance.now()/1000,s=shake*0.045;camera.position.x+=(sin(tt*23.1)+sin(tt*37.7))*s;camera.position.y+=(sin(tt*29.3)+sin(tt*41.9))*s*1.15;}
     // approach: ease the head down toward the runway; cruise: keep a slight downward bias so the nose stays in the lower frame
     const q=drone.getWorldQuaternion(new THREE.Quaternion());{const want=(!a.onGround&&a.agl<2500&&abs(ck.headY)<0.6)?clamp(-(a.theta-1*DEG)*0.62,-0.16,0.02):(!a.onGround&&abs(ck.headY)<0.5)?-0.03:0;ck.autoP+=(want-ck.autoP)*(1-exp(-dt/1.1));}
     ck.glP+=((ck.glance?-0.62:0)-ck.glP)*(1-exp(-dt/0.15));
-    camera.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((ck.glance?ck.glP:ck.headP+ck.autoP+ck.glP)+ck.hd.x.y*0.25,ck.glance?0:ck.headY,ck.hd.x.x*0.35,'YXZ')));
+    camera.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((ck.glance?ck.glP:ck.headP+ck.autoP+ck.glP)+ck.hd.x.y*0.12,ck.glance?0:ck.headY,ck.hd.x.x*0.18,'YXZ')));
     // slight FOV tighten at high IAS (tunnel vision) without fighting a manual zoom
     const fovBias=ck.fovSet?0:clamp(((a.ias||0)-220)/400,0,0.12)*ck.fov;
     camera.fov=ck.fov-fovBias;camera.near=0.03;camera.updateProjectionMatrix();return;}
@@ -3755,7 +3757,7 @@ function frame(now){
   // hardest pull; drives the head in the cockpit, the chase camera's dip and the vapour
   {const M=ac.mot||(ac.mot={p:ac.pos.clone(),v:new THREE.Vector3(),nz:1,ny:0,nx:0,ok:false});const h=simH;
    if(h===0&&ac.Q&&!LOAD.on){}else if(h>0&&ac.Q&&!LOAD.on){const v=_mv.copy(ac.pos).sub(M.p).divideScalar(h);M.p.copy(ac.pos);const sane=v.lengthSq()<9e4;
-     if(sane&&M.ok){const acc=_ma.copy(v).sub(M.v).divideScalar(h);acc.y+=9.81;const B=bodyAxes(ac),k=1-exp(-dt/0.1);
+     if(sane&&M.ok){const acc=_ma.copy(v).sub(M.v).divideScalar(h);acc.y+=9.81;const B=bodyAxes(ac),k=1-exp(-dt/0.18);
        M.nz+=(clamp(acc.dot(B.u)/9.81,-4,10)-M.nz)*k;M.ny+=(clamp(acc.dot(B.rt)/9.81,-3,3)-M.ny)*k;M.nx+=(clamp(acc.dot(B.f)/9.81,-3,3)-M.nx)*k;}
      M.v.copy(v);M.ok=sane;}else{M.p.copy(ac.pos);M.ok=false;}}
   PERF.m('sim');
@@ -3806,9 +3808,9 @@ function frame(now){
   papiEnds.forEach((q,k)=>{const l=local(q.end,ac.pos);const ang=atan2(ac.pos.y-AC.gearH-q.end.ap.elev,max(1,q.end.aim-l.u))/DEG;const red=ang<[2.5,2.8,3.2,3.5][q.i];papiAttr.setXYZ(k,1,red?0.15:1,red?0.15:1);});papiAttr.needsUpdate=true;
   ac.jolt=(ac.jolt||0)*exp(-dtFrame*6);
   {const gl=$('bGear');gl.classList.toggle('down',ac.gearT>0.97);gl.classList.toggle('transit',ac.gearT>0.03&&ac.gearT<0.97);}
-  // buffet: the airframe shakes as the wing nears the stall
-  const buf=!ac.onGround&&ac.phase==='fly'?clamp((ac.alpha/AC.aStall[ac.flaps|0]-0.82)/0.18,0,1)*0.3*clamp(ac.V/60,0.3,1)+clamp(((ac.mach||0)-0.86)/0.1,0,1)*(1-clamp(((ac.mach||0)-1.02)/0.08,0,1))*0.12:0;
-  shake=buf+(ac.stalled&&!ac.onGround?0.5:0)+(ac.onGround&&ac.V>3?(ac.surf==='grass'?0.18:0.025)*clamp(ac.V/60,0,1):0)+ac.jolt*0.35;
+  // buffet: stall onset and a light transonic cue — not tied to thrust or IAS, so AB / high-speed accel stay steady
+  const buf=!ac.onGround&&ac.phase==='fly'?clamp((ac.alpha/AC.aStall[ac.flaps|0]-0.82)/0.18,0,1)*0.22*clamp(ac.V/60,0.3,1)+clamp(((ac.mach||0)-0.92)/0.08,0,1)*(1-clamp(((ac.mach||0)-1.05)/0.1,0,1))*0.05:0;
+  shake=buf+(ac.stalled&&!ac.onGround?0.4:0)+(ac.onGround&&ac.V>3?(ac.surf==='grass'?0.14:0.012)*clamp(ac.V/60,0,1):0)+ac.jolt*0.28;
   PERF.m('pose');updateCockpit(dt);PERF.m('cockpit');updateCamera(dt);
   // outside views: the engine's pitch rises as the aircraft comes towards the camera and drops as it passes (Doppler), and its
   // loudness follows the distance

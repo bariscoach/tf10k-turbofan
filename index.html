@@ -418,7 +418,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
               <button type="button" class="opt" data-go="help"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12 Q15 9 24 13 Q33 9 42 12 L42 37 Q33 34 24 38 Q15 34 6 37 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 13 L24 38" stroke="currentColor" stroke-width="2.5"/><path d="M11 18 Q15 17 19 18.5 M11 23 Q15 22 19 23.5 M29 18.5 Q33 17 37 18 M29 23.5 Q33 22 37 23" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><b>How to play</b><span>Controls, the cockpit, taking off and landing.</span></button>
             </div>
             <p class="foot">Made by Baris Hiz</p>
-            <p class="foot" style="font-size:10.5px;opacity:.7;margin-top:2px">Istanbul imagery: Sentinel-2 cloudless 2017 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2017), CC BY 4.0 · Terrain: Mapzen terrain tiles (SRTM and other open data) · Runway, bridge and landmark positions © OpenStreetMap contributors · Sky and surface photos: Poly Haven, CC0</p>
+            <p class="foot" style="font-size:10.5px;opacity:.7;margin-top:2px">Istanbul: Sentinel-2 cloudless 2017 by EOX (CC BY 4.0) plus Esri World Imagery close-up tiles · Terrain: Mapzen/SRTM · Runways, bridges and landmarks © OpenStreetMap contributors · Sky and surface photos: Poly Haven, CC0</p>
           </section>
           <section class="scr" id="scrPlay" hidden>
             <button type="button" class="back" data-go="home">← Back</button>
@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-09 23:32 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-09 23:33 UTC</div>
     </aside>
   </main>
 </div>
@@ -1413,7 +1413,7 @@ const PAUSE={on:false};
 const SZ=new Map(),szRO=new ResizeObserver(es=>{for(const e of es)SZ.set(e.target,[e.contentRect.width,e.contentRect.height]);});
 function sizeOf(el){let s=SZ.get(el);if(!s){s=[el.clientWidth,el.clientHeight];SZ.set(el,s);szRO.observe(el);}return s;}
 const ASSET='assets/';const PHOTO={sky:false,ground:0};const procScenery=[];
-const texLoader=new THREE.TextureLoader();
+const texLoader=new THREE.TextureLoader();texLoader.crossOrigin='anonymous';
 // images are decoded off the main thread before use; otherwise the browser decodes a big JPEG in the middle of the frame that
 // first uploads it, and a click or key press that lands then waits for it. img.decode() can stall in a page that isn't painting,
 // so it gets a time limit; tiles use createImageBitmap, which decodes in the background (pixel values untouched, for heights)
@@ -1730,7 +1730,7 @@ const SAT={half:GEO.half,N:3,P:MOB?512:1024,px:[],thumb:document.createElement('
 // relief: lift a ground mesh's vertices to the terrain height (plane local z is world up)
 const ONTERR=[];
 function relief(m){const pa=m.geometry.attributes.position;for(let k=0;k<pa.count;k++)pa.setZ(k,gnd(m.position.x+pa.getX(k),m.position.z-pa.getY(k)));pa.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();}
-function terrainChanged(){SAT.meshes.forEach(relief);BASE.meshes.forEach(relief);procScenery.forEach(o=>{if(o.userData.relief)relief(o);});ONTERR.forEach(g=>{g.position.y=gnd(g.position.x,g.position.z)+(g.userData.dy||0);});if(SAT.ready){plantTrees&&plantTrees();plantCity&&plantCity();}}
+function terrainChanged(){SAT.meshes.forEach(relief);BASE.meshes.forEach(relief);ISTHI.tiles.forEach(t=>{if(t.mesh)relief(t.mesh);});procScenery.forEach(o=>{if(o.userData.relief)relief(o);});ONTERR.forEach(g=>{g.position.y=gnd(g.position.x,g.position.z)+(g.userData.dy||0);});if(SAT.ready){plantTrees&&plantTrees();plantCity&&plantCity();}}
 {const im=new Image();im.onload=()=>{const n=im.width,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,n,n).data,h=new Float32Array(n*n);
    for(let k=0;k<n*n;k++)h[k]=(d[k*4]*256+d[k*4+1])/10;TERR.h=h;TERR.n=n;PHOTO.terrain=true;terrainChanged();};im.src=ASSET+'height.png';}
 {const far=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000),new THREE.MeshStandardMaterial({color:0x0c1e2c,roughness:0.16,metalness:0}));far.rotation.x=-PI/2;far.position.y=-9;far.visible=false;scene.add(far);SAT.far=far;
@@ -1744,6 +1744,28 @@ function terrainChanged(){SAT.meshes.forEach(relief);BASE.meshes.forEach(relief)
    if(++PHOTO.ground===N*N){SAT.ready=true;far.visible=true;addHole(-SAT.half+600,-SAT.half+600,SAT.half-600,SAT.half-600);procScenery.forEach(o=>{o.visible=false;});plantTrees&&plantTrees();plantCity&&plantCity();}});}
 function satAt(x,z){if(abs(x)>=SAT.half||abs(z)>=SAT.half)return null;const N=SAT.N,T=2*SAT.half/N,P=SAT.P,i=min(N-1,Math.floor((x+SAT.half)/T)),j=min(N-1,Math.floor((z+SAT.half)/T)),d=SAT.px[i+j*N];if(!d)return null;
   const u=min(P-1,((x+SAT.half-i*T)/T*P)|0),v=min(P-1,((z+SAT.half-j*T)/T*P)|0);const k=(v*P+u)*4;return [d[k],d[k+1],d[k+2]];}
+// Istanbul close-up: stream Esri World Imagery XYZ tiles over the Sentinel base when flying low inside the 72 km square
+const ISTHI={on:!MOB,tiles:new Map(),loadN:0,maxLoad:MOB?2:4,maxKeep:MOB?24:64,tick:0,z:0,
+  url:(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x};
+function worldToLL(x,z){return{lat:GEO.lat0-z/111320,lon:GEO.lon0+x/(111320*cos(GEO.lat0*DEG))};}
+function llToTile(lat,lon,z){const n=1<<z,x=Math.floor((lon+180)/360*n),latR=lat*DEG,y=Math.floor((1-Math.log(Math.tan(latR)+1/cos(latR))/PI)/2*n);return{x:clamp(x,0,n-1),y:clamp(y,0,n-1)};}
+function tileCorners(z,x,y){const n=1<<z,lon0=x/n*360-180,lon1=(x+1)/n*360-180,latN=Math.atan(Math.sinh(PI*(1-2*y/n)))/DEG,latS=Math.atan(Math.sinh(PI*(1-2*(y+1)/n)))/DEG;const[nwX,nwZ]=ll(latN,lon0),[seX,seZ]=ll(latS,lon1);return{x0:nwX,z0:nwZ,x1:seX,z1:seZ,cx:(nwX+seX)/2,cz:(nwZ+seZ)/2,w:abs(seX-nwX),d:abs(seZ-nwZ)};}
+function dropIstTile(k){const t=ISTHI.tiles.get(k);if(!t)return;if(t.mesh){scene.remove(t.mesh);t.mesh.geometry.dispose();if(t.mesh.material.map)t.mesh.material.map.dispose();t.mesh.material.dispose();t.mesh=null;}ISTHI.tiles.delete(k);}
+function loadIstTile(z,x,y){const k=z+'_'+x+'_'+y;if(ISTHI.tiles.has(k)||ISTHI.loadN>=ISTHI.maxLoad)return;const b=tileCorners(z,x,y);if(max(abs(b.cx),abs(b.cz))>GEO.half+800)return;
+  const t={z,x,y,k,mesh:null,st:1};ISTHI.tiles.set(k,t);ISTHI.loadN++;
+  texLoader.load(ISTHI.url(z,x,y),tex=>{if(!ISTHI.tiles.has(k)){tex.dispose();ISTHI.loadN--;return;}
+    tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=MOB?2:8;tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(b.w,b.d,MOB?2:8,MOB?2:8),new THREE.MeshStandardMaterial({map:tex,roughness:1,metalness:0,envMapIntensity:0.55}));
+    m.rotation.x=-PI/2;m.position.set(b.cx,0.04,b.cz);m.receiveShadow=true;m.renderOrder=1;relief(m);scene.add(m);t.mesh=m;t.st=2;ISTHI.loadN--;},undefined,()=>{ISTHI.tiles.delete(k);ISTHI.loadN--;});}
+function istHiWatch(){if(!ISTHI.on)return;const c=camera.position;if(max(abs(c.x),abs(c.z))>GEO.half+2000){if(ISTHI.tiles.size)[...ISTHI.tiles.keys()].forEach(dropIstTile);return;}
+  const agl=max(40,c.y-(typeof gnd==='function'?gnd(c.x,c.z):0));
+  // zoom by eye height: ~15 m/px at altitude, down to ~2 m/px on approach (Esri aerial)
+  const zWant=agl>12000?0:agl>6000?13:agl>2500?14:agl>900?15:16;ISTHI.z=zWant;if(!zWant){if(ISTHI.tiles.size)[...ISTHI.tiles.keys()].forEach(dropIstTile);return;}
+  const ll0=worldToLL(c.x,c.z),tc=llToTile(ll0.lat,ll0.lon,zWant),rad=agl>4000?2:agl>1500?3:4,want=new Set();
+  for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){if(dx*dx+dy*dy>rad*rad+1)continue;const xx=tc.x+dx,yy=tc.y+dy;if(xx<0||yy<0)continue;const k=zWant+'_'+xx+'_'+yy;want.add(k);if(!ISTHI.tiles.has(k))loadIstTile(zWant,xx,yy);}
+  for(const k of [...ISTHI.tiles.keys()]){if(!want.has(k))dropIstTile(k);}
+  // hard cap: drop furthest if we somehow kept too many
+  if(ISTHI.tiles.size>ISTHI.maxKeep){const ranked=[...ISTHI.tiles.values()].map(t=>{const b=tileCorners(t.z,t.x,t.y);return{k:t.k,d:Math.hypot(c.x-b.cx,c.z-b.cz)};}).sort((a,b)=>b.d-a.d);for(let i=0;i<ranked.length-ISTHI.maxKeep;i++)dropIstTile(ranked[i].k);}}
 const lightMat=(c)=>new THREE.MeshBasicMaterial({color:c});
 /* scenery: Harbor lake, distant hills, forests, clouds */
 const nearAirport=(x,z,r)=>AIRPORTS.some(ap=>Math.hypot(x-(ap.x+ap.d.x*ap.len/2),z-(ap.z+ap.d.z*ap.len/2))<r+ap.len/2+400);
@@ -3715,7 +3737,7 @@ const LOAD={on:false,t0:0,shown:false};
 function loadStatus(){const it=[['Shaders',warmUp.done?1:0,1,1]];
   if(!MOB&&FINE.on){const need=FINE.tiles.filter(t=>Math.hypot(ac.pos.x-t.cx,ac.pos.z-t.cz)-FINE.S*0.7<40000);if(need.length)it.push(['Ground imagery',need.filter(t=>t.st>=2).length,need.length,1]);}
   const aps=AIRPORTS.filter(a=>a.patch&&(a===target.ap||(origin&&a===origin.ap)));if(aps.length)it.push(['Airport detail',aps.filter(a=>a.pl===2).length,aps.length,1]);
-  if(abs(ac.pos.x)<SAT.half&&abs(ac.pos.z)<SAT.half)it.push(['Satellite imagery',SAT.ready?1:0,1,1]);
+  if(abs(ac.pos.x)<SAT.half&&abs(ac.pos.z)<SAT.half){it.push(['Satellite imagery',SAT.ready?1:0,1,1]);if(ISTHI.on){const n=[...ISTHI.tiles.values()].filter(t=>t.st===2).length;it.push(['Istanbul map tiles',n,max(1,n+ISTHI.loadN),1]);}}
   // the city waits only for the full-detail cells within 3.5 km; the distant ones keep streaming in after take-off
   const O=osmCity&&osmCity.OSMB;if(O&&O.on&&O.inArea){const tot=O.needN+O.nearPend+(O.dirty?1:0);if(tot)it.push(['Buildings',O.needDone,tot,3]);}
   return it;}
@@ -3826,7 +3848,7 @@ function frame(now){
     const fd=ac.Q?rel.dot(bodyAxes(ac).f):0;audio.dirF=inC?1:0.55+0.45*(0.5+0.5*fd);audio.dirR=inC?1:0.6+0.4*(0.5-0.5*fd);}
   PERF.m('camera');
   if(camMode==='cockpit'&&ndMode==='cam'){ck.eoT=(ck.eoT||0)+1;if(ck.eoT%(MOB?4:3)===1){renderEO();drawEOOverlay(now);}}PERF.m('eo');
-  if(SAT.far){SAT.far.position.x=camera.position.x;SAT.far.position.z=camera.position.z;}if((now/500|0)!==FINE.tick){FINE.tick=now/500|0;fineWatch();}if((now/1000|0)!==patchWatch.t){patchWatch.t=now/1000|0;patchWatch();}
+  if(SAT.far){SAT.far.position.x=camera.position.x;SAT.far.position.z=camera.position.z;}if((now/500|0)!==FINE.tick){FINE.tick=now/500|0;fineWatch();istHiWatch();}if((now/1000|0)!==patchWatch.t){patchWatch.t=now/1000|0;patchWatch();}
   {const R=MOB?11000:22000;for(const c of cityChunks)c.m.visible=camera.position.distanceTo(c.c)<R+c.r;}PERF.m('stream');if(osmCity)osmCity.tick(now);PERF.m('city');
   skyMesh.position.copy(camera.position);SKYU.alt.value=camera.position.y;SKYU.above.value=CLD.above||0;
   updateClouds(now,dtFrame);clouds.forEach(c=>{c.position.x+=SCEN[scen].wind[0]*0.3*dt;});PERF.m('clouds');renderMain();renderFlare(dt);PERF.m('render');
@@ -3919,7 +3941,7 @@ setInterval(()=>{if(!warmUp.done||camMode==='cockpit'||document.hidden)return;(w
 {let n=0;const t=setInterval(()=>{n++;if((PHOTO.ground>=SAT.N*SAT.N&&PHOTO.base>=8)||n>12){clearInterval(t);(window.requestIdleCallback||setTimeout)(()=>warmUp());}},500);}
 applyQuality(SETTINGS.q);
 if(SETTINGS.route){const[d_,a_]=SETTINGS.route;if(AIRPORTS.some(x=>x.id===d_)&&AIRPORTS.some(x=>x.id===a_))queueMicrotask(()=>{try{window.__hawk.setRoute(d_,a_);}catch(e){}});}
-window.__hawk={PHOTO,SETTINGS,PAUSE,PHYS,TOPO,BASE,FLARE,audio,gameAudio,PERF,drone,gearUnits,LOAD,get OSMB(){return osmCity&&osmCity.OSMB;},ORB,PR,LIGHTS,setTod:(t)=>{tod=t;applyTOD();},GLU,renderer,CLD,camera,FINE,frame:t=>frame(t),get warmed(){return !!warmUp.done;},get origin(){return origin;},pickEnds,setRoute:(d,a)=>{depAp=AIRPORTS.find(x=>x.id===d);arrAp=AIRPORTS.find(x=>x.id===a);$('selDep').value=d;$('selArr').value=a;pickEnds();},setTimeK,get ab(){return [abLvl,abFlame.map(m=>m.visible)];},gnd,TERR,ll,BRIDGES,SAT,setCam:(m)=>{camMode=m;fb.set=false;},ck,ckHits,ac,inp,sim,AC,ap,apMode,apSel,AIRPORTS,get target(){return target;},setTarget,local,worldAt,setThrottle,toggleGear,cycleFlaps,toggleBrk,toggleSplr,startGame,vref};
+window.__hawk={PHOTO,SETTINGS,PAUSE,PHYS,TOPO,BASE,FLARE,audio,gameAudio,PERF,drone,gearUnits,LOAD,get OSMB(){return osmCity&&osmCity.OSMB;},ORB,PR,LIGHTS,setTod:(t)=>{tod=t;applyTOD();},GLU,renderer,CLD,camera,FINE,ISTHI,frame:t=>frame(t),get warmed(){return !!warmUp.done;},get origin(){return origin;},pickEnds,setRoute:(d,a)=>{depAp=AIRPORTS.find(x=>x.id===d);arrAp=AIRPORTS.find(x=>x.id===a);$('selDep').value=d;$('selArr').value=a;pickEnds();},setTimeK,get ab(){return [abLvl,abFlame.map(m=>m.visible)];},gnd,TERR,ll,BRIDGES,SAT,setCam:(m)=>{camMode=m;fb.set=false;},ck,ckHits,ac,inp,sim,AC,ap,apMode,apSel,AIRPORTS,get target(){return target;},setTarget,local,worldAt,setThrottle,toggleGear,cycleFlaps,toggleBrk,toggleSplr,startGame,vref};
 requestAnimationFrame(frame);
 })();
 </script>

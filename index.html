@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-09 23:33 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-10 02:31 UTC</div>
     </aside>
   </main>
 </div>
@@ -1492,26 +1492,16 @@ const SUN=new THREE.Vector3(-3000,5000,2000).normalize(),SUNOFF=new THREE.Vector
 const SKYU={alt:{value:0},above:{value:0}};
 const skyMesh=new THREE.Mesh(new THREE.SphereGeometry(42000,64,32),new THREE.MeshBasicMaterial({color:0x6a93c0,side:THREE.BackSide,depthWrite:false,fog:false}));
 skyMesh.frustumCulled=false;skyMesh.renderOrder=-1;scene.add(skyMesh);
-// sun bloom only: a soft warm glow on the sun disc. Colored mirrored ghosts (green rings, purple discs) looked fake, so they are gone.
+// Lens-flare overlays are off. A large additive glow on LDR blue sky mixed into an olive/teal ring; mirrored ghosts were worse.
+// The sun stays a compact disc + tight Mie glow inside the atmospheric sky shader (below).
 const FLARE={scene:new THREE.Scene(),cam:new THREE.OrthographicCamera(-1,1,1,-1,-1,1),els:[],vis:0};
-{const mk=draw=>{const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));return new THREE.CanvasTexture(c);};
- const rad=stops=>mk(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);stops.forEach(([o,c])=>r.addColorStop(o,c));g.fillStyle=r;g.fillRect(0,0,128,128);});
- const glow=rad([[0,'rgba(255,250,235,1)'],[0.12,'rgba(255,240,210,0.55)'],[0.4,'rgba(255,230,200,0.12)'],[1,'rgba(255,230,200,0)']]);
- // texture, place (0 = on the sun), size (screen heights), colour, strength
- [[glow,0,0.5,0xfff2dc,0.7]].forEach(([t,p,sz,col,k])=>{
-   const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,color:col,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,toneMapped:false,fog:false}));m.userData={p,sz,k};FLARE.scene.add(m);FLARE.els.push(m);});}
-function renderFlare(dt){const asp=camera.aspect,f=_cr.set(0,0,-1).applyQuaternion(camera.quaternion);let want=0;const s=_cv.copy(SUN).multiplyScalar(20000).add(camera.position).project(camera);
-  if(f.dot(SUN)>0.05){const r=Math.hypot(s.x,s.y);want=clamp(1-(r-0.15)/1.25,0,1)*pow(1-GLU.uNight.value,1.6)*(1-(CLD.white||0))*(camMode==='cockpit'?0.8:1);}
-  FLARE.vis+=(want-FLARE.vis)*(1-exp(-dt/0.12));if(FLARE.vis<0.004)return;
-  FLARE.cam.left=-asp;FLARE.cam.right=asp;FLARE.cam.updateProjectionMatrix();
-  for(const m of FLARE.els){const u=m.userData;m.position.set(s.x*asp*(1-u.p),s.y*(1-u.p),0);m.scale.setScalar(u.sz*2);m.material.opacity=u.k*FLARE.vis;}
-  const ac_=renderer.autoClear;renderer.autoClear=false;renderer.render(FLARE.scene,FLARE.cam);renderer.autoClear=ac_;}
+function renderFlare(_dt){/* no overlay sprites */}
 /* HDR rendering and bloom. The scene is drawn into a floating-point buffer, so the sun, its reflection on glossy paint and on water,
    the afterburner and lights at night can be many times brighter than white. The brightest parts are blurred into a soft glow,
    the way a lens or the eye blooms around a bright light, and everything is tone-mapped once at the end. The sky photo, clouds and
    cockpit screens are drawn through the inverse of the tone curve, so they still come out exactly as photographed or drawn.
    Off on phones and at Low quality, where the scene is drawn straight to the screen as before. */
-const POST={want:!MOB,on:false,rt:null,down:[],up:[],inv:{value:0},expo:{value:1},th:3.0,str:0.06,w:0,h:0,ms:0,scan:0};
+const POST={want:!MOB,on:false,rt:null,down:[],up:[],inv:{value:0},expo:{value:1},th:4.2,str:0.045,w:0,h:0,ms:0,scan:0};
 const INVTM=(()=>{const m3=a=>new THREE.Matrix3().fromArray(a).invert().elements.map(v=>v.toFixed(6)).join(',');
   const IMi=m3([0.59719,0.07600,0.02840,0.35458,0.90834,0.13383,0.04823,0.01566,0.83777]),OMi=m3([1.60475,-0.10208,-0.00327,-0.53108,1.10813,-0.07276,-0.07367,-0.00605,1.07602]);
   // ACES (as three.js applies it) solved backwards: output matrix, then the rational curve (a quadratic per channel), then input matrix and exposure
@@ -1527,7 +1517,7 @@ vec3 invTM(vec3 c,float cap){if(invOn<0.5)return c;vec3 y=clamp(mat3(${OMi})*c,0
  POST.mPre=M(`uniform sampler2D src;uniform vec2 px;uniform float th;varying vec2 vUv;
    vec3 s(vec2 o){vec3 v=texture2D(src,vUv+o*px).rgb;return any(isnan(v))||any(isinf(v))?vec3(0.0):min(v,vec3(40.0));}
    void main(){vec3 c=(s(vec2(-1.0,-1.0))+s(vec2(1.0,-1.0))+s(vec2(-1.0,1.0))+s(vec2(1.0,1.0)))*0.25;float b=max(c.r,max(c.g,c.b)),k=th*0.5,sf=clamp(b-th+k,0.0,2.0*k);sf=sf*sf/(4.0*k+1e-4);
-     gl_FragColor=vec4(c*max(sf,b-th)/max(b,1e-4),1.0);}`,{src:{value:null},px:{value:new THREE.Vector2()},th:{value:3}});
+     gl_FragColor=vec4(c*max(sf,b-th)/max(b,1e-4),1.0);}`,{src:{value:null},px:{value:new THREE.Vector2()},th:{value:4.2}});
  POST.mDown=M(`uniform sampler2D src;uniform vec2 px;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(src,vUv).rgb*0.5+(${T4})*0.125,1.0);}`,{src:{value:null},px:{value:new THREE.Vector2()}});
  POST.mUp=M(`uniform sampler2D src;uniform sampler2D cur;uniform vec2 px;varying vec2 vUv;void main(){vec3 c=${T4};
    c+=2.0*(texture2D(src,vUv+vec2(-1.0,0.0)*px).rgb+texture2D(src,vUv+vec2(1.0,0.0)*px).rgb+texture2D(src,vUv+vec2(0.0,-1.0)*px).rgb+texture2D(src,vUv+vec2(0.0,1.0)*px).rgb)+4.0*texture2D(src,vUv).rgb;
@@ -1604,8 +1594,9 @@ function applyTOD(){const k=TODK[tod],seg=(a,b,c)=>k<0.55?lerp(a,b,k/0.55):lerp(
       vec3 dusk=mix(vec3(0.45,0.22,0.38),vec3(1.2,0.52,0.18),sunSide);
       day=mix(day,mix(day,dusk,0.7)*1.05,lowSun*(0.4+0.5*hor));
       day=mix(day,vec3(0.18,0.14,0.38),lowSun*(1.0-sunSide)*smoothstep(-0.02,0.55,cy)*0.5);
-      float disc=smoothstep(0.99955,0.99996,mu);float corona=pow(max(mu,0.0),160.0)*1.1+pow(max(mu,0.0),18.0)*0.22;
-      day+=vec3(1.0,0.93,0.8)*(disc*36.0+corona)*(1.0-night)*smoothstep(-0.1,0.06,sunY);
+      // Compact sun: keep the disc bright but not so hot that bloom + ACES fringe a green annulus on the blue sky.
+      float disc=smoothstep(0.99972,0.99997,mu);float corona=pow(max(mu,0.0),420.0)*0.85+pow(max(mu,0.0),48.0)*0.08;
+      day+=vec3(1.0,0.96,0.88)*(disc*10.0+corona)*(1.0-night)*smoothstep(-0.1,0.06,sunY);
       if(cy<0.0)day=mix(fogC*0.5,vec3(0.16,0.18,0.2),clamp(-cy*3.0,0.0,1.0));
       float space=smoothstep(3500.0,16000.0,h);
       day=mix(day,mix(day*vec3(0.5,0.62,0.98),vec3(0.008,0.012,0.035),space),space*smoothstep(0.04,0.75,cy));

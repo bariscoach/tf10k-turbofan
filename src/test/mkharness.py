@@ -14,7 +14,7 @@ c0=find('/* ================= Aircraft ================= */',b1);c1=find('let on
 d0=find('function vsCalc(f)',c1);d1=find('function finish(){',d0)
 three=os.environ.get('THREE_CJS','/Users/barishiz/Desktop/hair dresser/node_modules/three/build/three.cjs')
 out=["const THREE=require('%s');"%three,
- "const document={getElementById:()=>({textContent:'',innerHTML:'',appendChild(){},value:'30',classList:{toggle(){},add(){},remove(){}},style:{}}),createElement:()=>({appendChild(){},className:'',classList:{toggle(){},add(){},remove(){}},style:{}})};",
+ "const document={getElementById:()=>({textContent:'',innerHTML:'',appendChild(){},value:'30',classList:{toggle(){},add(){},remove(){}},style:{}}),createElement:()=>({appendChild(){},className:'',classList:{toggle(){},add(){},remove(){}},style:{}}),createTextNode:()=>({})};",
  "const window={};const matchMedia=()=>({matches:false});const navigator={maxTouchPoints:0};const screen={width:1920,height:1080};"]
 out+=page[a0:b1+1]
 out+=["const audio={whoomp(){},clunk(){},thud(){},crashSound(){},chirp(){},click(){},lock(){},msl(){}};",

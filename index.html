@@ -465,7 +465,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
               <li><b>Release the brakes.</b> Press B (or flip BRAKES in the cockpit) and push the throttle to TO/GA.</li>
               <li><b>Keep it straight.</b> Steer with Q and E (or the arrow keys) as the speed builds.</li>
               <li><b>Rotate at Vr.</b> At about 124 kt, shown on the HUD and the speed tape, pull back smoothly to 10° nose-up. Past 13° the tail scrapes.</li>
-              <li><b>Clean up.</b> It lifts off around 140 kt. At "positive rate" raise the gear (G), then flaps up (F) above 180 kt.</li>
+              <li><b>Clean up.</b> It lifts off around 140 kt. At "positive rate" raise the gear (G) — doors, hydraulic pump and the three locks are audible — then flaps up (F) above 180 kt.</li>
             </ol>
             <p class="lead">After a landing you can also add full power before you stop and rotate again for a touch-and-go.</p>
             <h3>Turkey</h3>
@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-07 01:52 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-10 19:47 UTC</div>
     </aside>
   </main>
 </div>
@@ -1356,6 +1356,28 @@ function ensureGameAudio(){
   // cockpit-only sounds: air-conditioning hiss while the engine runs, and the rush of air over the canopy rising with airspeed
   {const out=audio.ui||audio.master,ecs=ctx.createBufferSource();ecs.buffer=audio.white;ecs.loop=true;ecs.start();const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;gameAudio.ecsG=g(0);ecs.connect(hp).connect(gameAudio.ecsG).connect(out);
    const cw=ctx.createBufferSource();cw.buffer=audio.white;cw.loop=true;cw.start(0,0.37);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=0.5;gameAudio.cabWindG=g(0);gameAudio.cabWindBP=bp;cw.connect(bp).connect(gameAudio.cabWindG).connect(out);}
+  // landing gear: structure-borne, so it bypasses the cabin filter. A hydraulic pump whine and a mechanical grind run while the
+  // legs travel; the roar of air in the open wells follows extension and goes through the cabin filter with the rest of the airflow.
+  {const bus=g(1);bus.connect(audio.ui||audio.master);gameAudio.gearBus=bus;audio.gearBus=bus;
+   const hyd=ctx.createOscillator();hyd.type='sawtooth';hyd.frequency.value=80;const hydF=ctx.createBiquadFilter();hydF.type='bandpass';hydF.frequency.value=260;hydF.Q.value=3.2;gameAudio.hydG=g(0);hyd.connect(hydF).connect(gameAudio.hydG).connect(bus);hyd.start();gameAudio.hyd=hyd;
+   const hyd2=ctx.createOscillator();hyd2.type='triangle';hyd2.frequency.value=160;const hyd2F=ctx.createBiquadFilter();hyd2F.type='bandpass';hyd2F.frequency.value=520;hyd2F.Q.value=2.4;gameAudio.hyd2G=g(0);hyd2.connect(hyd2F).connect(gameAudio.hyd2G).connect(bus);hyd2.start();gameAudio.hyd2=hyd2;
+   const gn=ctx.createBufferSource();gn.buffer=audio.brown;gn.loop=true;gn.start(0,1.7);const gF=ctx.createBiquadFilter();gF.type='bandpass';gF.frequency.value=480;gF.Q.value=0.65;gameAudio.grindG=g(0);gn.connect(gF).connect(gameAudio.grindG).connect(bus);gameAudio.grindF=gF;
+   const rn=ctx.createBufferSource();rn.buffer=audio.brown;rn.loop=true;rn.start(0,0.4);const rF=ctx.createBiquadFilter();rF.type='lowpass';rF.frequency.value=420;gameAudio.gearRoarG=g(0);rn.connect(rF).connect(gameAudio.gearRoarG).connect(audio.master);gameAudio.gearRoarF=rF;
+   const rn2=ctx.createBufferSource();rn2.buffer=audio.white;rn2.loop=true;rn2.start(0,2.2);const rF2=ctx.createBiquadFilter();rF2.type='bandpass';rF2.frequency.value=1300;rF2.Q.value=0.55;gameAudio.gearHissG=g(0);rn2.connect(rF2).connect(gameAudio.gearHissG).connect(bus);gameAudio.gearHissF=rF2;
+   gameAudio.gearCmd=null;gameAudio.gearT=null;gameAudio.lockN=3;
+   const hit=(buf,f,type,q,amp,dur,when)=>{const t0=ctx.currentTime+when;const x=ctx.createBufferSource();x.buffer=buf;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;const e=g(0.0001);e.gain.setValueAtTime(0.0001,t0);e.gain.exponentialRampToValueAtTime(Math.max(0.0002,amp),t0+0.01);e.gain.exponentialRampToValueAtTime(0.0005,t0+dur);x.connect(fl).connect(e).connect(bus);x.start(t0);x.stop(t0+dur+0.05);};
+   const tone=(f0,f1,amp,dur,when)=>{const t0=ctx.currentTime+when;const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(Math.max(30,f0),t0);if(f1)o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+dur*0.72);const e=g(0.0001);e.gain.setValueAtTime(0.0001,t0);e.gain.exponentialRampToValueAtTime(amp,t0+0.008);e.gain.exponentialRampToValueAtTime(0.0005,t0+dur);o.connect(e).connect(bus);o.start(t0);o.stop(t0+dur+0.02);};
+   // selecting the lever: a detent click, then the doors unlock and swing (two bangs). The locks themselves follow the travel.
+   audio.gearSelect=down=>{
+     hit(audio.white,3400,'highpass',0.7,0.32,0.025,0);hit(audio.brown,260,'lowpass',0.8,0.62,0.1,0);tone(240,80,0.14,0.09,0);
+     hit(audio.brown,down?170:230,'lowpass',0.7,down?0.95:0.62,0.18,0.11);tone(down?140:170,52,0.32,0.2,0.11);hit(audio.white,1700,'bandpass',1.4,0.14,0.05,0.11);
+     hit(audio.brown,down?140:190,'lowpass',0.7,down?0.72:0.48,0.16,0.26);tone(down?115:145,46,0.22,0.16,0.26);
+     gameAudio.gearCmd=down?1:0;gameAudio.lockN=0;};
+   audio.gearLock=(i,down)=>{const f=i===0?88:i===1?104:96;
+     hit(audio.brown,f*1.7,'lowpass',0.6,down?1.15:0.72,down?0.26:0.16,0);tone(f*2.4,f*0.7,down?0.42:0.24,0.28,0);tone(520+i*70,220,down?0.1:0.06,0.09,0.01);hit(audio.white,900+i*40,'bandpass',2.5,0.08,0.04,0);
+     // gear up: after the third uplock the doors slam shut, the way they do once the legs are in the wells
+     if(!down&&i===2){hit(audio.brown,130,'lowpass',0.5,1.05,0.22,0.32);tone(100,42,0.34,0.24,0.32);hit(audio.brown,150,'lowpass',0.5,0.85,0.2,0.5);tone(90,40,0.26,0.2,0.5);}};
+  }
   // sonic boom: the N-wave of the shock pair, two sharp low cracks about a tenth of a second apart
   audio.boom=(v)=>{const t=ctx.currentTime;for(const dt_ of[0,0.11]){const s_=ctx.createBufferSource();s_.buffer=audio.brown;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;const e=g(0.0001);
       e.gain.setValueAtTime(0.0001,t+dt_);e.gain.exponentialRampToValueAtTime(2.6*v,t+dt_+0.006);e.gain.exponentialRampToValueAtTime(0.0005,t+dt_+0.42);s_.connect(lp).connect(e).connect(audio.ui||audio.master);s_.start(t+dt_);s_.stop(t+dt_+0.5);
@@ -1372,7 +1394,26 @@ audio.apDisc=()=>{const ctx=audio.ctx;if(!ctx||!audio.master)return;const t=ctx.
 function updateGameAudio(dt){
   if(!gameAudio.ready)return;const t=audio.ctx.currentTime;const v=clamp(ac.V/90,0,1.3);
   if(gameAudio.chuteG){const q=chute.st==='out'?chute.infl*sstep(4,60,chute.Vr):0;gameAudio.chuteG.gain.setTargetAtTime(0.32*q*(1+0.45*sin(t*17)*sin(t*5.3)),t,0.03);}
-  gameAudio.windG.gain.setTargetAtTime(0.02+0.35*v*v*(ac.gear?1.3:1)*(ac.splr?1.3:1)+(ac.onGround?(ac.surf==='grass'?0.25:0.08)*clamp(ac.V/50,0,1):0),t,0.1);gameAudio.windBP.frequency.setTargetAtTime(300+900*v,t,0.1);
+  gameAudio.windG.gain.setTargetAtTime(0.02+0.35*v*v*(ac.gear?1.15:1)*(ac.splr?1.3:1)+(ac.onGround?(ac.surf==='grass'?0.25:0.08)*clamp(ac.V/50,0,1):0),t,0.1);gameAudio.windBP.frequency.setTargetAtTime(300+900*v,t,0.1);
+  // gear cycle stays locked to the strut travel: pump whine while the handle and the position disagree, three locks as each
+  // leg reaches the stop, and a cavity roar that grows with how far the gear is out and how fast the air is
+  if(gameAudio.hyd){const gt=ac.gearT,cmd=ac.gear?1:0;
+    // a mission restart jumps the gear; the first frame only records where it already is, so a takeoff does not clunk by itself
+    if(gameAudio.gearT==null){if(gameAudio.gearCmd==null){gameAudio.gearCmd=cmd;gameAudio.lockN=3;}gameAudio.gearT=gt;}
+    else if(abs(gt-gameAudio.gearT)>0.35){gameAudio.gearCmd=cmd;gameAudio.gearT=gt;gameAudio.lockN=3;}
+    else{const prev=gameAudio.gearT,ext=clamp((gt-0.04)/0.92,0,1),spd=clamp(ac.ias/180,0,1.5),down=gameAudio.gearCmd>0.5;
+      const traveling=!PAUSE.on&&ac.phase==='fly'&&abs(gameAudio.gearCmd-gt)>0.028;
+      const rate=abs(gt-prev)/max(dt,1e-3),load=clamp(rate/0.34,0,1);
+      const wob=0.84+0.16*sin(t*19)*sin(t*6.3),hf=traveling?68+34*load+(down?16*ext:22*(1-ext)):42;
+      gameAudio.hyd.frequency.setTargetAtTime(hf,t,0.08);gameAudio.hyd2.frequency.setTargetAtTime(hf*2.02,t,0.08);
+      gameAudio.hydG.gain.setTargetAtTime(traveling?0.05+0.045*load:0,t,0.07);gameAudio.hyd2G.gain.setTargetAtTime(traveling?0.018+0.02*load:0,t,0.07);
+      gameAudio.grindF.frequency.setTargetAtTime(340+620*load+260*spd,t,0.08);gameAudio.grindG.gain.setTargetAtTime((traveling?0.035+0.055*load:0)*wob,t,0.05);
+      const roar=(ac.phase==='fly'?1:0)*ext*ext*(0.035+0.4*spd*spd)*(ac.onGround?0.22:1);
+      gameAudio.gearRoarG.gain.setTargetAtTime(roar,t,0.12);gameAudio.gearRoarF.frequency.setTargetAtTime(150+420*spd,t,0.12);
+      gameAudio.gearHissG.gain.setTargetAtTime(roar*(camMode==='cockpit'?0.42:0.22),t,0.1);gameAudio.gearHissF.frequency.setTargetAtTime(800+1100*spd,t,0.1);
+      const marks=down?[0.82,0.91,0.97]:[0.2,0.1,0.045];
+      while(gameAudio.lockN<3){const m=marks[gameAudio.lockN],hit=down?prev<m&&gt>=m:prev>m&&gt<=m;if(!hit)break;if(audio.gearLock)audio.gearLock(gameAudio.lockN,down);gameAudio.lockN++;}
+      gameAudio.gearT=gt;}}
   const on=ac.stallW&&ac.phase==='fly';if(on!==gameAudio.hornOn){gameAudio.hornOn=on;gameAudio.hornG.gain.setTargetAtTime(on?0.12:0,t,0.02);}
   if(on){gameAudio.hornG.gain.setValueAtTime((Math.floor(t*4)%2)?0.12:0.02,t);}
 }
@@ -1431,58 +1472,86 @@ function detSlot(name,file){const d=DET[name]={map:{value:null},on:{value:0},gai
 detSlot('grass','grass.jpg');detSlot('aerial','aerial.jpg');detSlot('asphalt','asphalt.jpg');detSlot('concrete','concrete.jpg');
 const HOLES={value:Array.from({length:20},()=>new THREE.Vector4())},HOLEN={value:0};
 function addHole(x0,z0,x1,z1){if(HOLEN.value<20)HOLES.value[HOLEN.value++].set(x0,z0,x1,z1);}
-// sea surface: a tiling wave field (about 40 wind waves on a Phillips-like spectrum, longest ones strongest, spread around the wind
-// direction) stored as slopes and height in one texture; the water shader samples it at three scales drifting at different speeds,
-// so the pattern never visibly repeats. Wind strength and direction come from the scenario.
+// sea surface: a JONSWAP-like field (long swell plus a wind-sea peak, spread around the wind) stored as slopes, steepness and height.
+// The water shader scrolls it at four scales so the pattern does not repeat, and the detailed tiles also heave with the longest waves.
 const WATER={wind:{value:new THREE.Vector3(-0.7,0.7,0.3)},tex:{value:null}};
 {const N=256,h=new Float32Array(N*N),gx=new Float32Array(N*N),gy=new Float32Array(N*N);let sd=4242;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
- const W=[];while(W.length<42){const k=2*Math.pow(14,rnd()),th=(rnd()+rnd()+rnd()-1.5)*0.9,kx=Math.round(k*cos(th)),ky=Math.round(k*sin(th));if(!kx&&!ky)continue;const kk=Math.hypot(kx,ky);W.push([kx,ky,pow(kk,-1.5)*(0.6+0.8*rnd()),rnd()*2*PI]);}
+ const W=[];while(W.length<84){const k=0.85*Math.pow(36,rnd()),th=(rnd()+rnd()+rnd()-1.5)*0.72,kx=Math.round(k*cos(th)),ky=Math.round(k*sin(th));if(!kx&&!ky)continue;const kk=Math.hypot(kx,ky);const spec=pow(kk,-0.85)*exp(-2.4/kk)*exp(-kk*kk/(22*22));W.push([kx,ky,spec*(0.55+rnd()),rnd()*2*PI]);}
  const C=2*PI/N;for(const [kx,ky,A,ph] of W)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=C*(kx*x+ky*y)+ph,i=y*N+x,sn=sin(a);h[i]+=A*cos(a);gx[i]-=A*C*kx*sn;gy[i]-=A*C*ky*sn;}
- let hn=1e9,hx=-1e9,rs=0;for(let i=0;i<N*N;i++){hn=min(hn,h[i]);hx=max(hx,h[i]);rs+=gx[i]*gx[i]+gy[i]*gy[i];}const sm=3*Math.sqrt(rs/(N*N)/2);
- const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=clamp(128+127*gx[i]/sm,0,255);d[i*4+1]=clamp(128+127*gy[i]/sm,0,255);d[i*4+2]=128;d[i*4+3]=255*(h[i]-hn)/(hx-hn);}
- const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=MOB?4:8;t.needsUpdate=true;WATER.tex.value=t;}
+ let hn=1e9,hx=-1e9,rs=0,smB=1e-4;for(let i=0;i<N*N;i++){hn=min(hn,h[i]);hx=max(hx,h[i]);rs+=gx[i]*gx[i]+gy[i]*gy[i];smB=max(smB,Math.hypot(gx[i],gy[i]));}const sm=3*Math.sqrt(rs/(N*N)/2);
+ const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=clamp(128+127*gx[i]/sm,0,255);d[i*4+1]=clamp(128+127*gy[i]/sm,0,255);d[i*4+2]=clamp(255*Math.hypot(gx[i],gy[i])/smB,0,255);d[i*4+3]=255*(h[i]-hn)/(hx-hn);}
+ const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=MOB?4:16;t.needsUpdate=true;WATER.tex.value=t;}
 function addDetail(mat,slot,o){const d=DET[slot];o=o||{};
-  mat.onBeforeCompile=sh=>{sh.uniforms.detMap=d.map;sh.uniforms.detOn=d.on;sh.uniforms.uHoles=HOLES;sh.uniforms.uHoleN=HOLEN;sh.uniforms.detGain=d.gain;sh.uniforms.aerMap=DET.aerial.map;sh.uniforms.aerOn=DET.aerial.on;sh.uniforms.aerGain=DET.aerial.gain;sh.uniforms.wT=GLU.uTime;sh.uniforms.wN=WATER.tex;sh.uniforms.uWind=WATER.wind;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vWp;uniform sampler2D detMap;uniform float detOn;uniform vec4 uHoles[20];uniform int uHoleN;uniform float detGain;uniform sampler2D aerMap;uniform float aerOn;uniform float aerGain;uniform float wT;uniform sampler2D wN;uniform vec3 uWind;\nvec2 wRot(vec2 v,float c,float s){return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}')
+  const sea=!!(o.sat&&!o.base&&!MOB);
+  mat.onBeforeCompile=sh=>{sh.uniforms.detMap=d.map;sh.uniforms.detOn=d.on;sh.uniforms.uHoles=HOLES;sh.uniforms.uHoleN=HOLEN;sh.uniforms.detGain=d.gain;sh.uniforms.aerMap=DET.aerial.map;sh.uniforms.aerOn=DET.aerial.on;sh.uniforms.aerGain=DET.aerial.gain;sh.uniforms.wT=GLU.uTime;sh.uniforms.wN=WATER.tex;sh.uniforms.uWind=WATER.wind;sh.uniforms.uSun={value:SUN};sh.uniforms.uNight=GLU.uNight;if(sea)sh.uniforms.uSea={value:1};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWp;'+(sea?'\nuniform float wT;uniform sampler2D wN;uniform vec3 uWind;uniform sampler2D map;uniform float uSea;':'')).replace('#include <begin_vertex>',`#include <begin_vertex>
+      vWp=(modelMatrix*vec4(transformed,1.0)).xz;
+      ${sea?`#ifdef USE_MAP
+      if(uSea>0.5){vec3 wc=texture2D(map,uv).rgb;float ww=smoothstep(0.0,0.03,wc.b-max(wc.r,wc.g))*(1.0-smoothstep(0.1,0.36,max(wc.r,max(wc.g,wc.b))));
+        if(ww>0.2){float cw=uWind.x,sw=uWind.y;vec2 qq=vec2(cw*vWp.x-sw*vWp.y,sw*vWp.x+cw*vWp.y);
+          float h1=texture2D(wN,qq/920.0-vec2(wT*0.0032,0.0)).a,h2=texture2D(wN,qq/460.0-vec2(wT*0.0055,wT*0.001)).a;
+          transformed.z+=((h1*0.72+h2*0.28)-0.5)*(0.85+2.6*uWind.z)*ww;vWp=(modelMatrix*vec4(transformed,1.0)).xz;}}
+      #endif`:''}`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vWp;uniform sampler2D detMap;uniform float detOn;uniform vec4 uHoles[20];uniform int uHoleN;uniform float detGain;uniform sampler2D aerMap;uniform float aerOn;uniform float aerGain;uniform float wT;uniform sampler2D wN;uniform vec3 uWind;uniform vec3 uSun;uniform float uNight;\nvec2 wRot(vec2 v,float c,float s){return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}')
       .replace('#include <map_fragment>',`#include <map_fragment>
       ${o.base?'for(int i=0;i<20;i++){if(i>=uHoleN)break;vec4 r=uHoles[i];if(vWp.x>r.x&&vWp.x<r.z&&vWp.y>r.y&&vWp.y<r.w)discard;}':''}
       float wtr=0.0;vec2 wsl=vec2(0.0);float wfoam=0.0;
       ${o.sat?`{vec3 c0=diffuseColor.rgb;float l0=dot(c0,vec3(0.3,0.59,0.11));wtr=smoothstep(0.0,0.008,c0.b-c0.g*1.02)*(1.0-smoothstep(0.05,0.11,l0));
         c0=mix(vec3(l0),c0,0.86);c0*=${(o.gain||1).toFixed(2)};c0=c0/(1.0+2.0*c0);diffuseColor.rgb=pow(c0,vec3(${(o.gamma||1).toFixed(2)}))*vec3(1.06,1.02,0.93);}`:''}
       ${o.sat?`if(wtr>0.01){float wd=length(vViewPosition);float cw=uWind.x,sw=uWind.y,ws=uWind.z;vec2 q=wRot(vWp,cw,-sw);
-        // three layers of the wave field: long swell, wind waves turned 37° and drifting faster, and fine ripples near the eye
-        vec2 q2=wRot(q,0.8,-0.6),q3=wRot(q,0.6,0.8);
-        vec4 t1=texture2D(wN,q/113.0-vec2(wT*0.0105,0.0)),t2=texture2D(wN,q2/37.0-vec2(wT*0.019,wT*0.004)),t3=texture2D(wN,q3/11.0-vec2(wT*0.035,0.0));
-        float f2=1.0-smoothstep(3000.0,14000.0,wd),f3=1.0-smoothstep(150.0,1500.0,wd),amp=0.55+0.85*ws;
+        // swell, wind sea, chop and (near the eye) capillary ripples. Each layer drifts, so the tiling never reads as a repeat.
+        vec2 q2=wRot(q,0.8,-0.6),q3=wRot(q,0.6,0.8),q4=wRot(q,0.35,0.94);
+        vec4 t1=texture2D(wN,q/128.0-vec2(wT*0.007,wT*0.001)),t2=texture2D(wN,q2/34.0-vec2(wT*0.016,wT*0.004)),t3=texture2D(wN,q3/9.5-vec2(wT*0.031,wT*0.006));
+        float f2=1.0-smoothstep(2800.0,16000.0,wd),f3=1.0-smoothstep(120.0,1600.0,wd),f4=1.0-smoothstep(40.0,700.0,wd),amp=0.5+1.05*ws;
         vec2 s1=t1.rg*2.0-1.0,s2=wRot(t2.rg*2.0-1.0,0.8,0.6),s3=wRot(t3.rg*2.0-1.0,0.6,-0.8);
-        wsl=wRot(s1*0.16+s2*0.13*f2+s3*0.09*f3,cw,sw)*amp;
-        float hgt=(t1.a*0.5+t2.a*0.32*f2+t3.a*0.18*f3)/(0.5+0.32*f2+0.18*f3);
-        // whitecaps on the highest crests (more with wind), breaking up with the fine ripples; far away only a faint whitening
-        float thr=0.9-0.2*ws;wfoam=smoothstep(thr,thr+0.06,hgt)*smoothstep(0.45,0.75,t3.a*f3+0.55*(1.0-f3))*(1.0-smoothstep(2500.0,9000.0,wd));
-        wfoam+=max(0.0,ws-0.35)*0.05*smoothstep(1500.0,9000.0,wd);
+        vec2 s4=vec2(0.0);${MOB?'':'vec4 t4=texture2D(wN,q4/2.6-vec2(wT*0.07,wT*0.02));s4=wRot(t4.rg*2.0-1.0,0.35,-0.94);'}
+        wsl=wRot(s1*0.2+s2*0.16*f2+s3*0.11*f3+s4*0.07*f4,cw,sw)*amp;
+        float hgt=(t1.a*0.46+t2.a*0.32*f2+t3.a*0.22*f3)/max(0.2,0.46+0.32*f2+0.22*f3);
+        float steep=t1.b*0.35+t2.b*0.4*f2+t3.b*0.45*f3;
+        // whitecaps where the sea is both high and steep, pulled into downwind lanes; a thin veil of foam remains far away in a blow
+        float thr=0.78-0.22*ws;float lane=texture2D(wN,vec2(q.x,q.y*3.4)*0.008-vec2(wT*0.01,0.0)).b;
+        wfoam=smoothstep(thr,thr+0.1,hgt)*smoothstep(0.35,0.75,steep)*(0.4+0.6*smoothstep(0.2,0.85,lane))*(1.0-smoothstep(2200.0,11000.0,wd));
+        wfoam+=max(0.0,ws-0.4)*0.045*smoothstep(1800.0,10000.0,wd);
         // surf: foam in the water next to the coast, in bands that run in towards the beach
         #ifdef USE_MAP
         if(wd<7000.0){float uvpm=length(dFdx(vMapUv))/max(length(dFdx(vWp)),1e-3);float land=0.0;
           for(int i=0;i<6;i++){float a=float(i)*1.0472;vec3 cN=texture2D(map,vMapUv+vec2(cos(a),sin(a))*uvpm*48.0).rgb;float lN=dot(cN,vec3(0.3,0.59,0.11));
             land+=1.0-smoothstep(0.0,0.008,cN.b-cN.g*1.02)*(1.0-smoothstep(0.05,0.11,lN));}
-          land/=6.0;float surf=smoothstep(0.08,0.5,land)*(0.55+0.45*sin(dot(vWp,vec2(cw,sw))*0.09-wT*1.1+t2.a*5.0))*smoothstep(0.3,0.7,t3.a*f3+0.5*(1.0-f3));
-          wfoam=max(wfoam,surf*(0.6+0.4*ws)*(1.0-smoothstep(3000.0,7000.0,wd)));}
+          land/=6.0;float surf=smoothstep(0.08,0.55,land)*(0.45+0.55*sin(dot(vWp,vec2(cw,sw))*0.11-wT*1.3+t2.a*6.0))*smoothstep(0.25,0.7,t3.a*f3+0.45*(1.0-f3));
+          wfoam=max(wfoam,surf*(0.55+0.45*ws)*(1.0-smoothstep(2500.0,7000.0,wd)));}
         #endif
         wfoam=clamp(wfoam,0.0,1.0);
-        // water colour: the photo keeps its shallows and river plumes, pulled towards deep sea blue-green; light through the crests
-        vec3 deep=vec3(0.006,0.022,0.036);diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*0.8,deep,0.45),wtr);
-        diffuseColor.rgb+=vec3(0.0,0.03,0.026)*smoothstep(0.55,0.95,hgt)*wtr*(0.5+0.5*ws);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.82,0.85,0.86),wfoam*wtr);}`:''}
+        // deep water goes to a dark blue; bright pixels in the photo (shallows, river mouths) keep their colour. Crests carry a little green light.
+        float lum=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));
+        vec3 deep=vec3(0.003,0.012,0.026),shelf=vec3(0.015,0.07,0.062);
+        vec3 wc=mix(deep,mix(shelf,diffuseColor.rgb,0.78),smoothstep(0.012,0.075,lum));
+        diffuseColor.rgb=mix(diffuseColor.rgb,wc,wtr);
+        vec3 nLit=normalize(vec3(-wsl.x,1.0,-wsl.y));
+        float sss=pow(clamp(dot(nLit,normalize(uSun))*0.5+0.5,0.0,1.0),1.5)*smoothstep(0.42,0.92,hgt);
+        diffuseColor.rgb+=vec3(0.015,0.08,0.06)*sss*wtr*(1.0-uNight)*(0.35+0.65*ws);
+        vec3 Vw=normalize(cameraPosition-vec3(vWp.x,0.0,vWp.y));
+        float ndv=clamp(dot(nLit,Vw),0.0,1.0);
+        // troughs darker, crests lighter, so the swell reads even when looking straight down, where the reflection does no work
+        diffuseColor.rgb*=mix(0.62,1.22,hgt);
+        float sunL=max(0.0,dot(nLit,normalize(uSun)));
+        diffuseColor.rgb+=vec3(0.045,0.08,0.11)*sunL*ndv*(1.0-wfoam)*(1.0-uNight);
+        float glint=pow(clamp(dot(nLit,normalize(normalize(uSun)+Vw)),0.0,1.0),64.0);
+        // a tight sparkle up close and a wider glitter path that stays visible from a few kilometres up
+        diffuseColor.rgb+=vec3(1.05,0.95,0.82)*glint*(f4*0.55+ndv*0.22)*(1.0-wfoam)*(1.0-uNight)*wtr;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.78,0.82,0.84),wfoam*wtr);}`:''}
       if(detOn>0.5){float dd=length(vViewPosition);vec3 d1=texture2D(detMap,vWp*${(1/(o.s1||9)).toFixed(5)}).rgb,d2=texture2D(detMap,vWp.yx*${(1/(o.s2||83)).toFixed(5)}).rgb;
         vec3 dt=mix(d1,d2,smoothstep(${(o.n0||40).toFixed(1)},${(o.n1||400).toFixed(1)},dd))*detGain;dt=mix(vec3(dot(dt,vec3(0.3,0.59,0.11))),dt,${(o.tint==null?1:o.tint).toFixed(2)});
         float k=(1.0-smoothstep(${(o.f0||600).toFixed(1)},${(o.f1||5000).toFixed(1)},dd))*${(o.k||0.8).toFixed(2)}*(1.0-wtr);
         diffuseColor.rgb*=mix(vec3(1.0),dt,k);}
       ${o.aer?`if(aerOn>0.5){float dd=length(vViewPosition);float a1=dot(texture2D(aerMap,vWp*${(1/o.aer).toFixed(6)}).rgb,vec3(0.3,0.59,0.11))*aerGain,a2=dot(texture2D(aerMap,vWp.yx*${(1/(o.aer*5.3)).toFixed(6)}+0.37).rgb,vec3(0.3,0.59,0.11))*aerGain;
         diffuseColor.rgb*=mix(1.0,a1,${(o.ka||0.6).toFixed(2)}*(1.0-wtr)*(1.0-smoothstep(1500.0,9000.0,dd)))*mix(1.0,a2,${((o.ka||0.6)*0.6).toFixed(2)}*(1.0-wtr)*(1.0-smoothstep(6000.0,26000.0,dd)));}`:''}`)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(mix(0.045,0.16,smoothstep(300.0,12000.0,length(vViewPosition))),0.75,wfoam),wtr);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(0.04,0.78,wfoam),wtr);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      if(wtr>0.01){vec3 nW=normalize(vec3(-wsl.x*(1.0-0.7*wfoam),1.0,-wsl.y*(1.0-0.7*wfoam)));normal=normalize(mix(normal,normalize((viewMatrix*vec4(nW,0.0)).xyz),wtr));}`);};
+      if(wtr>0.01){vec3 nW=normalize(vec3(-wsl.x*(1.0-0.75*wfoam),1.0,-wsl.y*(1.0-0.75*wfoam)));normal=normalize(mix(normal,normalize((viewMatrix*vec4(nW,0.0)).xyz),wtr));
+        float nd=clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0);float fr=pow(1.0-nd,5.0);
+        roughnessFactor=mix(roughnessFactor,mix(0.012+0.07*nd,0.86,wfoam),wtr);
+        metalnessFactor=mix(metalnessFactor,mix(0.0,0.46,fr)*(1.0-0.9*wfoam),wtr);
+        diffuseColor.rgb*=mix(1.0,0.34+0.5*wfoam,fr);}`);};
   mat.customProgramCacheKey=()=>'det'+slot+JSON.stringify(o);return mat;}
 {const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(12,12,12),new THREE.MeshBasicMaterial({color:new THREE.Color(0.5,0.6,0.75),side:THREE.BackSide})));
  const L=(w,h,x,y,z,rx,ry,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);es.add(m);};
@@ -2526,7 +2595,15 @@ const ckGrain=(()=>{const c=document.createElement('canvas');c.width=c.height=25
   mCoam=std({color:0x121417,roughness:0.97,metalness:0}),mBezel=std({color:0x15181c,roughness:0.6,metalness:0.3}),mGrip=std({color:0x1b1d20,roughness:0.75}),
   mMetal=std({color:0x8a939c,roughness:0.35,metalness:0.8}),mCush=std({color:0x3c3f34,roughness:0.95}),mYel=std({color:0xe1b012,roughness:0.5}),mRed=std({color:0xb8261d,roughness:0.5}),
   mMirror=std({color:0xc9d3db,roughness:0.04,metalness:1}),mBtn=std({color:0x4a525b,roughness:0.55,metalness:0.4}),
-  mGlass=new THREE.MeshStandardMaterial({color:0xaed3e6,transparent:true,opacity:0.07,roughness:0.05,metalness:0.1,depthWrite:false,side:THREE.DoubleSide});
+  mGlass=new THREE.MeshStandardMaterial({color:0xb7d7e8,transparent:true,opacity:0.12,roughness:0.04,metalness:0.05,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:1.4});
+  // canopy: clear straight ahead, milky and reflective toward the bow, with a sun streak on the plexiglass
+  mGlass.onBeforeCompile=sh=>{sh.uniforms.uSun={value:SUN};sh.uniforms.uNight=GLU.uNight;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSun;\nuniform float uNight;').replace('#include <opaque_fragment>',`#include <opaque_fragment>
+      {float nd=abs(dot(normalize(normal),normalize(vViewPosition)));float F=pow(1.0-clamp(nd,0.0,1.0),4.0);
+       vec3 sunV=normalize((viewMatrix*vec4(uSun,0.0)).xyz);
+       float glint=pow(clamp(dot(reflect(-sunV,normalize(normal)),normalize(vViewPosition)),0.0,1.0),42.0)*(1.0-uNight);
+       gl_FragColor.rgb+=vec3(1.12,1.04,0.92)*glint*1.7;gl_FragColor.a=clamp(0.012+0.5*F+glint*0.48,0.0,0.74);}`);};
+  mGlass.customProgramCacheKey=()=>'canopyFresnel';
  [mShell,mCowl,mCoam,mBezel,mThr,mGrip,mFrame].forEach(m=>{m.bumpMap=ckGrain;m.bumpScale=0.35;});
  // worn finish, as in a cockpit that has flown for years: grime pooled in patches and streaks, rubbed-bright scratches;
  // multiplied over the paint of the shell (mid grey) and the frames (dark metal)
@@ -2586,6 +2663,16 @@ const ckGrain=(()=>{const c=document.createElement('canvas');c.width=c.height=25
   box(0.08,0.035,2.1,mFrame,0.6*sd,-0.3,-0.05);box(0.03,0.012,2.0,mBlack,0.575*sd,-0.28,-0.05);
   for(let i=0;i<5;i++)box(0.02,0.022,0.035,mMetal,0.585*sd,-0.268,-0.8+i*0.38);
   const h=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.007,8,16,PI),mYel);h.rotation.set(0,PI/2,0);add(h,0.57*sd,-0.25,-0.62);}
+ // side liners, elbow rests, windscreen defog and the glareshield floods that come up at night
+ {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#3a4034';g.fillRect(0,0,256,256);g.strokeStyle='rgba(210,200,160,0.28)';g.lineWidth=2;
+  for(let i=-8;i<16;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32+256,256);g.stroke();g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32-256,256);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1.4,0.6);
+  const mQuilt=std({map:t,color:0xd7d3c2,roughness:0.92});
+  for(const sd of[-1,1]){const p=add(new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.34),mQuilt),0.532*sd,-0.48,-0.12);p.rotation.y=sd*PI/2;
+    box(0.1,0.038,0.36,mCush,0.47*sd,-0.5,0.26);}
+  for(let i=-5;i<=5;i++)box(0.05,0.007,0.012,mBlack,i*0.072,-0.248,-0.94);
+  ck.floods=[];for(const x of[-0.24,0.24])ck.floods.push(add(new THREE.Mesh(new THREE.BoxGeometry(0.18,0.008,0.012),new THREE.MeshBasicMaterial({color:0xffe2b4,transparent:true,opacity:0.12,toneMapped:false,depthWrite:false})),x,-0.224,-0.655));
+  ck.hudGlow=add(new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.014),new THREE.MeshBasicMaterial({color:0x7dff9f,transparent:true,opacity:0.28,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending})),0,-0.172,-0.785);}
 
  // ---------- glareshield coaming with padded lip, HUD, AOA indexer, master warning / caution ----------
  {const sh=new THREE.Shape();sh.moveTo(-0.5,0);sh.lineTo(0.5,0);sh.lineTo(0.47,-0.2);sh.quadraticCurveTo(0,-0.34,-0.47,-0.2);sh.closePath();
@@ -2704,10 +2791,15 @@ const ckGrain=(()=>{const c=document.createElement('canvas');c.width=c.height=25
  // ---------- ejection seat: headbox, back cushion, harness, firing handle ----------
  {const sg=new THREE.Group();sg.position.set(0,0,0.32);cockpit.add(sg);
   box(0.36,0.75,0.06,mShell,0,-0.45,0.06,sg);box(0.3,0.52,0.05,mCush,0,-0.5,0.0,sg);
-  box(0.3,0.3,0.14,mShell,0,0.06,0.07,sg);box(0.24,0.16,0.02,mCush,0,0.02,0.0,sg);
+  box(0.3,0.22,0.12,mShell,0,0.02,0.08,sg);
+  {const hr=new THREE.Mesh(new THREE.SphereGeometry(0.15,22,14,0,PI),mCush);hr.scale.set(1.15,1.05,0.72);hr.rotation.x=-0.15;add(hr,0,0.1,0.02,sg);}
   {const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#e1b012';g.fillRect(0,0,256,96);g.fillStyle='#111';g.font='700 34px Rajdhani, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('DANGER',128,30);g.font='700 20px Rajdhani, sans-serif';g.fillText('EJECTION SEAT',128,70);
    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;add(new THREE.Mesh(new THREE.PlaneGeometry(0.13,0.05),std({map:t,roughness:0.6})),0,0.17,-0.001,sg);}
   for(const sd of[-1,1]){box(0.05,0.55,0.01,std({color:0x3d4a3a,roughness:0.95}),0.09*sd,-0.42,-0.03,sg);box(0.03,0.62,0.05,mFrame,0.2*sd,-0.4,0.06,sg);}
+  {const mHarn=std({color:0x8a7340,roughness:0.72});
+   for(const sd of[-1,1]){const h=box(0.034,0.46,0.012,mHarn,0.055*sd,-0.28,-0.04,sg);h.rotation.x=0.35;h.rotation.z=-sd*0.16;
+     box(0.05,0.028,0.012,mHarn,0.09*sd,-0.5,-0.05,sg);box(0.022,0.016,0.008,mMetal,0.055*sd,-0.46,-0.048,sg);}
+   box(0.22,0.032,0.012,mHarn,0,-0.58,-0.045,sg);box(0.04,0.028,0.01,mMetal,0,-0.58,-0.052,sg);}
   box(0.34,0.06,0.42,mShell,0,-0.86,-0.22,sg);box(0.3,0.04,0.38,mCush,0,-0.82,-0.22,sg);
   {const mWeb=std({color:0x60656c,roughness:0.95,map:ckWear});for(const sd of[-1,1]){const s_=box(0.15,0.01,0.048,mWeb,0.095*sd,-0.792,-0.13,sg);s_.rotation.y=0.3*sd;}
    const bk=cyl(0.03,0.03,0.012,mMetal,0,-0.788,-0.12,sg,22);cyl(0.012,0.012,0.014,mBlack,0,-0.787,-0.12,sg,12);}
@@ -3039,6 +3131,8 @@ function updateCockpit(dt){const on=camMode==='cockpit';if(on&&!ck.was&&!ck.fovS
   ck.ped[0].position.z=-0.92-(ac.drTot||0)*0.05;ck.ped[1].position.z=-0.92+(ac.drTot||0)*0.05;
   if(ck.auxN){const vals=[sim.n2/110,sim.egt/1100,ac.fuel/6000],k=1-exp(-dt/0.25);ck.auxN.forEach((d,i)=>{d.v+=(clamp(vals[i],0,1)-d.v)*k;d.n.rotation.z=d.s.rotation.z=-(0.75*PI+1.5*PI*d.v);});}
   if(ck.glare){ck.lad.updateMatrixWorld();const n=_cv.set(0,0,1).transformDirection(ck.lad.matrixWorld),k=clamp(n.dot(_cr.copy(SUNOFF).normalize()),0,1);ck.glare.material.opacity=0.24*k*k*(1-GLU.uNight.value);}
+  if(ck.floods){const fk=0.05+0.9*GLU.uNight.value;ck.floods.forEach(m=>{m.material.opacity=fk;});}
+  if(ck.hudGlow)ck.hudGlow.material.opacity=0.16+0.22*(sim.n2>30?1:0.25);
   // canvases are re-uploaded to the GPU each time they are redrawn, so redraw only as often as the eye needs:
   // HUD 30 times a second, flight display 10, engine/standby/gauges/map about 3
   ck.ht=(ck.ht||0)+dt;if(ck.ht>=0.033){ck.ht=0;drawHUD(ac);}ck.t+=dt;if(ck.t>0.1){ck.t=0;ck.slow=((ck.slow||0)+1)%3;drawCockpitDisplays(ac);}}
@@ -3089,10 +3183,15 @@ const CTPB=[['AP','AP'],['ATHR','A/THR'],['HDG','HDG'],['ALT','ALT HOLD'],['VS',
  add(new THREE.Mesh(new THREE.BoxGeometry(0.012,0.13,0.012),mBlack),0,0,0.002,gearG);
  ck.gearArm=new THREE.Group();gearG.add(ck.gearArm);
  add(new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.06),mMetal),0,0,0.03,ck.gearArm);
- const knob=add(new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.024,0.016,18).rotateX(PI/2),std({color:0xe8ebee,roughness:0.5})),0,0,0.065,ck.gearArm);
+ // wheel handle, the shape of a fighter gear lever: white rim, three spokes, yellow unlock button in the hub
+ const knob=add(new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.01,16).rotateX(PI/2),std({color:0x141618,roughness:0.5})),0,0,0.064,ck.gearArm);
+ const wheel=add(new THREE.Mesh(new THREE.TorusGeometry(0.024,0.005,8,22),std({color:0xf4f6f8,roughness:0.28,metalness:0.35})),0,0,0.072,ck.gearArm);
+ for(let i=0;i<3;i++){const sp=add(new THREE.Mesh(new THREE.BoxGeometry(0.0034,0.032,0.0034),std({color:0xd8dee4,roughness:0.32,metalness:0.5})),0,0,0.072,ck.gearArm);sp.rotation.z=i*PI/3+0.4;}
+ add(new THREE.Mesh(new THREE.CylinderGeometry(0.0055,0.0055,0.007,10).rotateX(PI/2),std({color:0xe1b012,roughness:0.45})),0,0,0.08,ck.gearArm);
  ['N','L','R'].forEach((n,i)=>light('gear'+n,-0.02+i*0.02,0.1,0.002,gearG));
  label('NOSE  L  R',0.06,0.012,0,0.084,0.002,0,gearG,20);label('GEAR',0.06,0.02,0,-0.1,0.002,0,gearG);label('UP',0.03,0.014,0.0,0.064,0.002,0,gearG,22);label('DN',0.03,0.014,0,-0.075,0.002,0,gearG,22);
  ckHits.push({mesh:knob,click(){toggleGear();},tip(){return 'Landing gear: '+(ac.gear?'down, click to raise':'up, click to lower')+' (G)';}});
+ ckHits.push({mesh:wheel,click(){toggleGear();},tip(){return 'Landing gear wheel: '+(ac.gear?'down, click to raise':'up, click to lower')+' (G)';}});
  ckHits.push({mesh:gearG.children[0],click(){toggleGear();},tip(){return 'Landing gear lever (G)';}});
  // flap lever on the left console, ahead of the throttle
  const flapG=new THREE.Group();flapG.position.set(-0.43,-0.505,-0.56);cockpit.add(flapG);
@@ -3404,7 +3503,7 @@ window.addEventListener('keyup',e=>{const k=e.key;if(k==='x'||k==='X')ck.glance=
  st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=clamp((e.clientX-cx)/(rad*0.8),-1,1),dy=clamp((e.clientY-cy)/(rad*0.8),-1,1);inp.roll=dx;inp.pitch=dy;kn.style.transform=`translate(calc(-50% + ${dx*rad*0.6}px),calc(-50% + ${dy*rad*0.6}px))`;});
  const end=e=>{if(e.pointerId!==id)return;id=null;inp.roll=0;inp.pitch=0;kn.style.transform='translate(-50%,-50%)';};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);}
 function cycleFlaps(){ac.flaps=(ac.flaps+1)%3;syncSys();audio.clunk&&audio.clunk(0.3);}
-function toggleGear(){if(ac.gear&&ac.onGround&&ac.phase==='fly'){onEvent('Gear lever locked: weight on wheels','warn');return;}ac.gear=ac.gear?0:1;syncSys();audio.clunk&&audio.clunk(0.8);}
+function toggleGear(){if(ac.gear&&ac.onGround&&ac.phase==='fly'){onEvent('Gear lever locked: weight on wheels','warn');audio.clunk&&audio.clunk(0.35);return;}ensureGameAudio();ac.gear=ac.gear?0:1;syncSys();if(audio.gearSelect)audio.gearSelect(!!ac.gear);else if(audio.clunk)audio.clunk(0.8);}
 function toggleBrk(){ac.brk=!ac.brk;syncSys();}
 function toggleSplr(){ac.splr=!ac.splr;syncSys();audio.clunk&&audio.clunk(0.3);}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ac.flaps=+b.dataset.f;syncSys();audio.clunk&&audio.clunk(0.3);}));$('bGear').addEventListener('click',toggleGear);$('bBrk').addEventListener('click',toggleBrk);$('bSplr').addEventListener('click',toggleSplr);
@@ -3811,6 +3910,7 @@ function frame(now){
     // inside the cockpit the canopy muffles the engine to a low rumble and the cabin's own sounds take over; outside, the fan's
     // whine carries forward of the aircraft and the jet's roar behind it
     const inC=camMode==='cockpit',t=audio.ctx.currentTime;
+    if(audio.gearBus)audio.gearBus.gain.setTargetAtTime((out?clamp(140/d,0.03,1):1)*(inC?1:0.8),t,0.08);
     if(audio.cab){audio.cab.frequency.setTargetAtTime(inC?900:20000,t,0.06);audio.cabSh.gain.setTargetAtTime(inC?6:0,t,0.06);}
     if(gameAudio.ecsG){const v=clamp(ac.ias/320,0,1.3);gameAudio.ecsG.gain.setTargetAtTime(inC&&sim.n2>40?0.012:0,t,0.3);gameAudio.cabWindG.gain.setTargetAtTime(inC?0.008+0.16*v*v:0,t,0.15);gameAudio.cabWindBP.frequency.setTargetAtTime(600+900*v,t,0.15);}
     // sonic boom: in the tower and fly-by views, heard when the supersonic aircraft's shock cone sweeps over the camera (the camera

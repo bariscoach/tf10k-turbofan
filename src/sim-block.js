@@ -59,7 +59,8 @@ function step(dt){
    s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
   s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
-  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.8):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
+  // N1^3.4 keeps twin-engine ground idle soft enough for wheel brakes and A/THR to hold an approach
+  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,3.4):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
   s.epr=1+0.65*s.thrust/ENG.thrustMax;s.opr=1+(ENG.opr-1)*pow(s.n2/100,2.5);s.p3=14.7*s.opr;s.t3=288*(1+(pow(s.opr,0.2857)-1)/0.85)-273;
   s.oilP=s.n2>3?6+0.57*s.n2:0;const oilTt=ENG.ambient+(s.lit?0.85:0.3)*s.n2;s.oilT+=(oilTt-s.oilT)*(1-exp(-dt/25));
   s.vib=s.n2>0.5?0.3+0.9*pow(s.n1/100,2)+(s.n2>38&&s.n2<52?1.6*sin(PI*(s.n2-38)/14):0)+0.12*(Math.random()-0.5):0;

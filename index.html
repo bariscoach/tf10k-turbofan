@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Red Apple: take off and land a canard-delta unmanned fighter powered by the TF-10K engine at four airfields, with a sim-style flight model, an interactive virtual cockpit with a live nose camera, oleo-strut gear, autopilot with ILS autoland, moving map and scoring.">
+<meta name="description" content="Red Apple: take off and land a canard-delta unmanned fighter powered by twin TF-135 engines across Turkey, with a sim-style flight model, an interactive virtual cockpit with a live nose camera, oleo-strut gear, autopilot with ILS autoland, moving map and scoring.">
 <meta name="author" content="Baris Hiz">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgA%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff6b5a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c3261c%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22lgS%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f4f7fa%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a9b4bf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M24%204.2%20C24.6%202.6%2025.6%201.6%2027%201.2%22%20stroke%3D%22%237a4a2a%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M26.2%203.4%20C29.5%200.6%2033.4%201.2%2034.6%202.4%20C32.6%205.2%2028.8%205.6%2026.2%203.4%20Z%22%20fill%3D%22%234fbf6a%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2225%22%20r%3D%2221.5%22%20fill%3D%22%23120c0d%22%20stroke%3D%22url%28%23lgA%29%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M5%2038%20L43%2026%22%20stroke%3D%22%23ffb432%22%20stroke-width%3D%221.6%22%20stroke-dasharray%3D%222.6%202%22%20fill%3D%22none%22%20opacity%3D%22.9%22/%3E%3Cpath%20fill%3D%22url%28%23lgS%29%22%20d%3D%22M24%207%20L26.3%2015%20L26.8%2020.5%20L39%2032%20L39%2034.4%20L27.8%2035.8%20L28.4%2040.4%20L31.2%2043.4%20L26.3%2042.6%20L24%2044.4%20L21.7%2042.6%20L16.8%2043.4%20L19.6%2040.4%20L20.2%2035.8%20L9%2034.4%20L9%2032%20L21.2%2020.5%20L21.7%2015%20Z%22/%3E%3Cpath%20fill%3D%22url%28%23lgS%29%22%20d%3D%22M21.6%2016.2%20L16.2%2020.2%20L16.2%2021.6%20L21.3%2020.6%20Z%20M26.4%2016.2%20L31.8%2020.2%20L31.8%2021.6%20L26.7%2020.6%20Z%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2239.6%22%20r%3D%221.1%22%20fill%3D%22%23ff5a4a%22/%3E%3C/svg%3E">
 <style>html{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style>
@@ -349,7 +349,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
 <body>
 <div id="app" class="menu">
   <header>
-    <h1 class="brand"><button type="button" class="logo" id="logoHome" title="Home: back to the start menu" aria-label="Red Apple, home"><svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#c3261c"/></linearGradient><linearGradient id="lgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset="1" stop-color="#a9b4bf"/></linearGradient></defs><path d="M24 4.2 C24.6 2.6 25.6 1.6 27 1.2" stroke="#7a4a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M26.2 3.4 C29.5 0.6 33.4 1.2 34.6 2.4 C32.6 5.2 28.8 5.6 26.2 3.4 Z" fill="#4fbf6a"/><circle cx="24" cy="25" r="21.5" fill="#120c0d" stroke="url(#lgA)" stroke-width="2.6"/><path d="M5 38 L43 26" stroke="#ffb432" stroke-width="1.6" stroke-dasharray="2.6 2" fill="none" opacity=".9"/><path fill="url(#lgS)" d="M24 7 L26.3 15 L26.8 20.5 L39 32 L39 34.4 L27.8 35.8 L28.4 40.4 L31.2 43.4 L26.3 42.6 L24 44.4 L21.7 42.6 L16.8 43.4 L19.6 40.4 L20.2 35.8 L9 34.4 L9 32 L21.2 20.5 L21.7 15 Z"/><path fill="url(#lgS)" d="M21.6 16.2 L16.2 20.2 L16.2 21.6 L21.3 20.6 Z M26.4 16.2 L31.8 20.2 L31.8 21.6 L26.7 20.6 Z"/><circle cx="24" cy="39.6" r="1.1" fill="#ff5a4a"/></svg><span class="wm"><b><em>RED</em> APPLE</b><i>UAV FLIGHT</i></span></button><small>Unmanned fighter · TF-135 engine</small></h1>
+    <h1 class="brand"><button type="button" class="logo" id="logoHome" title="Home: back to the start menu" aria-label="Red Apple, home"><svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#c3261c"/></linearGradient><linearGradient id="lgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset="1" stop-color="#a9b4bf"/></linearGradient></defs><path d="M24 4.2 C24.6 2.6 25.6 1.6 27 1.2" stroke="#7a4a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M26.2 3.4 C29.5 0.6 33.4 1.2 34.6 2.4 C32.6 5.2 28.8 5.6 26.2 3.4 Z" fill="#4fbf6a"/><circle cx="24" cy="25" r="21.5" fill="#120c0d" stroke="url(#lgA)" stroke-width="2.6"/><path d="M5 38 L43 26" stroke="#ffb432" stroke-width="1.6" stroke-dasharray="2.6 2" fill="none" opacity=".9"/><path fill="url(#lgS)" d="M24 7 L26.3 15 L26.8 20.5 L39 32 L39 34.4 L27.8 35.8 L28.4 40.4 L31.2 43.4 L26.3 42.6 L24 44.4 L21.7 42.6 L16.8 43.4 L19.6 40.4 L20.2 35.8 L9 34.4 L9 32 L21.2 20.5 L21.7 15 Z"/><path fill="url(#lgS)" d="M21.6 16.2 L16.2 20.2 L16.2 21.6 L21.3 20.6 Z M26.4 16.2 L31.8 20.2 L31.8 21.6 L26.7 20.6 Z"/><circle cx="24" cy="39.6" r="1.1" fill="#ff5a4a"/></svg><span class="wm"><b><em>RED</em> APPLE</b><i>UAV FLIGHT</i></span></button><small>Unmanned fighter · twin TF-135</small></h1>
     <div class="status"><span class="credit">Made by Baris Hiz</span><a href="testcell" id="tcLink">Engine test cell</a><span id="pill" class="pill done">Standby</span><span id="clock">T+00:00</span></div>
   </header>
   <main>
@@ -409,12 +409,12 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         <div class="land">
           <section class="scr" id="scrHome">
             <div class="hero"><svg class="heroMark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#c3261c"/></linearGradient><linearGradient id="lgHS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset="1" stop-color="#a9b4bf"/></linearGradient></defs><path d="M24 4.2 C24.6 2.6 25.6 1.6 27 1.2" stroke="#7a4a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M26.2 3.4 C29.5 0.6 33.4 1.2 34.6 2.4 C32.6 5.2 28.8 5.6 26.2 3.4 Z" fill="#4fbf6a"/><circle cx="24" cy="25" r="21.5" fill="#120c0d" stroke="url(#lgH)" stroke-width="2.6"/><path d="M5 38 L43 26" stroke="#ffb432" stroke-width="1.6" stroke-dasharray="2.6 2" fill="none" opacity=".9"/><path fill="url(#lgHS)" d="M24 7 L26.3 15 L26.8 20.5 L39 32 L39 34.4 L27.8 35.8 L28.4 40.4 L31.2 43.4 L26.3 42.6 L24 44.4 L21.7 42.6 L16.8 43.4 L19.6 40.4 L20.2 35.8 L9 34.4 L9 32 L21.2 20.5 L21.7 15 Z"/><path fill="url(#lgHS)" d="M21.6 16.2 L16.2 20.2 L16.2 21.6 L21.3 20.6 Z M26.4 16.2 L31.8 20.2 L31.8 21.6 L26.7 20.6 Z"/><circle cx="24" cy="39.6" r="1.1" fill="#ff5a4a"/></svg>
-              <div><h2 class="heroT"><em>Red</em> Apple</h2><p class="tag">Take off and land a canard-delta unmanned fighter on real flight dynamics, powered by a 41,000 lbf F-35-class turbofan.</p></div></div>
+              <div><h2 class="heroT"><em>Red</em> Apple</h2><p class="tag">Take off and land a canard-delta unmanned fighter on real flight dynamics, powered by twin 41,000 lbf F-35-class turbofans with buried sixth-generation nozzles.</p></div></div>
             <div class="opts">
               <button type="button" class="opt play" data-mission="takeoff"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40 H43" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M8 33 L38 13" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2.5" opacity=".7"/><path d="M38 9 L41.5 12.5 L35 18 L37 26 L34.5 27 L30.5 20.5 L24 25 L24 28.5 L22 29.5 L20.5 25.5 L16.5 24 L17.5 22 L21 22 L25.5 15.5 L19 11.5 L20 9 L28 11 Z" fill="currentColor"/></svg><b>Take off</b><span>Line up on the runway, release the brakes and fly it off at Vr.</span></button>
               <button type="button" class="opt play" data-mission="approach"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40 H43" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M10 12 L34 34" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2.5" opacity=".7"/><g transform="translate(48 0) scale(-1 1) rotate(-38 24 24)"><path d="M38 9 L41.5 12.5 L35 18 L37 26 L34.5 27 L30.5 20.5 L24 25 L24 28.5 L22 29.5 L20.5 25.5 L16.5 24 L17.5 22 L21 22 L25.5 15.5 L19 11.5 L20 9 L28 11 Z" fill="currentColor" transform="translate(-6 6)"/></g></svg><b>Land</b><span>Start 5 nm out on final and bring it down on the centreline.</span></button>
               <button type="button" class="opt play" data-mission="intercept"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="19" y="19" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M36 10 L41 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg><b>Intercept</b><span>Three bandits 40 nm out. Lock them on radar, fire AIM-120s beyond visual range, then land.</span></button>
-              <a class="opt" id="btnEngine" href="testcell"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="4.5" fill="currentColor"/><path d="M24 24 Q35.1 28.7 40.0 24.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q28.5 35.1 35.3 35.3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q19.3 35.1 24.0 40.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q12.9 28.5 12.7 35.3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q12.9 19.3 8.0 24.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q19.5 12.9 12.7 12.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q28.7 12.9 24.0 8.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q35.1 19.5 35.3 12.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Meet the engine</b><span>Start, throttle and shut down the TF-10K in a 3D test cell.</span></a>
+              <a class="opt" id="btnEngine" href="testcell"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="4.5" fill="currentColor"/><path d="M24 24 Q35.1 28.7 40.0 24.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q28.5 35.1 35.3 35.3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q19.3 35.1 24.0 40.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q12.9 28.5 12.7 35.3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q12.9 19.3 8.0 24.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q19.5 12.9 12.7 12.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q28.7 12.9 24.0 8.0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 24 Q35.1 19.5 35.3 12.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Meet the engine</b><span>Start, throttle and shut down one TF-135 in a 3D test cell.</span></a>
               <button type="button" class="opt" data-go="help"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12 Q15 9 24 13 Q33 9 42 12 L42 37 Q33 34 24 38 Q15 34 6 37 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 13 L24 38" stroke="currentColor" stroke-width="2.5"/><path d="M11 18 Q15 17 19 18.5 M11 23 Q15 22 19 23.5 M29 18.5 Q33 17 37 18 M29 23.5 Q33 22 37 23" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><b>How to play</b><span>Controls, the cockpit, taking off and landing.</span></button>
             </div>
             <p class="foot">Made by Baris Hiz</p>
@@ -482,7 +482,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
             <dt>U</dt><dd>Drag chute: after touchdown (weight on the wheels) the brake chute streams from the tail and opens in about a second, adding up to 0.45 g of braking at landing speed. It shreds above 185 kt and burns off if the afterburner is lit; in a crosswind it pulls the nose into wind. Press U again to jettison it, normally below about 40 kt</dd>
             <dt>Tab · ⌫</dt><dd>Radar: lock the contact nearest the nose (again for the next one) · break the lock. The HUD then shows a box on the target, its range and height, the launch zone (Rmax tick, the no-escape bar, your range and closure), a steering dot to put in the circle and SHOOT when the shot is good</dd>
             <dt>Enter</dt><dd>Fire an AIM-120. It flies on data from your radar while the lock holds (HUD 'A', seconds to going active), then on its own radar from about 9 nm ('T', seconds to impact). Bandits that get a launch warning turn across it, dive and drop chaff; shots inside the no-escape range rarely miss. Without a lock it flies straight out and looks for a target by itself</dd>
-            <dt>J</dt><dd>Post-stall mode: the nozzle vectors ±20° in pitch and yaw and the AoA and g limiters are off. The stick commands pitch rate and the nose holds wherever you let go, even with no airspeed. For a Cobra: about 230 kt, full afterburner, full aft stick until the nose nears 70° (it runs on about 15° more), let go, then push forward to bring it back down. To hang nose-up at zero speed: pull to vertical, let go, and as the speed bleeds away hold about 70 % throttle (military power is already more than the weight) so the vertical speed stays near zero. With rudder or roll stick at high AoA the nozzle yaws the aircraft round (a flat turn). The autopilot is unavailable while it is on</dd>
+            <dt>J</dt><dd>Post-stall mode: the twin buried nozzles vector ±20° in pitch (with differential pitch and thrust for yaw, Russian-style) and the AoA and g limiters are off. The stick commands pitch rate and the nose holds wherever you let go, even with no airspeed. For a Cobra: about 230 kt, military power, full aft stick until the nose nears 70° (it runs on about 15° more), let go, then push forward to bring it back down. To hang nose-up at zero speed: pull to vertical, let the speed bleed, and trim about 60–70 % throttle so thrust matches the weight (twin military power is more than enough). With rudder or roll stick at high AoA the nozzles yaw the aircraft round (a flat turn). The autopilot is unavailable while it is on</dd>
             <dt>Heading</dt><dd>The tape at the top shows your heading in the box; the cyan bug is the autopilot's selected heading (solid while the autopilot is flying it) and the magenta diamond points to the destination runway. The map repeats both: a green line for your heading and a dashed cyan line with a bug for the selected heading</dd>
             <dt>L · K</dt><dd>Landing lights · taxi light. All exterior lights (nav, beacon, strobe, landing, taxi, logo) have switches on the left console in the cockpit and in the Systems panel. Choose day, dusk or night on the setup screen</dd>
             <dt>Z · panel</dt><dd>Autopilot on/off; set IAS, HDG, ALT, V/S and use A/THR, HDG, ALT, V/S, APP (ILS with autoland)</dd>
@@ -532,7 +532,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
 
     <aside id="panel">
       <div class="eng">
-        <div class="sec-h" title="TF-135: F-35 class, 28,000 lbf military, 41,000 lbf with afterburner (last 10 % of the throttle)">TF-135 engine <span>28k lbf mil · 41k AB</span></div>
+        <div class="sec-h" title="Twin TF-135: each F-35 class, 28,000 lbf military, 41,000 lbf with afterburner (last 10 % of the throttle)">Twin TF-135 <span>2×28k mil · 2×41k AB</span></div>
         <div class="gauges4">
           <div class="gauge"><canvas id="gN1"></canvas></div>
           <div class="gauge"><canvas id="gEGT"></canvas></div>
@@ -542,7 +542,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         <div class="ro">
           <div title="Net thrust"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h13M12 7l5 5-5 5M3 8h5M3 16h5"/></svg><output id="roThr">0 lbf</output></div>
           <div title="Fuel flow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg><output id="roFF">0 pph</output></div>
-          <div title="Fuel left"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="16" rx="1.5"/><path d="M7 8h4M14 9h2l3 3v6a1.5 1.5 0 0 1-3 0v-3h-2"/></svg><output id="roFuel">3,000 lb</output></div>
+          <div title="Fuel left"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="16" rx="1.5"/><path d="M7 8h4M14 9h2l3 3v6a1.5 1.5 0 0 1-3 0v-3h-2"/></svg><output id="roFuel">4,500 lb</output></div>
         </div>
       </div>
       <div class="mcp">
@@ -599,21 +599,21 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         <summary>Attitude, aircraft data and log</summary>
         <div class="adiBox"><canvas id="adi" aria-label="Attitude indicator"></canvas><div class="adiTxt"><span>Pitch <b id="adiP">0.0°</b></span><span>Bank <b id="adiB">0°</b></span></div></div>
         <dl class="spec">
-          <dt>Type</dt><dd>Canard-delta unmanned fighter</dd>
-          <dt>Landing weight</dt><dd>12,800 lb (5,800 kg)</dd>
-          <dt>Wing</dt><dd>10.0 m span · 26 m² · AR 3.9 · cranked delta</dd>
-          <dt>Length</dt><dd>14.9 m · twin canted tails</dd>
-          <dt>Stall, flaps 30</dt><dd>98 kt at 21° AoA · Vref 127 kt</dd>
-          <dt>Stall, clean</dt><dd>103 kt at 24° AoA</dd>
-          <dt>Engine</dt><dd>TF-135, F-35 class: 28,000 lbf military, 41,000 lbf with afterburner (last 10 % of the throttle) · bypass 0.57 · T/W 2.2 military, 3.2 with afterburner</dd>
+          <dt>Type</dt><dd>Canard-delta unmanned fighter · twin buried engines</dd>
+          <dt>Landing weight</dt><dd>15,900 lb (7,200 kg) at reference fuel</dd>
+          <dt>Wing</dt><dd>10.4 m span · 28 m² · AR 3.9 · cranked delta</dd>
+          <dt>Length</dt><dd>15.1 m · twin canted tails · flat boat-tail</dd>
+          <dt>Stall, flaps 30</dt><dd>~109 kt at 21° AoA · Vref ~142 kt</dd>
+          <dt>Stall, clean</dt><dd>~115 kt at 24° AoA</dd>
+          <dt>Engines</dt><dd>Twin TF-135, F-35 class: 2×28,000 lbf military, 2×41,000 lbf with afterburner (last 10 % of the throttle) · bypass 0.57 · T/W ~3.5 military, ~5.2 with afterburner</dd>
           <dt>Drag chute</dt><dd>5 m ribbon chute in a tail canister · about 10 m² drag area · deploy after touchdown, up to 185 kt (U)</dd>
-          <dt>Thrust vectoring</dt><dd>Axisymmetric nozzle, ±20° pitch and yaw at 90°/s · pitch-rate command with attitude hold · post-stall flight beyond 90° AoA and hanging on thrust at zero speed (J)</dd>
+          <dt>Thrust vectoring</dt><dd>Twin buried 2-D nozzles with serrated lips, ±20° pitch at 90°/s, differential pitch and thrust for yaw (Russian-style 3-D authority) · pitch-rate command with attitude hold · post-stall beyond 90° AoA and hanging on thrust at zero speed (J)</dd>
           <dt>Tail clearance</dt><dd>about 13° nose-up on the mains</dd>
           <dt>Airfields</dt><dd>18 across Turkey: Istanbul (IST, SAW, ISL, SMD), Ankara, İzmir, Antalya, Dalaman, Bodrum, Adana, Kayseri, Konya, Samsun, Trabzon, Gaziantep, Diyarbakır, Erzurum and Van</dd>
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-10 21:09 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-11 02:38 UTC</div>
     </aside>
   </main>
 </div>
@@ -630,9 +630,13 @@ const $=id=>document.getElementById(id);
 const MOB=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<1000);
 const KT=0.5144, FT=0.3048, LBF=4.44822;
 
-/* engine: F-35-class low-bypass turbofan (F135). 28,000 lbf military, 41,000 lbf augmented.
-   Fuel flow is scaled with the rating but kept short of a real F135 so the drone's tanks still last a sortie. */
-const ENG={thrustMax:28000,thrustAB:41000,ffAB:35000,n1Max:8500,n2Max:15000,fanBlades:20,bpr:0.57,opr:28,egtMax:950,ffMax:10000,ffIdle:1450,massFlow:380,fanR:0.585,ambient:15};
+/* propulsion: twin F-35-class low-bypass turbofans (TF-135). Each is 28,000 lbf military / 41,000 lbf augmented;
+   sim.thrust / sim.ff are one engine; installed totals multiply by ENG.count. Fuel flow is kept short of a real
+   F135 pair so a sortie still fits the tanks. Twin 3-D TVC uses differential pitch on buried 2-D nozzles. */
+const ENG={count:2,thrustMax:28000,thrustAB:41000,ffAB:35000,n1Max:8500,n2Max:15000,fanBlades:20,bpr:0.57,opr:28,egtMax:950,ffMax:10000,ffIdle:1450,massFlow:380,fanR:0.585,ambient:15};
+const engN=()=>ENG.count||1;
+const engNet=()=>(sim.thrust+(sim.thrustAB||0))*engN();
+const engFF=()=>sim.ff*engN();
 function syncUI(){}
 function tcode(t){const mm=Math.floor(t/60),ss=Math.floor(t%60);return (mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;}
 /* ================= Simulation ================= */
@@ -696,7 +700,8 @@ function step(dt){
    s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
   s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
-  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.8):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
+  // N1^3.4 keeps twin-engine ground idle soft enough for wheel brakes and A/THR to hold an approach
+  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,3.4):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
   s.epr=1+0.65*s.thrust/ENG.thrustMax;s.opr=1+(ENG.opr-1)*pow(s.n2/100,2.5);s.p3=14.7*s.opr;s.t3=288*(1+(pow(s.opr,0.2857)-1)/0.85)-273;
   s.oilP=s.n2>3?6+0.57*s.n2:0;const oilTt=ENG.ambient+(s.lit?0.85:0.3)*s.n2;s.oilT+=(oilTt-s.oilT)*(1-exp(-dt/25));
   s.vib=s.n2>0.5?0.3+0.9*pow(s.n1/100,2)+(s.n2>38&&s.n2<52?1.6*sin(PI*(s.n2-38)/14):0)+0.12*(Math.random()-0.5):0;
@@ -800,8 +805,8 @@ function applyVolume(){if(audio.volNode)audio.volNode.gain.setTargetAtTime(audio
 
 
 /* ================= Aircraft ================= */
-// H-20 canard-delta unmanned fighter: 5,800 kg landing weight, low-aspect-ratio cranked delta (AR 3.9), delta-style gentle stall at high AoA, flaperons, speed brake
-const AC={mass:5800,S:26,span:10,cd0:0.024,k:1/(PI*0.75*3.85),clA:2.9,a0:-1*DEG,aStall:[24*DEG,22*DEG,21*DEG],cls:1.5,clFlap:[0,0.15,0.3],cdFlap:[0,0.01,0.025],cdGear:0.02,cdSplr:0.06,clSplr:-0.05,gearH:1.62,
+// H-20 canard-delta unmanned fighter: ~7,200 kg with twin TF-135 bays and fuel at the reference load, low-aspect-ratio cranked delta (AR 3.9), flaperons, speed brake
+const AC={mass:7200,S:28,span:10.4,cd0:0.023,k:1/(PI*0.75*3.85),clA:2.9,a0:-1*DEG,aStall:[24*DEG,22*DEG,21*DEG],cls:1.5,clFlap:[0,0.15,0.3],cdFlap:[0,0.01,0.025],cdGear:0.02,cdSplr:0.06,clSplr:-0.05,gearH:1.62,
   tipY:5.0,tipL:-2.9,tipZ:-0.15,tailL:-7.3,tailZ:-0.45};
 // world: a 72 km square of Istanbul centred on 41.07 N 29.00 E; x is east, z is south, metres. The ground is flat at sea level.
 const GEO={lat0:41.07,lon0:29.00,half:36000};
@@ -858,7 +863,7 @@ function gnd(x,z){let bw=0,be=0;const R=(TERR.h||TERR.c)?900:4000;for(const ap o
   return bw>=1?be:terrRaw(x,z)*(1-bw)+be*bw;}
 /* landing gear: nose + two mains as oleo struts (spring + damper). l = metres forward of CG, y = metres right */
 const GEAR=[{id:'N',l:4.6,y:0,f:0.30},{id:'L',l:-2.0,y:-1.4,f:0.35},{id:'R',l:-2.0,y:1.4,f:0.35}];
-const GX={ext:1.72,stroke:0.3,stat:0.1,Iy:38000,Ix:9000,arm:0.8,mk:0.4};
+const GX={ext:1.72,stroke:0.3,stat:0.1,Iy:48000,Ix:11000,arm:0.85,mk:0.4};
 GEAR.forEach(gr=>{gr.k=gr.f*AC.mass*9.81/GX.stat;gr.b=2*0.65*sqrt(gr.k*gr.f*AC.mass);});
 function gearForces(a){const o={F:[0,0,0],c:[0,0,0],Fz:0,M:0,Lr:0,any:false,mains:false,bottom:false,nose:false};if(a.gearT<0.95)return o;
   const st=sin(a.theta),sp=sin(a.phi),ct=cos(a.theta),cp=cos(a.phi);
@@ -878,8 +883,9 @@ function findRunway(p){for(const ap of AIRPORTS){const l=local(ap.ends[0],p);if(
 function approachEnd(ap,p){return local(ap.ends[0],p).u<ap.len/2?ap.ends[0]:ap.ends[1];}
 const SCEN=[{name:'Calm',wind:[0,0,0],gust:0,label:'calm',cloud:0.4},{name:'Crosswind',wind:[-6.2,0,0],gust:0,label:'12 kt from 090',cloud:0.55},{name:'Gusty',wind:[-9.3,0,2],gust:1,label:'18 kt from 100, gusts',cloud:0.7}];
 let scen=0,invert=true,autoTrim=true,autoRudder=true,pst=false;   // pst: thrust-vectoring post-stall mode (J)
-// thrust vectoring: the nozzle swivels ±20° in pitch and yaw at 90°/s; arm from the CG to the nozzle hinge, and the yaw inertia
-const TVC={max:20*DEG,rate:90*DEG,arm:6.5,Iz:52000,qMax:70*DEG,kq:6,rMax:30*DEG,kr:3};
+// twin thrust vectoring: each buried nozzle pitches ±20° at 90°/s (Su-57-style authority); yaw comes from differential pitch
+// plus a shared yaw bias. arm = CG to nozzle hinge; yArm = half-spacing of the twin nozzles; Iz = yaw inertia
+const TVC={max:20*DEG,rate:90*DEG,arm:6.6,yArm:0.58,Iz:62000,qMax:70*DEG,kq:6,rMax:30*DEG,kr:3};
 // pitch/roll model (normalised moments): trim AoA, AoA stiffness, elevator power, pitch damping, aileron power, roll damping, dihedral, auto-trim gain
 const PM={qref:0.5*1.225*61.7*61.7,a0:6*DEG,ka:6,kd:1.3,kq:3.2,la:1.3,lp:2.4,ld:0.12,at:1.6,
   // directional: weathercock stiffness, yaw damping, rudder power, adverse yaw, side force, dihedral effect (roll from sideslip)
@@ -962,7 +968,7 @@ function apGuidance(a,dt){
   }
   return out;
 }
-const ac={gy:0,alt:0,pos:new THREE.Vector3(),V:70,gamma:0,psi:0,theta:0,phi:0,q:0,p:0,alpha:0,flaps:0,gear:1,gearT:1,splr:false,brk:false,onGround:false,stalled:false,stallW:false,vs:0,ias:0,agl:0,thrN:0,wind:new THREE.Vector3(),gustT:0,gustV:new THREE.Vector3(),fuel:2400,phase:'standby',td:null,maxBank:0,tdTime:0,stopDist:0,t:0,touch:0};
+const ac={gy:0,alt:0,pos:new THREE.Vector3(),V:70,gamma:0,psi:0,theta:0,phi:0,q:0,p:0,alpha:0,flaps:0,gear:1,gearT:1,splr:false,brk:false,onGround:false,stalled:false,stallW:false,vs:0,ias:0,agl:0,thrN:0,wind:new THREE.Vector3(),gustT:0,gustV:new THREE.Vector3(),fuel:4500,phase:'standby',td:null,maxBank:0,tdTime:0,stopDist:0,t:0,touch:0};
 const inp={pitch:0,roll:0,kUp:false,kDn:false,kL:false,kR:false,kRudL:false,kRudR:false,trimUp:false,trimDn:false};
 
 /* drag chute */
@@ -1002,7 +1008,7 @@ function resetFlight(){
   const s=SCEN[scen];ac.wind.set(...s.wind);ac.gustV.set(0,0,0);
   ac.pos.copy(worldAt(target,-9300,120,549));ac.V=82;ac.gamma=-2.5*DEG;ac.psi=target.hdg*DEG;ac.psiB=ac.psi;ac.r=0;ac.beta=0;ac.dr=0;ac.psiDot=0;ac.fpHold=null;ac.drTot=0;ac.gc=[0,0,0];ac.wasC=false;ac.settleT=0;ac.jolt=0;ac.surf='grass';ac.stopSurf='';ac.gy=gnd(ac.pos.x,ac.pos.z);ac.agl=(ac.pos.y-ac.gy-AC.gearH)/FT;ac.alt=(ac.pos.y-AC.gearH)/FT;ac.vs=-ac.V*sin(2.5*DEG);ac.ias=ac.V/KT;ac.rwy=null;ac.de=0;ac.da=0;
   ap.on=false;ap.athr=false;ap.app=false;ap.loc=false;ap.gs=false;ap.lat='HDG';ap.vert='VS';ap.msg='';ap.sel={ias:160,hdg:Math.round(target.hdg)%360,alt:Math.round(ac.alt/100)*100,vs:-700};onApChange();
-  {const rho=isa(ac.pos.y).rho;const clNeed=acMass()*9.81*cos(ac.gamma)/(0.5*rho*ac.V*ac.V*AC.S);const aNeed=clNeed/AC.clA+AC.a0;ac.theta=ac.gamma+aNeed;ac.trim=(aNeed-PM.a0)*PM.ka/PM.kd;}ac.phi=0;ac.q=0;ac.p=0;ac.flaps=0;ac.gear=0;ac.gearT=0;ac.splr=false;ac.brk=false;ac.onGround=false;ac.stalled=false;ac.td=null;ac.maxBank=0;ac.phase='fly';ac.t=0;ac.stopDist=0;ac.fuel=1500;
+  {const rho=isa(ac.pos.y).rho;const clNeed=acMass()*9.81*cos(ac.gamma)/(0.5*rho*ac.V*ac.V*AC.S);const aNeed=clNeed/AC.clA+AC.a0;ac.theta=ac.gamma+aNeed;ac.trim=(aNeed-PM.a0)*PM.ka/PM.kd;}ac.phi=0;ac.q=0;ac.p=0;ac.flaps=0;ac.gear=0;ac.gearT=0;ac.splr=false;ac.brk=false;ac.onGround=false;ac.stalled=false;ac.td=null;ac.maxBank=0;ac.phase='fly';ac.t=0;ac.stopDist=0;ac.fuel=2500;
   Object.assign(sim,{phase:'run',n1:40,n2:72,egt:520,ff:900,thrust:1800,lit:true,fuelOn:true,starter:false,ignition:false,throttle:0.3,fuelUsed:0});
   thr.value=30;updateThrOut();syncSys();
   ac.toPhase=null;ac.toLift=null;ac.toTail=false;ac.flapWarn=false;ac.airHigh=true;
@@ -1029,10 +1035,10 @@ function CL(a,f){const st=AC.aStall[f],sp=ac.splr?AC.clSplr:0;const lin=AC.clA*(
 // International Standard Atmosphere: temperature falls 6.5 °C per km to 11 km, then stays at -56.5 °C; pressure, density and the
 // speed of sound follow, so the Mach number, the engine's thrust and the drag rise near Mach 1 come out right at any height
 function isa(h){h=clamp(h,-500,20000);const T=h<11000?288.15-0.0065*h:216.65,p=h<11000?101325*pow(T/288.15,5.2559):22632*exp(-(h-11000)/6341.6);return{T,rho:p/(287.05*T),a:sqrt(401.87*T)};}
-// weight follows the fuel: the reference 5,800 kg is with 3,000 lb aboard (a full 6,000 lb load is about 7,160 kg)
-const LB=0.4536,FUEL_REF=3000,acMass=()=>AC.mass+((ac.fuel??FUEL_REF)-FUEL_REF)*LB;
+// weight follows the fuel: the reference 7,200 kg is with 4,500 lb aboard (a full 9,000 lb twin-engine load is about 9,240 kg)
+const LB=0.4536,FUEL_REF=4500,acMass=()=>AC.mass+((ac.fuel??FUEL_REF)-FUEL_REF)*LB;
 // drag rise near Mach 1: shock waves on the wing and body from Mach 0.8, easing a little once supersonic
-const waveCd=M=>M<0.8?0:M<1.05?0.035*pow((M-0.8)/0.25,2.2):0.035-0.01*min(1,(M-1.05)/0.5);
+const waveCd=M=>M<0.8?0:M<1.05?0.055*pow((M-0.8)/0.25,2.2):0.055-0.012*min(1,(M-1.05)/0.45);
 function vrefCalc(f){f=f==null?ac.flaps:f;return 1.3*sqrt(2*acMass()*9.81/(1.225*AC.S*CL(AC.aStall[f],f)))/KT;}
 function flyStep(dt){
   const a=ac;a.t+=dt;a.gy=gnd(a.pos.x,a.pos.z);a.airT=a.onGround?0:(a.airT||0)+dt;
@@ -1112,10 +1118,12 @@ function flyStep(dt){
   const cdP=a.stalled?lerp(cd,AC.cd0+1.85*sin(a.alpha)**2+AC.cdGear*a.gearT,sstep(st,st+20*DEG,a.alpha)):cd;
   const L=qbar*AC.S*cl,D=qbar*AC.S*cdP;
   const m=acMass(),g=9.81;a.wf=1-clamp(L/(m*g),0,1);
-  // installed thrust: falls with air density (about sigma^0.75). Speed dips it through the transonic and ram brings a little back;
-  // above Mach 1.35 the inlet and nozzle schedule roll the thrust off, so the M^2 term cannot run away
-  {const M=a.mach||0,m=min(M,1.35);let k=1-0.55*m+0.42*m*m;if(M>1.35)k*=clamp(1-(M-1.35)/1.15,0.22,1);
-   a.thrN=(sim.thrust+(sim.thrustAB||0))*LBF*pow(rho/1.225,0.75)*k;}
+  // installed twin thrust: falls with air density (about sigma^0.75). Speed dips it through the transonic and ram brings a little
+  // back; above Mach 1.05 the buried inlets and flat nozzles roll the thrust off hard so the twin 41k pair cannot run away
+  {const M=a.mach||0,m=min(M,1.05);let k=1-0.62*m+0.36*m*m;if(M>1.05)k*=clamp(1-(M-1.05)/0.85,0.14,1);
+   a.thrN=engNet()*LBF*pow(rho/1.225,0.75)*k;
+   // differential thrust from pedal yaw demand (Russian twin-engine TVC feel); capped so linked throttles stay the baseline
+   a.thrDiff=clamp((a.drTot||0)*0.12+(pst?clamp(a.dr||0,-1,1)*0.18:0),-0.22,0.22);}
   const T=a.thrN;
   const Fc=chuteForce(a,dt,wind,rho);   // drag chute, if streaming
   let dV=(T*cos(a.alpha)-D)/m-g*sin(a.gamma);
@@ -1141,7 +1149,8 @@ function flyStep(dt){
     a.V=max(0,a.V+dV*dt);syncFromEuler(a);
   }else{
     // 6-DOF: body rates (roll p, pitch q, yaw r) turn the attitude quaternion; lift, drag, thrust, side force, gravity and gear act on the velocity vector
-    {const tv=T*TVC.arm;qd+=tv*sin(a.tvP||0)/GX.Iy;a.r+=tv*sin(a.tvY||0)/TVC.Iz*dt;}
+    // twin TVC: shared pitch from both nozzles, yaw from shared yaw bias plus differential pitch / thrust across the bay
+    {const tv=T*TVC.arm,dT=T*(a.thrDiff||0);qd+=tv*sin(a.tvP||0)/GX.Iy;a.r+=(tv*sin(a.tvY||0)+2*dT*TVC.yArm)/TVC.Iz*dt;}
     a.q+=qd*dt;a.p+=pd*dt;a.r+=rd*dt;
     const w=_v1.set(a.q,-a.r,-a.p),wl=w.length();if(wl>1e-9)a.Q.multiply(_q1.setFromAxisAngle(w.divideScalar(wl),wl*dt)).normalize();
     const B=bodyAxes(a),V0=a.va.length(),vh=V0>1?a.va.clone().divideScalar(V0):B.f.clone();
@@ -1166,7 +1175,7 @@ function flyStep(dt){
   a.gearT+=((a.gear?1:0)-a.gearT)*(1-exp(-dt/2.5));
   a.maxBank=a.onGround?a.maxBank:max(a.maxBank,abs(a.phi));
   // fuel
-  a.fuel=max(0,a.fuel-sim.ff/3600*dt);if(a.fuel<=0&&sim.lit){shutdownEngine();}
+  a.fuel=max(0,a.fuel-engFF()/3600*dt);if(a.fuel<=0&&sim.lit){shutdownEngine();}
   // touchdown: first wheel contact is recorded, then the struts carry the aircraft until it settles
   if(!a.onGround){
     const sink=-a.vs/FT*60;
@@ -2176,8 +2185,8 @@ const mBody=std({color:0xdadee3,metalness:0.3,roughness:0.5}),mDark=std({color:0
 // exterior light switches and the aircraft's light objects
 const LIGHTS={nav:true,bcn:true,strb:true,ldg:true,taxi:false,logo:false};
 const ACL={pts:null,keys:[],lens:[],ldg:null,taxi:null,beams:[]};
-let nozP=null,chuteCap=null,CH3=null,abFlame=[],abLight=null,abLvl=0,exhaust,navL,navR,strobe,gearGroup,gearUnits=[],ctrlSurf=[],canards=[];
-let canopyG,leSurf=[],rudders=[],sbrakes=[],gearDoors=[],mLiner;const anim={flap:0,le:0,sb:0,door:1};
+let nozP=null,nozL=null,nozR=null,chuteCap=null,CH3=null,abFlame=[],abLight=null,abLvl=0,exhaust,exhausts=[],navL,navR,strobe,gearGroup,gearUnits=[],ctrlSurf=[],canards=[];
+let canopyG,leSurf=[],rudders=[],sbrakes=[],gearDoors=[],mLiner,mLiners=[];const anim={flap:0,le:0,sb:0,door:1};
 {// H-20: lofted blended fuselage with chined nose, cranked delta wing with LE flaps and split flaperons, all-moving canards, twin canted fins with rudders on
  // blended booms, exterior canopy + dorsal spine, ventral intake with diverter, convergent petal nozzle, speed brakes, gear pods/wells/doors, painted panel detail
   const HI=!MOB;
@@ -2200,7 +2209,7 @@ let canopyG,leSurf=[],rudders=[],sbrakes=[],gearDoors=[],mLiner;const anim={flap
   // ---------- fuselage section spline ----------
   // body: a sharp chine runs from the nose to the wing, flat-sided diamond section forward, rounder aft
   const S0=[{z:-7.45,w:0.02,t:0.02,b:0.02,n:1.3},{z:-6.9,w:0.31,t:0.14,b:0.13,n:1.3},{z:-6.0,w:0.64,t:0.3,b:0.27,n:1.35},{z:-4.8,w:0.96,t:0.46,b:0.4,n:1.45},{z:-3.4,w:1.2,t:0.57,b:0.5,n:1.55},
-    {z:-1.6,w:1.36,t:0.63,b:0.56,n:1.7},{z:0.4,w:1.4,t:0.62,b:0.56,n:1.9},{z:2.6,w:1.25,t:0.56,b:0.5,n:2.1},{z:4.7,w:0.98,t:0.5,b:0.46,n:2.3},{z:6.3,w:0.66,t:0.46,b:0.45,n:2.3},{z:7.05,w:0.56,t:0.43,b:0.43,n:2.1}];
+    {z:-1.6,w:1.36,t:0.63,b:0.56,n:1.7},{z:0.4,w:1.45,t:0.62,b:0.56,n:1.9},{z:2.6,w:1.48,t:0.58,b:0.52,n:2.0},{z:4.5,w:1.52,t:0.48,b:0.5,n:2.2},{z:6.0,w:1.55,t:0.36,b:0.42,n:2.4},{z:7.15,w:1.48,t:0.24,b:0.34,n:2.5},{z:7.65,w:1.42,t:0.16,b:0.26,n:2.6}];
   const cA=new THREE.CatmullRomCurve3(S0.map(s=>new THREE.Vector3(s.z,s.w,s.t))),cB=new THREE.CatmullRomCurve3(S0.map(s=>new THREE.Vector3(s.b,s.n,0)));
   const secAt=u=>{const a=cA.getPoint(u),b=cB.getPoint(u);return {z:a.x,w:max(0.02,a.y),t:max(0.02,a.z),b:max(0.02,b.x),n:b.y};};
   const TBL=[];for(let i=0;i<=600;i++)TBL.push(secAt(i/600));
@@ -2357,37 +2366,65 @@ let canopyG,leSurf=[],rudders=[],sbrakes=[],gearDoors=[],mLiner;const anim={flap
     // wingtip launch rail
     add(new THREE.Mesh(new THREE.BoxGeometry(0.07,0.09,2.1),mDark),5.06*sd,-0.16,2.75);add(new THREE.Mesh(new THREE.BoxGeometry(0.03,0.16,0.5),mDark),5.06*sd,-0.26,3.3);}
 
-  // ---------- F-35A style axisymmetric nozzle: convergent petals, divergent feathers, actuators, hot liner ----------
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.57,0.28,HI?40:24,1,true).rotateX(PI/2),std({color:0x3e4247,metalness:0.75,roughness:0.4,side:THREE.DoubleSide})),0,0,7.05);
-  {const [c,g]=mkCan(8,128);const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#4a4038');gr.addColorStop(0.4,'#6a5344');gr.addColorStop(0.72,'#8a6238');gr.addColorStop(1,'#2e2c2a');g.fillStyle=gr;g.fillRect(0,0,8,128);
-    // the thrust-vectoring nozzle swivels about a hinge ring at the afterbody (petals, feathers, liner and afterburner flame move with it)
-    nozP=new THREE.Group();nozP.position.z=7.12;drone.add(nozP);
-    // drag-chute canister on top of the afterbody, with a cap that blows off when the chute streams
-    {const mc=std({color:0x3c4046,metalness:0.6,roughness:0.5});add(new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.17,0.8,20).rotateX(PI/2),mc),0,0.6,6.65);
-     chuteCap=add(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.16,0.06,20).rotateX(PI/2),std({color:0x8a3a1c,metalness:0.4,roughness:0.55})),0,0.6,7.07);}
-    const mPet=std({map:toTex(c,true),metalness:0.8,roughness:0.42,side:THREE.DoubleSide});
-    const mFeather=std({color:0xc5c8c2,metalness:0.62,roughness:0.38,side:THREE.DoubleSide});
-    const mAct=std({color:0x2a2e33,metalness:0.7,roughness:0.4});
-    const NP=15;const hinge=new THREE.Mesh(new THREE.TorusGeometry(0.50,0.028,8,NP*4),std({color:0x2c3034,metalness:0.75,roughness:0.35}));hinge.position.z=0.04;nozP.add(hinge);
-    for(let i=0;i<NP;i++){const a0=i/NP*2*PI,sw=2*PI/NP;
-      const prim=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.50,0.46,3,1,true,a0,sw*0.84).rotateX(PI/2),mPet);prim.position.z=0.30;nozP.add(prim);
-      const sec=new THREE.Mesh(new THREE.CylinderGeometry(0.60,0.40,0.62,3,1,true,a0+sw*0.08,sw*0.76).rotateX(PI/2),mFeather);sec.position.z=0.72;nozP.add(sec);
-      const act=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.018,0.42,6).rotateX(PI/2),mAct);act.position.set(Math.cos(a0+sw*0.5)*0.54,Math.sin(a0+sw*0.5)*0.54,0.28);nozP.add(act);}}
-  mLiner=std({color:0x2c2a28,metalness:0.6,roughness:0.55,emissive:0xff6a2a,emissiveIntensity:0,side:THREE.BackSide});
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.48,0.7,HI?32:20,1,true).rotateX(PI/2),mLiner),0,0,0.42,nozP);
-  add(new THREE.Mesh(new THREE.CircleGeometry(0.46,HI?32:20),std({color:0x1e1f22,metalness:0.7,roughness:0.6,emissive:0x5a2008,emissiveIntensity:0.4})),0,0,0.02,nozP);
-  add(new THREE.Mesh(new THREE.ConeGeometry(0.13,0.55,16).rotateX(PI/2),std({color:0x3a3633,metalness:0.8,roughness:0.45})),0,0,0.36,nozP);
-  exhaust=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.40,1.1,16,1,true).rotateX(PI/2).translate(0,0,0.55),mGlow);exhaust.position.set(0,0,0.72);nozP.add(exhaust);
-  // afterburner: two additive flame cones with travelling shock diamonds, plus a warm light on the tail
-  {const fl=(r0,r1,len,k)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,24,20,true).rotateX(PI/2).translate(0,0,len/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
+  // ---------- twin buried 2-D nozzles (6th-gen / YF-23 style troughs + Russian TVC pitch) ----------
+  // flat boat-tail shelf hides the hot nozzles from above and most side aspects; each bay holds a diamond 2-D nozzle that
+  // pitches ±20° for TVC. Yaw comes from differential pitch (and differential thrust in the flight model).
+  {const mBay=std({color:0x2a2e33,metalness:0.72,roughness:0.38,side:THREE.DoubleSide});
+   const mShelf=skin({color:0x6a7076});
+   const mSerr=std({color:0x3a3e43,metalness:0.78,roughness:0.32});
+   const mPet2=std({color:0xb8bbb6,metalness:0.7,roughness:0.36,side:THREE.DoubleSide});
+   const mCool=std({color:0x1a1c1f,metalness:0.55,roughness:0.55,side:THREE.DoubleSide});
+   // upper trailing-edge shelf that buries the nozzles (extends past the hinge plane)
+   {const sh=new THREE.Shape();[[-1.35,6.85],[-1.45,7.55],[1.45,7.55],[1.35,6.85]].forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));
+    const sg=new THREE.ExtrudeGeometry(sh,{depth:0.08,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.03,bevelSegments:1});sg.rotateX(-PI/2);sg.translate(0,-0.04,0);
+    add(new THREE.Mesh(sg,mShelf),0,0.18,0);
+    // centre keel between the twin troughs
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.18,0.22,1.15),mBay),0,-0.02,7.05);
+    // ventral heat shield / cold-air deck under the bays
+    add(new THREE.Mesh(new THREE.BoxGeometry(2.7,0.05,1.05),mCool),0,-0.34,7.05);}
+   // drag-chute canister stays on the spine above the shelf
+   {const mc=std({color:0x3c4046,metalness:0.6,roughness:0.5});add(new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.17,0.8,20).rotateX(PI/2),mc),0,0.55,6.55);
+    chuteCap=add(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.16,0.06,20).rotateX(PI/2),std({color:0x8a3a1c,metalness:0.4,roughness:0.55})),0,0.55,6.97);}
+   const fl=(parent,r0,r1,len,k,z0)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,18,16,true).rotateX(PI/2).translate(0,0,len/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
       uniforms:{uT:{value:0},uI:{value:0},uK:{value:k},uHdr:GLU.uHdr},vertexShader:'#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);\n#include <logdepthbuf_vertex>\n}',
       fragmentShader:`#include <logdepthbuf_pars_fragment>
 uniform float uT,uI,uK,uHdr;varying vec2 vUv;void main(){
 #include <logdepthbuf_fragment>
-float x=vUv.y;float dm=pow(max(0.0,sin(x*3.14159*6.0-0.4)),4.0)*(1.0-x);float fl=0.8+0.2*sin(x*40.0-uT*34.0)*sin(uT*21.0+x*9.0);
-        vec3 c=mix(vec3(1.0,0.5,0.16),vec3(0.35,0.5,1.0),smoothstep(0.0,0.4,x));c=mix(c,vec3(1.0,0.9,0.75),clamp(dm*1.3+uK*0.35*(1.0-x),0.0,1.0));
-        float a=pow(1.0-x,1.7)*(0.42+uK*0.3)*fl+dm*(0.4+uK*0.3);gl_FragColor=vec4(c*1.15*(1.0+uHdr*(1.2+2.5*dm)),clamp(a*uI,0.0,0.92));}`}));m.position.set(0,0,0.95);m.visible=false;nozP.add(m);return m;};
-   abFlame=[fl(0.46,0.16,6.4,0),fl(0.28,0.04,4.2,1)];abLight=new THREE.PointLight(0xff9a4a,0,22,2);abLight.position.set(0,0.2,9.1);drone.add(abLight);}
+float x=vUv.y;float dm=pow(max(0.0,sin(x*3.14159*5.0-0.4)),4.0)*(1.0-x);float fl=0.8+0.2*sin(x*36.0-uT*30.0)*sin(uT*18.0+x*8.0);
+        vec3 c=mix(vec3(1.0,0.48,0.14),vec3(0.32,0.48,1.0),smoothstep(0.0,0.45,x));c=mix(c,vec3(1.0,0.88,0.7),clamp(dm*1.2+uK*0.3*(1.0-x),0.0,1.0));
+        float a=pow(1.0-x,1.85)*(0.34+uK*0.25)*fl+dm*(0.32+uK*0.22);gl_FragColor=vec4(c*1.1*(1.0+uHdr*(1.0+2.0*dm)),clamp(a*uI,0.0,0.78));}`}));m.position.set(0,0,z0);m.visible=false;m.scale.set(1.15,0.55,1);parent.add(m);return m;};
+   const mkNoz=sd=>{
+     const bay=new THREE.Group();bay.position.set(0.62*sd,-0.06,6.72);drone.add(bay);
+     // fixed trough walls that hide the nozzle from the side
+     add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.42,1.05),mBay),0.42*sd,0.02,0.35,bay);
+     add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.42,1.05),mBay),-0.22*sd,0.02,0.35,bay);
+     add(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.06,1.0),mBay),0.1*sd,0.22,0.32,bay);
+     add(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.05,1.0),mCool),0.1*sd,-0.22,0.32,bay);
+     // serrated aft lip on the trough (breaks radar / IR edges)
+     for(let i=0;i<7;i++){const tooth=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.035,0.12),mSerr);tooth.position.set(-0.28+i*0.1,0.2,0.92);bay.add(tooth);}
+     // pitching nozzle group (2-D diamond petals)
+     const piv=new THREE.Group();piv.position.set(0.1*sd,0,0.55);bay.add(piv);
+     // top / bottom vectoring flaps
+     const top=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.035,0.55),mPet2);top.position.set(0,0.11,0.18);piv.add(top);
+     const bot=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.035,0.55),mPet2);bot.position.set(0,-0.11,0.18);piv.add(bot);
+     for(const s of[-1,1]){const wall=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.24,0.5),mPet2);wall.position.set(0.25*s,0,0.16);piv.add(wall);}
+     // aft diamond / chevron feathers, slightly canted closed for a buried look
+     for(let i=0;i<5;i++){const a=(i/4-0.5)*0.42;const fe=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.028,0.28),mSerr);fe.position.set(a,0.09-Math.abs(a)*0.08,0.48);fe.rotation.x=-0.18;piv.add(fe);
+       const fe2=fe.clone();fe2.position.y=-fe.position.y;fe2.rotation.x=0.18;piv.add(fe2);}
+     const liner=std({color:0x2c2a28,metalness:0.6,roughness:0.55,emissive:0xff6a2a,emissiveIntensity:0,side:THREE.BackSide});
+     add(new THREE.Mesh(new THREE.BoxGeometry(0.44,0.18,0.55),liner),0,0,0.12,piv);
+     add(new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.16),std({color:0x1a1410,metalness:0.7,roughness:0.55,emissive:0x5a2008,emissiveIntensity:0.35})),0,0,-0.12,piv);
+     const glow=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.14,0.7),mGlow);glow.position.set(0,0,0.55);piv.add(glow);
+     const flames=[fl(piv,0.22,0.08,3.6,0,0.72),fl(piv,0.14,0.03,2.4,1,0.72)];
+     return {bay,piv,liner,glow,flames};
+   };
+   const L=mkNoz(-1),R=mkNoz(1);
+   nozL=L.piv;nozR=R.piv;nozP=nozL; // keep nozP for any legacy refs; animation drives both
+   mLiner=L.liner;mLiners=[L.liner,R.liner];exhaust=L.glow;exhausts=[L.glow,R.glow];
+   abFlame=[...L.flames,...R.flames];
+   abLight=new THREE.PointLight(0xff9a4a,0,26,2);abLight.position.set(0,0.05,8.4);drone.add(abLight);
+   // soft secondary glow for the other bay
+   {const al=new THREE.PointLight(0xff8a3a,0,18,2);al.position.set(0.55,0.0,8.1);drone.add(al);abLight.userData.twin=al;}}
   // ---------- exterior lights: nav (red left, green right, white tail), red beacons, white double-flash strobes, landing, taxi, logo ----------
   {const top=fusTopY(0.6,0)+0.06,bot=fusBotY(0.6,0)-0.06;
    const AL=[{k:'nav',p:[-5.07,-0.14,2.85],c:0xff2a1a,s:0.9,d:[-0.6,0,-0.8,-0.25]},{k:'nav',p:[5.07,-0.14,2.85],c:0x2aff55,s:0.9,d:[0.6,0,-0.8,-0.25]},{k:'nav',p:[0,0.08,8.22],c:0xffffff,s:0.8,d:[0,0,1,-0.2]},
@@ -2765,7 +2802,7 @@ const ckGrain=(()=>{const c=document.createElement('canvas');c.width=c.height=25
  // left: flap selector, throttle quadrant, speed brake/brakes, fuel/engine panel
  consolePlate(-0.43,-0.56,0.22,0.2,P=>{P.txt('FLAPS',0.3,0.12,14);P.txt('0',0.62,0.28,12);P.txt('15',0.62,0.5,12);P.txt('30',0.62,0.72,12);P.line(0.5,0.22,0.5,0.8);P.txt('LDG LT',0.86,0.12,11);P.txt('ENG START',0.86,0.6,10);});
  consolePlate(-0.43,-0.2,0.22,0.5,P=>{P.line(0.62,0.08,0.62,0.92);P.txt('AB',0.82,0.12,12,'#ff8c4a');P.txt('MIL',0.82,0.28,12);P.txt('IDLE',0.82,0.82,12);P.txt('OFF',0.82,0.93,11,'#ff5347');
-   for(let i=0;i<9;i++)P.line(0.55,0.12+i*0.09,0.58,0.12+i*0.09);P.txt('FRICTION',0.22,0.88,10);P.scale(0.22,0.74,0.045,5);P.txt('THROTTLE',0.22,0.1,12);P.txt('ENG',0.22,0.3,11);P.txt('JFS',0.22,0.45,11);P.guard(0.22,0.55);},
+   for(let i=0;i<9;i++)P.line(0.55,0.12+i*0.09,0.58,0.12+i*0.09);P.txt('FRICTION',0.22,0.88,10);P.scale(0.22,0.74,0.045,5);P.txt('THROTTLES',0.22,0.1,12);P.txt('L · R',0.22,0.3,11);P.txt('JFS',0.22,0.45,11);P.guard(0.22,0.55);},
    [[0.22,0.74,0.014]],[[0.22,0.55]]);
  consolePlate(-0.43,0.15,0.22,0.22,P=>{P.txt('EXTERIOR LIGHTS',0.5,0.09,12);P.line(0.05,0.6,0.95,0.6);});
  // right: flight control panel, side-stick, comm, nav, oxygen
@@ -2788,13 +2825,29 @@ const ckGrain=(()=>{const c=document.createElement('canvas');c.width=c.height=25
   const trig=box(0.01,0.03,0.008,mMetal,0,0.19,-0.04,ck.stick);trig.rotation.x=0.4;                                                 // trigger
   box(0.03,0.008,0.012,mMetal,0,0.16,0.03,ck.stick);                                                                                // pinky lever
   box(0.008,0.035,0.06,mGrip,-0.026,0.2,0.0,ck.stick);}                                                                             // palm rest
- // ---------- throttle (left): stem, chunky grip with switches ----------
- ck.thr=new THREE.Group();ck.thr.position.set(-0.4,-0.5,-0.2);cockpit.add(ck.thr);
- box(0.016,0.1,0.016,mFrame,0,0.05,0,ck.thr);
- const tgrip=add(new THREE.Mesh(new THREE.CapsuleGeometry(0.032,0.07,6,18).rotateX(PI/2),mGrip),0,0.122,0,ck.thr);tgrip.scale.set(1,0.85,1);
- box(0.05,0.032,0.016,mThr,-0.006,0.118,0.06,ck.thr);cyl(0.0095,0.0095,0.01,mRed,0.024,0.15,0.018,ck.thr,16);box(0.012,0.012,0.012,mBtn,0.024,0.149,-0.012,ck.thr);
- cyl(0.009,0.01,0.012,mMetal,-0.024,0.148,-0.024,ck.thr,12);cyl(0.007,0.008,0.012,mMetal,-0.024,0.148,0.012,ck.thr,12);box(0.006,0.024,0.034,mBtn,0.034,0.12,0.0,ck.thr);
- box(0.02,0.012,0.36,mBlack,-0.4,-0.505,-0.2); // slot
+ // ---------- twin throttle quadrant (left): linked L/R levers, MIL detent, AB gate, friction ----------
+ {const mQ=std({color:0x1a1d22,metalness:0.55,roughness:0.45}),mRail=std({color:0x2c3138,metalness:0.7,roughness:0.35}),mGate=std({color:0x8a3a1c,metalness:0.4,roughness:0.5});
+  // quadrant housing and rails
+  box(0.22,0.045,0.42,mQ,-0.43,-0.52,-0.18);box(0.2,0.01,0.4,mBlack,-0.43,-0.496,-0.18);
+  for(const sx of[-0.055,0.055]){box(0.012,0.018,0.36,mRail,-0.43+sx,-0.485,-0.18); // rail
+   for(const z of[-0.32,-0.05,0.12])cyl(0.006,0.006,0.014,mMetal,-0.43+sx,-0.475,z,cockpit,10);} // rollers
+  // MIL detent ridge and AB gate stop (last 10 % of travel)
+  box(0.18,0.008,0.01,mMetal,-0.43,-0.492,-0.02); // MIL
+  box(0.16,0.02,0.012,mGate,-0.43,-0.478,0.14); // AB gate
+  // friction wheel
+  cyl(0.018,0.018,0.012,mGrip,-0.54,-0.5,-0.32,cockpit,16);
+  ck.thr=new THREE.Group();ck.thr.position.set(-0.43,-0.47,-0.32);cockpit.add(ck.thr);ck.thrR=new THREE.Group();ck.thrR.position.set(0.055,0,0);ck.thr.add(ck.thrR);ck.thrL=new THREE.Group();ck.thrL.position.set(-0.055,0,0);ck.thr.add(ck.thrL);
+  const mkLever=(g,lbl)=>{box(0.014,0.09,0.014,mFrame,0,0.05,0,g);
+    const grip=add(new THREE.Mesh(new THREE.CapsuleGeometry(0.026,0.055,5,14).rotateX(PI/2),mGrip),0,0.115,0,g);grip.scale.set(0.9,0.8,1);
+    box(0.04,0.026,0.014,mThr,-0.002,0.112,0.05,g); // palm shelf
+    cyl(0.008,0.008,0.009,mRed,0.018,0.138,0.016,g,12);box(0.01,0.01,0.01,mBtn,0.018,0.138,-0.012,g);
+    cyl(0.007,0.008,0.01,mMetal,-0.018,0.136,-0.02,g,10);cyl(0.006,0.007,0.01,mMetal,-0.018,0.136,0.01,g,10);
+    // tiny L/R engraving plate
+    {const c=document.createElement('canvas');c.width=64;c.height=32;const x=c.getContext('2d');x.fillStyle='#c8ccd0';x.font='700 22px Rajdhani,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(lbl,32,16);
+     const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;add(new THREE.Mesh(new THREE.PlaneGeometry(0.03,0.015),std({map:tex,roughness:0.55})),0,0.15,0.02,g);}};
+  mkLever(ck.thrL,'L');mkLever(ck.thrR,'R');
+  // keep children[0]/[1] drag targets: stem and grip of the left lever (linked motion)
+  ck.thr.userData.grip=ck.thrL.children[1];}
  // ---------- ejection seat: headbox, back cushion, harness, firing handle ----------
  {const sg=new THREE.Group();sg.position.set(0,0,0.32);cockpit.add(sg);
   box(0.36,0.75,0.06,mShell,0,-0.45,0.06,sg);box(0.3,0.52,0.05,mCush,0,-0.5,0.0,sg);
@@ -2864,8 +2917,8 @@ function drawCockpitDisplays(a){
    const bar=(y,lbl,v,max_,txt,col)=>{g.fillStyle='#8b9aab';g.font='700 14px Rajdhani, sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(lbl,268,y);g.fillStyle='#14303c';g.fillRect(332,y-6,104,12);g.fillStyle=col||'#55db8e';g.fillRect(332,y-6,104*clamp(v/max_,0,1),12);
      g.fillStyle='#e3eaf2';g.font='600 14px IBM Plex Mono, monospace';g.textAlign='right';g.fillText(txt,500,y);};
    const run=sim.lit,oil=run?42+sim.n2*0.3:sim.n2*0.6,hyd=min(3000,sim.n2*40);
-   bar(64,'N2 %',sim.n2,110,sim.n2.toFixed(1));bar(88,'FF PPH',sim.ff,50000,fmt(Math.round(sim.ff/10)*10),'#3fd3e6');bar(112,'OIL PSI',oil,100,String(Math.round(oil)));bar(136,'HYD PSI',hyd,3200,fmt(Math.round(hyd/10)*10));
-   bar(160,'FUEL LB',ac.fuel,6000,fmt(ac.fuel),ac.fuel<300?'#ff5347':'#ffb432');bar(184,sim.ab>0.02?'THR · AB':'THR %',sim.throttle*100,100,String(Math.round(sim.throttle*100)),sim.ab>0.02?'#ff9a3c':'#cfd8e2');
+   bar(64,'N2 %',sim.n2,110,sim.n2.toFixed(1));bar(88,'FF PPH',engFF(),90000,fmt(Math.round(engFF()/10)*10),'#3fd3e6');bar(112,'OIL PSI',oil,100,String(Math.round(oil)));bar(136,'HYD PSI',hyd,3200,fmt(Math.round(hyd/10)*10));
+   bar(160,'FUEL LB',ac.fuel,9000,fmt(ac.fuel),ac.fuel<500?'#ff5347':'#ffb432');bar(184,sim.ab>0.02?'THR · AB':'THR %',sim.throttle*100,100,String(Math.round(sim.throttle*100)),sim.ab>0.02?'#ff9a3c':'#cfd8e2');
    const row=(x0,x1,t,v,y,col)=>{g.fillStyle='#8b9aab';g.font='700 14px Rajdhani, sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x0,y);g.fillStyle=col||'#e3eaf2';g.font='600 14px IBM Plex Mono, monospace';g.textAlign='right';g.fillText(v,x1,y);};
    panel(260,216,246,140,'AUTOPILOT');{const on=ap.on,G='#7df5a0',D='#5f6d7d';
      row(270,498,'AP',on?'ENGAGED':'OFF',250,on?G:D);row(270,498,'A/THR',ap.athr?'SPD '+ap.sel.ias:'OFF',274,ap.athr?G:D);
@@ -3134,7 +3187,7 @@ function updateChute3D(dt){
   else{lp[k++]=0;lp[k++]=0;lp[k++]=cz*0.3;lp[k++]=0.4;lp[k++]=-0.1;lp[k++]=cz*0.3-5;}
   C.lines.geometry.attributes.position.needsUpdate=true;}
 function updateCockpit(dt){const on=camMode==='cockpit';if(on&&!ck.was&&!ck.fovSet)ck.fov=ckFov();ck.dtc=dt;if(ck.boot!=null&&ck.boot<9&&!LOAD.on)ck.boot+=dt;cockpit.visible=on;view.classList.toggle('ckView',on);if(on!==ck.was){ck.t=1;setTubClip(on);const sn=drone.getObjectByName('sensor');if(sn)sn.visible=!on;$('app').classList.toggle('ckFull',on);if(!on){ckTip.hidden=true;canvas.style.cursor='';}}ck.was=on;if(!on)return;updateTubClip();updateCockpitControls();
-  ck.stick.rotation.x=(ac.de||0)*0.3;ck.stick.rotation.z=-(ac.da||0)*0.3;ck.thr.position.z=-0.2+0.15-sim.throttle*0.3;
+  ck.stick.rotation.x=(ac.de||0)*0.3;ck.stick.rotation.z=-(ac.da||0)*0.3;{const z=-0.32+sim.throttle*0.34;ck.thr.position.z=z;}
   ck.ped[0].position.z=-0.92-(ac.drTot||0)*0.05;ck.ped[1].position.z=-0.92+(ac.drTot||0)*0.05;
   if(ck.auxN){const vals=[sim.n2/110,sim.egt/1100,ac.fuel/6000],k=1-exp(-dt/0.25);ck.auxN.forEach((d,i)=>{d.v+=(clamp(vals[i],0,1)-d.v)*k;d.n.rotation.z=d.s.rotation.z=-(0.75*PI+1.5*PI*d.v);});}
   if(ck.glare){ck.lad.updateMatrixWorld();const n=_cv.set(0,0,1).transformDirection(ck.lad.matrixWorld),k=clamp(n.dot(_cr.copy(SUNOFF).normalize()),0,1);ck.glare.material.opacity=0.24*k*k*(1-GLU.uNight.value);}
@@ -3232,8 +3285,8 @@ const CTPB=[['AP','AP'],['ATHR','A/THR'],['HDG','HDG'],['ALT','ALT HOLD'],['VS',
  for(const n of['warn','caut'])ckHits.push({mesh:ck.lamps[n].mesh,click(){(ck.faults&&ck.faults[n]||[]).forEach(k=>ck.ack[n].add(k));audio.click&&audio.click();},
    tip(){const f=ck.faults&&ck.faults[n]||[];return (n==='warn'?'Master warning':'Master caution')+': '+(f.length?f.join(', ')+', click to acknowledge':'no faults');}});
  // throttle: grab the grip and drag
- const tg=ck.thr.children[1];ckHits.push({mesh:tg,drag:'thr',tip(){return 'Throttle '+Math.round(sim.throttle*100)+'%: drag forward or back (PgUp / PgDn)';}});
- ckHits.push({mesh:ck.thr.children[0],drag:'thr',tip(){return 'Throttle: drag the grip';}});
+ [ck.thrL,ck.thrR].forEach((lev,i)=>{if(!lev)return;const tip=()=>('Throttle '+(i?'R':'L')+' · linked · '+Math.round(sim.throttle*100)+'% · MIL at 90 · AB past the gate');
+  ckHits.push({mesh:lev.children[1],drag:'thr',tip});ckHits.push({mesh:lev.children[0],drag:'thr',tip});});
  cockpit.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(!o.renderOrder)o.renderOrder=2;}});}
 function drawMCP(){const d=ckTex.mcp,g=d.g;const key=JSON.stringify([ap.sel,ap.on,ap.athr,ap.lat,ap.vert,ap.app,ap.loc,ap.gs]);if(key===d.key)return;d.key=key;g.setTransform(DS,0,0,DS,0,0);
   g.fillStyle='#14181d';g.fillRect(0,0,1024,128);g.strokeStyle='#2c343e';g.lineWidth=2;g.strokeRect(2,2,1020,124);
@@ -3486,7 +3539,7 @@ class Gauge{constructor(id,o){this.c=$(id);this.ctx=this.c.getContext('2d');this
 const gaN1=new Gauge('gN1',{min:0,max:110,tick:10,every:2,amber:100,red:105,label:'N1',unit:'%',fmt:v=>v.toFixed(1)});
 const gaN2=new Gauge('gN2',{min:0,max:110,tick:10,every:2,amber:100,red:105,label:'N2',unit:'%',fmt:v=>v.toFixed(1)});
 const gaEGT=new Gauge('gEGT',{min:0,max:1100,tick:100,every:2,amber:900,red:950,label:'EGT',unit:'°C',tl:t=>String(t/100),fmt:v=>String(Math.round(v))});
-const gaFF=new Gauge('gFF',{min:0,max:50000,tick:10000,every:1,amber:40000,red:48000,label:'FF',unit:'PPH',tl:t=>String(t/1000),fmt:v=>String(Math.round(v/10)*10)});
+const gaFF=new Gauge('gFF',{min:0,max:90000,tick:15000,every:1,amber:70000,red:85000,label:'FF',unit:'PPH',tl:t=>String(t/1000),fmt:v=>String(Math.round(v/10)*10)});
 
 /* ================= Input ================= */
 window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&e.key===' ')return;const k=e.key;
@@ -3780,7 +3833,7 @@ function updateHUD(dt){
   H.pill.className='pill '+ph;setTxt(H.pill,a.phase==='fly'?(a.onGround?(a.td?'Rollout':a.V<2?'Holding':'Takeoff roll'):'Airborne'):a.phase==='done'?'Landed':a.phase==='crash'?'Crashed':'Standby');setTxt(H.clock,'T+'+tcode(a.t));
 }
 let panT=0;
-function updatePanel(dt){gaN1.draw(sim.n1);gaN2.draw(sim.n2);gaEGT.draw(sim.egt);gaFF.draw(sim.ff);panT+=dt;if(panT>0.15){panT=0;setTxt($('roThr'),fmt(ac.thrN/LBF)+' lbf');setTxt($('roFF'),fmt(sim.ff)+' pph');setTxt($('roFuel'),fmt(ac.fuel)+' lb');}}
+function updatePanel(dt){gaN1.draw(sim.n1);gaN2.draw(sim.n2);gaEGT.draw(sim.egt);gaFF.draw(engFF());panT+=dt;if(panT>0.15){panT=0;setTxt($('roThr'),fmt(ac.thrN/LBF)+' lbf');setTxt($('roFF'),fmt(engFF())+' pph');setTxt($('roFuel'),fmt(ac.fuel)+' lb');}}
 
 /* ================= Frame loop ================= */
 let W=1,Hh=1;
@@ -3887,11 +3940,16 @@ function frame(now){
     const sb=ease(anim.sb),dr=ease(anim.door);sbrakes.forEach(b=>{b.piv.rotation.x=b.dir*sb*b.max;b.well.visible=sb>0.01;});
     gearDoors.forEach(d=>{d.h.rotation.z=d.sd*dr*d.max;});
     canopyG.visible=camMode!=='cockpit';}
-  if(nozP)nozP.rotation.set(-(ac.tvP||0),ac.tvY||0,0);   // nozzle follows the vectoring angles
-  const th=sim.thrust/ENG.thrustMax;mGlow.opacity=sim.lit?0.03+0.1*th:0;exhaust.scale.z=0.3+1.6*th;
-  // afterburner lights above about 90 % thrust
-  {const want=sim.ab>0.005?0.35+0.65*sim.ab:0;abLvl+=(want-abLvl)*(1-exp(-dtFrame/0.25));const on=abLvl>0.01;abFlame.forEach((m,i)=>{m.visible=on;if(on){m.material.uniforms.uT.value=now/1000;m.material.uniforms.uI.value=abLvl*(i?1.0:0.8);m.scale.set(1,1,0.55+0.45*abLvl+0.03*sin(now/37+i));}});
-   if(abLight)abLight.intensity=abLvl*60;mLiner.emissiveIntensity=sim.lit?0.12+1.1*th+abLvl*2.5:0;}
+  // twin buried nozzles: shared pitch, differential pitch for yaw (Russian 3-D TVC on 2-D petals)
+  {const tp=ac.tvP||0,ty=ac.tvY||0,df=(ac.thrDiff||0)*TVC.max*0.45;
+   if(nozL&&nozR){nozL.rotation.set(-(tp)+ty*0.55+df,0,0);nozR.rotation.set(-(tp)-ty*0.55-df,0,0);}
+   else if(nozP)nozP.rotation.set(-tp,ty,0);}
+  const th=engNet()/((ENG.thrustAB||ENG.thrustMax)*engN());mGlow.opacity=sim.lit?0.03+0.08*th:0;
+  (exhausts.length?exhausts:[exhaust]).forEach((ex,i)=>{if(ex){ex.scale.z=0.35+1.1*th;ex.scale.x=0.9+0.15*th;}});
+  // afterburner lights above about 90 % thrust — shorter plumes stay partly tucked in the troughs
+  {const want=sim.ab>0.005?0.28+0.55*sim.ab:0;abLvl+=(want-abLvl)*(1-exp(-dtFrame/0.25));const on=abLvl>0.01;abFlame.forEach((m,i)=>{m.visible=on;if(on){m.material.uniforms.uT.value=now/1000;m.material.uniforms.uI.value=abLvl*(i%2?1.0:0.75);m.scale.set(1.05,0.5,0.45+0.4*abLvl+0.03*sin(now/37+i));}});
+   if(abLight){abLight.intensity=abLvl*42;if(abLight.userData.twin)abLight.userData.twin.intensity=abLvl*36;}
+   const li=sim.lit?0.1+0.9*th+abLvl*2.2:0;(mLiners.length?mLiners:[mLiner]).forEach(m=>{if(m)m.emissiveIntensity=li;});}
   strobe.visible=LIGHTS.strb&&((now/1000)%1.2)<0.042;
   // exterior lights follow their switches (taxi light only with the nose gear down); landing lamps light the ground, strongest at night
   {const on=ACL.pts.geometry.getAttribute('aOn');let ch=false;ACL.keys.forEach((k,i)=>{const v=(LIGHTS[k]&&(k!=='taxi'||ac.gearT>0.9))?1:0;if(on.array[i]!==v){on.array[i]=v;ch=true;}});if(ch)on.needsUpdate=true;

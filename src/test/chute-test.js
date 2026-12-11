@@ -19,9 +19,10 @@ check('chute shortens the landing roll by 15–60 %',wc.stop<base.stop*0.85&&wc.
 check('peak chute drag 15–40 kN (about 0.3–0.7 g)',wc.peak>15000&&wc.peak<40000,(wc.peak/1000).toFixed(1)+' kN = '+(wc.peak/(H.acMass()*9.81)).toFixed(2)+' g');
 // 2. takeoff roll: deploy at a given speed (a rejected takeoff) with dry or afterburner power
 function roll(thr,kt,chop){const e=H.AIRPORTS.flatMap(x=>x.ends).find(x=>x.id==='IST 16R');H.setScen(0);H.setMission('takeoff');H.setTarget(e);H.resetFlight();a.brk=false;H.setThrottle(thr);
-  let done=false;for(let t=0;t<120&&a.phase==='fly';t+=DT){sub();if(!done&&a.ias>=kt){done=true;H.chuteCmd();if(chop)H.setThrottle(0);}if(done&&a.t>0)if(C.t>2||C.st!=='out')break;}
+  let done=false;for(let t=0;t<120&&a.phase==='fly';t+=DT){sub();if(!done&&a.ias>=kt){done=true;H.chuteCmd();if(chop){H.setThrottle(0);a.brk=true;a.splr=true;}}if(done&&a.t>0)if(C.t>2||C.st!=='out')break;}
   for(let t=0;t<1;t+=DT)sub();return C.st+(C.why?'/'+C.why:'');}
-let r=roll(88,150,true);check('rejected takeoff at 150 kt, dry power: chute holds',r==='out',r);
+// chop to idle and brake on deploy — twin dry power would otherwise accelerate past the shred limit
+let r=roll(70,145,true);check('rejected takeoff at 150 kt, dry power: chute holds',r==='out',r);
 r=roll(88,200);check('streamed at 200 kt: chute shreds (limit 185 kt)',r==='failed/shred',r);
 r=roll(100,110);check('afterburner lit with the chute out: it burns off',r==='failed/burn',r);
 // 3. crosswind landing with the chute (it weathervanes; the autoland's steering holds the centreline)

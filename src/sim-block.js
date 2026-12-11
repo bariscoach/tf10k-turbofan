@@ -44,12 +44,12 @@ function step(dt){
   let fft=0;
   if(s.fuelOn){
     if(s.phase==='start')fft=s.lit?300+220*clamp((s.n2-20)/40,0,1):300;
-    else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=520+3080*pow(x,1.6)+520*clamp(n2dot/8,0,1);}
+    else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=ENG.ffIdle+(ENG.ffMax-ENG.ffIdle)*pow(x,1.6)+ENG.ffIdle*0.36*clamp(n2dot/8,0,1);}
   }
-  // EGT is turbine-exit temperature: driven by core (dry) fuel only. Afterburner fuel is sprayed aft of the turbine, so it must
-  // not shove EGT into the ENG FIRE / EGT HIGH bands when the burner lights.
+  // EGT follows core power, not the pound-per-hour figure. Afterburner fuel is sprayed aft of the turbine, so lighting the
+  // augmentor must not shove EGT into the ENG FIRE / EGT HIGH bands.
   let egtT=ENG.ambient;
-  if(s.lit)egtT=380+0.155*fft+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);
+  if(s.lit){const core=s.phase==='run'?clamp((s.n2-60)/40,0,1):clamp((s.n2-20)/42,0,1);egtT=380+558*pow(core,1.4)+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);}
   else if(s.n2>1)egtT=ENG.ambient+0.15*s.n2;
   // afterburner: past the detent, with the core at full speed, it lights after a short delay; thrust and fuel flow build over
   // about a second (min burner 15 % of the extra thrust, max 100 %) and it drops out at once when the throttle comes back
@@ -59,7 +59,7 @@ function step(dt){
    s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
   s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
-  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.3):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
+  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.8):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
   s.epr=1+0.65*s.thrust/ENG.thrustMax;s.opr=1+(ENG.opr-1)*pow(s.n2/100,2.5);s.p3=14.7*s.opr;s.t3=288*(1+(pow(s.opr,0.2857)-1)/0.85)-273;
   s.oilP=s.n2>3?6+0.57*s.n2:0;const oilTt=ENG.ambient+(s.lit?0.85:0.3)*s.n2;s.oilT+=(oilTt-s.oilT)*(1-exp(-dt/25));
   s.vib=s.n2>0.5?0.3+0.9*pow(s.n1/100,2)+(s.n2>38&&s.n2<52?1.6*sin(PI*(s.n2-38)/14):0)+0.12*(Math.random()-0.5):0;

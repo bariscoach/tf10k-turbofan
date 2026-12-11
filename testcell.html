@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Interactive 3D cutaway of a 10,000 lbf turbofan: auto-start, throttle, shutdown, synthesized sound, live gauges and component inspection.">
+<meta name="description" content="Interactive 3D cutaway of a 41,000 lbf F-35-class turbofan: auto-start, throttle, afterburner, synthesized sound, live gauges and component inspection.">
 <meta name="author" content="Baris Hiz">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgA%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff6b5a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c3261c%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22lgS%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f4f7fa%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a9b4bf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M24%204.2%20C24.6%202.6%2025.6%201.6%2027%201.2%22%20stroke%3D%22%237a4a2a%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M26.2%203.4%20C29.5%200.6%2033.4%201.2%2034.6%202.4%20C32.6%205.2%2028.8%205.6%2026.2%203.4%20Z%22%20fill%3D%22%234fbf6a%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2225%22%20r%3D%2221.5%22%20fill%3D%22%23120c0d%22%20stroke%3D%22url%28%23lgA%29%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M5%2038%20L43%2026%22%20stroke%3D%22%23ffb432%22%20stroke-width%3D%221.6%22%20stroke-dasharray%3D%222.6%202%22%20fill%3D%22none%22%20opacity%3D%22.9%22/%3E%3Cpath%20fill%3D%22url%28%23lgS%29%22%20d%3D%22M24%207%20L26.3%2015%20L26.8%2020.5%20L39%2032%20L39%2034.4%20L27.8%2035.8%20L28.4%2040.4%20L31.2%2043.4%20L26.3%2042.6%20L24%2044.4%20L21.7%2042.6%20L16.8%2043.4%20L19.6%2040.4%20L20.2%2035.8%20L9%2034.4%20L9%2032%20L21.2%2020.5%20L21.7%2015%20Z%22/%3E%3Cpath%20fill%3D%22url%28%23lgS%29%22%20d%3D%22M21.6%2016.2%20L16.2%2020.2%20L16.2%2021.6%20L21.3%2020.6%20Z%20M26.4%2016.2%20L31.8%2020.2%20L31.8%2021.6%20L26.7%2020.6%20Z%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2239.6%22%20r%3D%221.1%22%20fill%3D%22%23ff5a4a%22/%3E%3C/svg%3E">
 <style>html{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style>
-<title>TF-10K Turbofan Test Cell</title>
+<title>TF-135 Turbofan Test Cell</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -139,7 +139,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
 <body>
 <div id="app">
   <header>
-    <h1 style="display:flex;align-items:center;gap:12px"><a href="./" title="Home: Red Apple" aria-label="Red Apple, home" style="display:flex;align-items:center;color:inherit;text-decoration:none"><svg class="logoMark" style="width:34px;height:34px" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#c3261c"/></linearGradient><linearGradient id="lgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset="1" stop-color="#a9b4bf"/></linearGradient></defs><path d="M24 4.2 C24.6 2.6 25.6 1.6 27 1.2" stroke="#7a4a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M26.2 3.4 C29.5 0.6 33.4 1.2 34.6 2.4 C32.6 5.2 28.8 5.6 26.2 3.4 Z" fill="#4fbf6a"/><circle cx="24" cy="25" r="21.5" fill="#120c0d" stroke="url(#lgB)" stroke-width="2.6"/><path d="M5 38 L43 26" stroke="#ffb432" stroke-width="1.6" stroke-dasharray="2.6 2" fill="none" opacity=".9"/><path fill="url(#lgT)" d="M24 7 L26.3 15 L26.8 20.5 L39 32 L39 34.4 L27.8 35.8 L28.4 40.4 L31.2 43.4 L26.3 42.6 L24 44.4 L21.7 42.6 L16.8 43.4 L19.6 40.4 L20.2 35.8 L9 34.4 L9 32 L21.2 20.5 L21.7 15 Z"/><path fill="url(#lgT)" d="M21.6 16.2 L16.2 20.2 L16.2 21.6 L21.3 20.6 Z M26.4 16.2 L31.8 20.2 L31.8 21.6 L26.7 20.6 Z"/><circle cx="24" cy="39.6" r="1.1" fill="#ff5a4a"/></svg></a>TF-10K <small>10,000 lbf high-bypass turbofan · Test cell 3</small></h1>
+    <h1 style="display:flex;align-items:center;gap:12px"><a href="./" title="Home: Red Apple" aria-label="Red Apple, home" style="display:flex;align-items:center;color:inherit;text-decoration:none"><svg class="logoMark" style="width:34px;height:34px" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#c3261c"/></linearGradient><linearGradient id="lgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset="1" stop-color="#a9b4bf"/></linearGradient></defs><path d="M24 4.2 C24.6 2.6 25.6 1.6 27 1.2" stroke="#7a4a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M26.2 3.4 C29.5 0.6 33.4 1.2 34.6 2.4 C32.6 5.2 28.8 5.6 26.2 3.4 Z" fill="#4fbf6a"/><circle cx="24" cy="25" r="21.5" fill="#120c0d" stroke="url(#lgB)" stroke-width="2.6"/><path d="M5 38 L43 26" stroke="#ffb432" stroke-width="1.6" stroke-dasharray="2.6 2" fill="none" opacity=".9"/><path fill="url(#lgT)" d="M24 7 L26.3 15 L26.8 20.5 L39 32 L39 34.4 L27.8 35.8 L28.4 40.4 L31.2 43.4 L26.3 42.6 L24 44.4 L21.7 42.6 L16.8 43.4 L19.6 40.4 L20.2 35.8 L9 34.4 L9 32 L21.2 20.5 L21.7 15 Z"/><path fill="url(#lgT)" d="M21.6 16.2 L16.2 20.2 L16.2 21.6 L21.3 20.6 Z M26.4 16.2 L31.8 20.2 L31.8 21.6 L26.7 20.6 Z"/><circle cx="24" cy="39.6" r="1.1" fill="#ff5a4a"/></svg></a>TF-135 <small>41,000 lbf F-35-class turbofan · Test cell 3</small></h1>
     <div class="status"><span class="credit">Made by Baris Hiz</span><a href="./" style="color:var(--fg-dim);text-decoration:none;border-bottom:1px solid var(--line-2)">Red Apple</a><span id="pill" class="pill off">Shut down</span><span id="clock">T+00:00</span></div>
   </header>
   <main>
@@ -169,7 +169,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
       </div>
 
       <div class="thrust">
-        <div class="sec-h">Net thrust <span>rated 10,000 lbf sea level static</span></div>
+        <div class="sec-h">Net thrust <span>41,000 lbf augmented · 28,000 military</span></div>
         <div class="big"><div class="val"><span id="thrustVal">0</span><small>lbf</small></div><div class="pct" id="thrustPct">0 % rated</div></div>
         <div class="bar"><i id="thrustFill"></i><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b></div>
       </div>
@@ -230,15 +230,17 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
       <div>
         <div class="sec-h">Type data</div>
         <dl class="spec">
-          <dt>Layout</dt><dd>Two-spool, axial, high bypass</dd>
-          <dt>Fan</dt><dd>24 blades, 1.12 m, N1 max 7,400 rpm</dd>
-          <dt>Core</dt><dd>3 LPC + 10 HPC stages, N2 max 17,800 rpm</dd>
-          <dt>Turbines</dt><dd>2 HPT + 4 LPT stages</dd>
-          <dt>Bypass ratio</dt><dd>5.0 : 1</dd>
-          <dt>Pressure ratio</dt><dd>22 : 1 overall</dd>
-          <dt>Airflow</dt><dd>330 lb/s at takeoff</dd>
+          <dt>Layout</dt><dd>Two-spool, axial, low bypass, augmented</dd>
+          <dt>Fan</dt><dd>3 stages, 20 first-stage blades, 1.17 m, N1 max 8,500 rpm</dd>
+          <dt>Core</dt><dd>6 HPC stages, N2 max 15,000 rpm</dd>
+          <dt>Turbines</dt><dd>1 HPT + 2 LPT stages, then a long augmentor</dd>
+          <dt>Nozzle</dt><dd>15 convergent petals, 15 divergent feathers</dd>
+          <dt>Bypass ratio</dt><dd>0.57 : 1</dd>
+          <dt>Pressure ratio</dt><dd>28 : 1 overall</dd>
+          <dt>Ratings</dt><dd>28,000 lbf military · 41,000 lbf with afterburner</dd>
+          <dt>Airflow</dt><dd>380 lb/s at takeoff</dd>
           <dt>EGT limit</dt><dd>950 °C (takeoff, 5 min)</dd>
-          <dt>Fuel flow</dt><dd>520 pph idle · 3,600 pph takeoff</dd>
+          <dt>Fuel flow</dt><dd>1,450 pph idle · 10,000 pph military</dd>
         </dl>
       </div>
       <div class="credit-foot">Made by Baris Hiz</div>
@@ -255,11 +257,11 @@ const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const $=id=>document.getElementById(id);
 
-const ENG={thrustMax:10000,n1Max:7400,n2Max:17800,fanBlades:24,bpr:5,opr:22,egtMax:950,ffMax:3600,ffIdle:520,massFlow:330,fanR:0.56,ambient:15};
+const ENG={thrustMax:28000,thrustAB:41000,ffAB:35000,n1Max:8500,n2Max:15000,fanBlades:20,bpr:0.57,opr:28,egtMax:950,ffMax:10000,ffIdle:1450,massFlow:380,fanR:0.585,ambient:15};
 
 /* ================= Simulation ================= */
 const sim={phase:'off',t:0,n1:0,n2:0,egt:ENG.ambient,ff:0,thrust:0,epr:1,opr:1,p3:14.7,t3:15,oilP:0,oilT:15,vib:0,
-  starter:false,ignition:false,fuelOn:false,lit:false,throttle:0,litT:0,n2dot:0,fuelUsed:0};
+  starter:false,ignition:false,fuelOn:false,lit:false,throttle:0,litT:0,n2dot:0,fuelUsed:0,ab:0,abOn:false,abT:0,thrustAB:0};
 const msgs=[];
 function log(text,level){msgs.push({t:sim.t,text,level:level||''});if(msgs.length>60)msgs.shift();renderMsgs();}
 function renderMsgs(){const ul=$('msgs');ul.innerHTML='';for(let i=msgs.length-1;i>=0&&i>=msgs.length-12;i--){const m=msgs[i];const li=document.createElement('li');li.className=m.level;const s=document.createElement('span');s.textContent=tcode(m.t);li.appendChild(s);li.appendChild(document.createTextNode(m.text));ul.appendChild(li);}}
@@ -291,7 +293,8 @@ function step(dt){
     if(s.starter&&s.n2>=50){s.starter=false;log('Starter cutout at 50 % N2.');audio.clunk(0.7);}
     if(s.n2>=59.6){s.phase='run';s.ignition=false;log('Stabilized at ground idle. Thrust lever live.','ok');syncUI();}
   }else if(s.phase==='run'){
-    const cmd=60+40*s.throttle,err=cmd-s.n2,x=clamp((s.n2-60)/40,0,1);
+    // first 90 % of the lever is dry power (military at the detent); the last 10 % lights the augmentor
+    const cmd=60+40*min(1,s.throttle/0.9),err=cmd-s.n2,x=clamp((s.n2-60)/40,0,1);
     n2dot=clamp(err*1.3,-(5+3*x),4+6*x);
   }else if(s.phase==='shutdown'){
     n2dot=-(0.6+0.07*s.n2);
@@ -302,14 +305,19 @@ function step(dt){
   let fft=0;
   if(s.fuelOn){
     if(s.phase==='start')fft=s.lit?300+220*clamp((s.n2-20)/40,0,1):300;
-    else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=520+3080*pow(x,1.6)+520*clamp(n2dot/8,0,1);}
+    else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=ENG.ffIdle+(ENG.ffMax-ENG.ffIdle)*pow(x,1.6)+ENG.ffIdle*0.36*clamp(n2dot/8,0,1);}
   }
-  s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
+  // EGT follows core power. Augmentor fuel is sprayed aft of the turbine and must not drive the EGT gauge.
   let egtT=ENG.ambient;
-  if(s.lit)egtT=380+0.155*s.ff+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);
+  if(s.lit){const core=s.phase==='run'?clamp((s.n2-60)/40,0,1):clamp((s.n2-20)/42,0,1);egtT=380+558*pow(core,1.4)+(s.phase==='start'?190*clamp(1-(s.n2-20)/40,0,1):0);}
   else if(s.n2>1)egtT=ENG.ambient+0.15*s.n2;
+  {const abCmd=s.phase==='run'&&s.lit&&s.throttle>0.905&&s.n2>97?clamp((s.throttle-0.9)/0.1,0.15,1):0;
+   if(abCmd>0){if(!s.abOn){s.abT+=dt;if(s.abT>0.4){s.abOn=true;log('Augmentor lit.','ok');}}}else{if(s.abOn)log('Augmentor out.');s.abOn=false;s.abT=0;}
+   s.ab+=((s.abOn?abCmd:0)-s.ab)*(1-exp(-dt/(s.abOn?0.7:0.25)));if(s.ab<1e-3&&!s.abOn)s.ab=0;
+   s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
+  s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
-  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.3):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
+  const thT=s.lit?ENG.thrustMax*pow(s.n1/100,2.8):0;s.thrust+=(thT-s.thrust)*(1-exp(-dt/0.5));
   s.epr=1+0.65*s.thrust/ENG.thrustMax;s.opr=1+(ENG.opr-1)*pow(s.n2/100,2.5);s.p3=14.7*s.opr;s.t3=288*(1+(pow(s.opr,0.2857)-1)/0.85)-273;
   s.oilP=s.n2>3?6+0.57*s.n2:0;const oilTt=ENG.ambient+(s.lit?0.85:0.3)*s.n2;s.oilT+=(oilTt-s.oilT)*(1-exp(-dt/25));
   s.vib=s.n2>0.5?0.3+0.9*pow(s.n1/100,2)+(s.n2>38&&s.n2<52?1.6*sin(PI*(s.n2-38)/14):0)+0.12*(Math.random()-0.5):0;
@@ -376,7 +384,7 @@ function ensureAudio(){
 }
 function updateAudio(dt){
   const a=audio,s=sim;if(!a.ctx)return;const t=a.ctx.currentTime,k=0.08;
-  const n1=s.n1/100,n2=s.n2/100,th=s.thrust/ENG.thrustMax;
+  const n1=s.n1/100,n2=s.n2/100,th=(s.thrust+(s.thrustAB||0))/ENG.thrustAB;
   const sh1=ENG.n1Max/60*n1,sh2=ENG.n2Max/60*n2;
   const set=(p,v)=>p.setTargetAtTime(v,t,k);
   // fan
@@ -420,9 +428,9 @@ const camera=new THREE.PerspectiveCamera(40,1,0.05,80);
 scene.add(new THREE.HemisphereLight(0xcfe0ff,0x1a1f26,0.5));
 const key=new THREE.DirectionalLight(0xffffff,1.4);key.position.set(4,7,-5);scene.add(key);
 const fill=new THREE.DirectionalLight(0xbfd4ff,0.5);fill.position.set(-6,2,6);scene.add(fill);
-const combLight=new THREE.PointLight(0xff8a30,0,2.4,2);combLight.position.set(0,0,1.68);scene.add(combLight);
-const exhLight=new THREE.PointLight(0xff7a2a,0,5,2);exhLight.position.set(0,0,3.7);scene.add(exhLight);
-const sparkLight=new THREE.PointLight(0xa8dcff,0,0.9,2);sparkLight.position.set(0,-0.24,1.6);scene.add(sparkLight);
+const combLight=new THREE.PointLight(0xff8a30,0,2.4,2);combLight.position.set(0,0,1.52);scene.add(combLight);
+const exhLight=new THREE.PointLight(0xff7a2a,0,6,2);exhLight.position.set(0,0,4.4);scene.add(exhLight);
+const sparkLight=new THREE.PointLight(0xa8dcff,0,0.9,2);sparkLight.position.set(0,-0.24,1.48);scene.add(sparkLight);
 
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x10161e,roughness:0.95,metalness:0}));floor.rotation.x=-PI/2;floor.position.y=-1.15;scene.add(floor);
 const grid=new THREE.GridHelper(40,40,0x1f2b3a,0x18212c);grid.position.y=-1.149;scene.add(grid);
@@ -434,6 +442,8 @@ const M={
   casing:std({color:0x7f8894,metalness:0.6,roughness:0.42,side:THREE.DoubleSide,clippingPlanes:[cutPlane]}),
   hotCase:std({color:0x6e6660,metalness:0.6,roughness:0.5,side:THREE.DoubleSide,clippingPlanes:[cutPlane]}),
   liner:std({color:0x5e4a3c,metalness:0.4,roughness:0.6,side:THREE.DoubleSide,emissive:0xff5a1a,emissiveIntensity:0,clippingPlanes:[cutPlane]}),
+  aug:std({color:0x4a3c34,metalness:0.45,roughness:0.55,side:THREE.DoubleSide,emissive:0xff6a1a,emissiveIntensity:0,clippingPlanes:[cutPlane]}),
+  feather:std({color:0xc5c8c2,metalness:0.55,roughness:0.4,side:THREE.DoubleSide,clippingPlanes:[cutPlane]}),
   plug:std({color:0x6e6660,metalness:0.6,roughness:0.5}),
   blade:std({color:0xcdd2d8,metalness:0.85,roughness:0.3,side:THREE.DoubleSide}),
   fanBlade:std({color:0xc3c9d0,metalness:0.8,roughness:0.32,side:THREE.DoubleSide}),
@@ -451,12 +461,13 @@ const M={
   steel:std({color:0x2c343e,metalness:0.5,roughness:0.6}),
   flame:new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),
   flame2:new THREE.MeshBasicMaterial({color:0xffd080,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),
+  abFlame:new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),
   plume:new THREE.MeshBasicMaterial({color:0xff8a3a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),
   plume2:new THREE.MeshBasicMaterial({color:0xffc070,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),
   blur:new THREE.MeshBasicMaterial({color:0xc9ced4,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),
   blur2:new THREE.MeshBasicMaterial({color:0xc9ced4,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),
 };
-const clipped=[M.nacelle,M.casing,M.hotCase,M.liner];
+const clipped=[M.nacelle,M.casing,M.hotCase,M.liner,M.aug,M.feather];
 
 const engine=new THREE.Group();scene.add(engine);
 const rotorN1=new THREE.Group(),rotorN2=new THREE.Group(),statics=new THREE.Group();engine.add(rotorN1,rotorN2,statics);
@@ -482,118 +493,123 @@ function stage(parent,o){
   return im;
 }
 
-/* --- N1 spool: spinner, fan, booster, LP turbine, inner shaft --- */
-const gSpinner=pg('spinner',rotorN1);gSpinner.add(lathe([[0,-0.38],[0.07,-0.33],[0.14,-0.22],[0.195,-0.09],[0.22,0],[0.22,0.02]],M.spinner,48));
+/* --- N1 spool: spinner, 3-stage fan, 2-stage LP turbine, inner shaft --- */
+const gSpinner=pg('spinner',rotorN1);gSpinner.add(lathe([[0,-0.46],[0.09,-0.38],[0.16,-0.22],[0.22,-0.06],[0.24,0.04]],M.spinner,48));
+gSpinner.add(cyl(0.028,0.042,-0.50,-0.45,M.disk,16));
 const gFan=pg('fan',rotorN1);
-stage(gFan,{z:0.07,hub:0.22,tip:0.56,n:24,chord:0.19,stagger:0.78,twist:-0.5,taper:0.72,camber:0.1,mat:M.fanBlade,segs:14,disk:false});
-{const nut=cyl(0.03,0.045,-0.42,-0.37,M.disk,16);gSpinner.add(nut);}
-gFan.add(cyl(0.22,0.22,0,0.2,M.disk,48));gFan.add(cyl(0.25,0.22,0.2,0.3,M.shaft1,48));
+stage(gFan,{z:0.08,hub:0.24,tip:0.585,n:20,chord:0.22,stagger:0.86,twist:-0.55,taper:0.6,camber:0.12,mat:M.fanBlade,segs:16,disk:false});
+gFan.add(cyl(0.24,0.24,0.0,0.18,M.disk,48));
 const gLpc=pg('lpc',rotorN1);
-[0.33,0.43,0.53].forEach(z=>stage(gLpc,{z,hub:0.25,tip:0.345,n:38,chord:0.045,stagger:0.62,mat:M.blade}));
-gLpc.add(cyl(0.25,0.25,0.3,0.58,M.disk,48));gLpc.add(cyl(0.17,0.25,0.58,0.72,M.disk,48));
+stage(gLpc,{z:0.28,hub:0.24,tip:0.50,n:32,chord:0.10,stagger:0.72,twist:-0.35,taper:0.76,mat:M.blade,segs:8});
+stage(gLpc,{z:0.42,hub:0.25,tip:0.42,n:44,chord:0.075,stagger:0.66,twist:-0.28,taper:0.82,mat:M.blade,segs:6});
+gLpc.add(cyl(0.25,0.24,0.20,0.48,M.disk,48));
 const gLpt=pg('lpt',rotorN1);
-[[2.21,0.19,0.30],[2.31,0.195,0.32],[2.41,0.20,0.34],[2.51,0.205,0.36]].forEach(([z,hub,tip])=>stage(gLpt,{z,hub,tip,n:72,chord:0.045,stagger:-0.62,mat:M.lptBlade}));
-gLpt.add(cyl(0.205,0.19,2.15,2.56,M.disk,48));gLpt.add(cyl(0.0,0.205,2.56,2.62,M.disk,48));
-const gN1=pg('n1shaft',rotorN1);gN1.add(cyl(0.05,0.05,-0.05,2.56,M.shaft1,24));{const s=box(0.012,0.008,2.5,M.stripe);s.position.set(0,0.051,1.25);gN1.add(s);}
+[[2.02,0.20,0.34],[2.16,0.21,0.38]].forEach(([z,hub,tip])=>stage(gLpt,{z,hub,tip,n:62,chord:0.07,stagger:-0.58,mat:M.lptBlade}));
+gLpt.add(cyl(0.21,0.20,1.96,2.24,M.disk,48));
+const gN1=pg('n1shaft',rotorN1);gN1.add(cyl(0.045,0.045,-0.02,2.24,M.shaft1,24));{const s=box(0.01,0.007,2.15,M.stripe);s.position.set(0,0.046,1.1);gN1.add(s);}
 
-/* --- N2 spool: HP compressor drum, HP turbine, outer shaft --- */
+/* --- N2 spool: 6-stage HP compressor, single-stage HP turbine, outer shaft --- */
 const gHpc=pg('hpc',rotorN2);
-const HPC=[];for(let i=0;i<10;i++){const z=0.78+0.066*i;const tip=lerp(0.265,0.205,i/9),hub=lerp(0.178,0.165,i/9);HPC.push({z,tip,hub});
-  stage(gHpc,{z,hub,tip,n:30+3*i,chord:lerp(0.034,0.024,i/9),stagger:0.68,mat:M.blade,disk:false});}
-gHpc.add(lathe([[0.1,0.73],[0.172,0.75],[0.178,0.78],[0.165,1.39],[0.15,1.43],[0.1,1.45]],M.disk,56));
+const HPC=[];for(let i=0;i<6;i++){const z=0.70+0.09*i;const tip=lerp(0.34,0.24,i/5),hub=lerp(0.20,0.175,i/5);HPC.push({z,tip,hub});
+  stage(gHpc,{z,hub,tip,n:26+4*i,chord:lerp(0.055,0.036,i/5),stagger:0.7,mat:M.blade,disk:false});}
+gHpc.add(lathe([[0.12,0.64],[0.19,0.68],[0.20,0.70],[0.175,1.18],[0.15,1.24]],M.disk,56));
 const gHpt=pg('hpt',rotorN2);
-[1.97,2.07].forEach(z=>stage(gHpt,{z,hub:0.18,tip:0.27,n:60,chord:0.04,stagger:-0.62,mat:M.hotBlade}));
-gHpt.add(cyl(0.18,0.18,1.93,2.11,M.disk,48));
-const gN2=pg('n2shaft',rotorN2);gN2.add(cyl(0.09,0.09,0.74,2.12,M.shaft2,32,true));{const s=box(0.012,0.008,1.3,M.stripe);s.position.set(0,0.091,1.43);gN2.add(s);const s2=s.clone();s2.position.set(0,-0.091,1.43);gN2.add(s2);}
+stage(gHpt,{z:1.78,hub:0.18,tip:0.32,n:48,chord:0.075,stagger:-0.64,mat:M.hotBlade});
+gHpt.add(cyl(0.18,0.18,1.72,1.84,M.disk,48));
+const gN2=pg('n2shaft',rotorN2);gN2.add(cyl(0.08,0.08,0.66,1.86,M.shaft2,32,true));{const s=box(0.01,0.007,1.1,M.stripe);s.position.set(0,0.082,1.25);gN2.add(s);}
 
 /* --- Static structure --- */
 const gNacelle=pg('nacelle',statics);
-gNacelle.add(lathe([[0.60,-0.56],[0.58,-0.3],[0.575,0],[0.575,0.6],[0.57,1.4],[0.55,1.95],[0.64,1.95],[0.70,1.5],[0.73,0.9],[0.73,-0.2],[0.70,-0.50],[0.60,-0.56]],M.nacelle,80));
+// short fan cowl: the bypass duct ends just aft of the fan, the way a low-bypass fighter engine does
+gNacelle.add(lathe([[0.56,-0.58],[0.60,-0.32],[0.615,0.05],[0.60,0.72],[0.44,1.12],[0.54,1.14],[0.68,0.78],[0.70,0.15],[0.66,-0.38],[0.56,-0.58]],M.nacelle,80));
 const gOgv=pg('ogv',statics);
-stage(gOgv,{z:0.55,hub:0.36,tip:0.572,n:30,chord:0.085,stagger:-0.32,twist:0.1,camber:0.05,taper:0.95,mat:M.vane,disk:false});
+stage(gOgv,{z:0.56,hub:0.34,tip:0.60,n:34,chord:0.09,stagger:-0.28,twist:0.08,camber:0.04,taper:0.95,mat:M.vane,disk:false});
 const gCasing=pg('casing',statics);
-gCasing.add(lathe([[0.355,0.25],[0.36,0.30],[0.36,0.60],[0.30,0.72],[0.278,0.76],[0.218,1.39],[0.24,1.46],[0.33,1.52],[0.335,1.90],[0.29,1.93],[0.29,2.12],[0.31,2.17],[0.375,2.62],[0.36,2.70]],M.casing,72));
-gCasing.add(lathe([[0.17,0.60],[0.26,0.60],[0.26,0.66],[0.17,0.72]],M.casing,48)); // inner transition duct wall
-// booster stators
-[0.38,0.48,0.58].forEach(z=>stage(gCasing,{z,hub:0.25,tip:0.355,n:46,chord:0.04,stagger:-0.5,mat:M.vane,disk:false}));
-// HPC stators
-HPC.forEach((s,i)=>stage(gCasing,{z:s.z+0.033,hub:s.hub,tip:s.tip+0.004,n:36+3*i,chord:0.028,stagger:-0.55,mat:M.vane,disk:false}));
-// turbine nozzle guide vanes & stators
-stage(gCasing,{z:1.915,hub:0.18,tip:0.285,n:40,chord:0.045,stagger:0.62,mat:M.vane,disk:false});
-stage(gCasing,{z:2.02,hub:0.18,tip:0.285,n:48,chord:0.035,stagger:0.6,mat:M.vane,disk:false});
-[[2.16,0.19,0.305],[2.26,0.195,0.325],[2.36,0.20,0.345],[2.46,0.205,0.365]].forEach(([z,hub,tip])=>stage(gCasing,{z,hub,tip,n:60,chord:0.04,stagger:0.6,mat:M.vane,disk:false}));
-// bearings
-[[0.7,0.1],[2.13,0.1],[0.26,0.08],[2.6,0.08]].forEach(([z,r])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.018,8,40),M.casing);t.position.z=z;gCasing.add(t);});
+gCasing.add(lathe([[0.40,0.32],[0.36,0.55],[0.345,0.68],[0.25,1.20],[0.30,1.38],[0.33,1.68],[0.36,1.95],[0.40,2.25],[0.42,3.22],[0.40,3.42]],M.casing,72));
+gCasing.add(lathe([[0.18,0.50],[0.28,0.52],[0.30,0.62],[0.18,0.66]],M.casing,48)); // splitter lip
+stage(gCasing,{z:0.35,hub:0.24,tip:0.48,n:40,chord:0.06,stagger:-0.4,mat:M.vane,disk:false});
+stage(gCasing,{z:0.48,hub:0.25,tip:0.40,n:48,chord:0.05,stagger:-0.45,mat:M.vane,disk:false});
+HPC.forEach((s,i)=>stage(gCasing,{z:s.z+0.045,hub:s.hub,tip:s.tip+0.004,n:34+4*i,chord:0.032,stagger:-0.55,mat:M.vane,disk:false}));
+stage(gCasing,{z:1.70,hub:0.18,tip:0.33,n:42,chord:0.06,stagger:0.6,mat:M.vane,disk:false});
+[[1.94,0.20,0.35],[2.10,0.21,0.39]].forEach(([z,hub,tip])=>stage(gCasing,{z,hub,tip,n:52,chord:0.055,stagger:0.55,mat:M.vane,disk:false}));
+[[0.62,0.09],[1.86,0.09],[0.22,0.07],[2.22,0.07]].forEach(([z,r])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.016,8,40),M.casing);t.position.z=z;gCasing.add(t);});
 
 const gComb=pg('combustor',statics);
-gComb.add(cyl(0.295,0.295,1.53,1.89,M.liner,56,true));gComb.add(cyl(0.175,0.175,1.53,1.89,M.liner,56,true));
-{const dome=new THREE.Mesh(new THREE.RingGeometry(0.175,0.295,56),M.liner);dome.position.z=1.53;gComb.add(dome);}
-const flame=new THREE.Mesh(new THREE.TorusGeometry(0.235,0.052,14,64),M.flame);flame.position.z=1.66;gComb.add(flame);
-const flame2=new THREE.Mesh(new THREE.TorusGeometry(0.235,0.03,10,64),M.flame2);flame2.position.z=1.72;gComb.add(flame2);
-{const man=new THREE.Mesh(new THREE.TorusGeometry(0.375,0.012,8,72),M.brass);man.position.z=1.50;gComb.add(man);
- for(let i=0;i<16;i++){const a=i/16*2*PI;gComb.add(pipe([cos(a)*0.37,sin(a)*0.37,1.5],[cos(a)*0.30,sin(a)*0.30,1.56],0.011,M.brass));}
- [4.19,5.24].forEach(a=>{const ig=pipe([cos(a)*0.40,sin(a)*0.40,1.6],[cos(a)*0.29,sin(a)*0.29,1.6],0.02,M.igniter);gComb.add(ig);});
+gComb.add(cyl(0.30,0.30,1.32,1.66,M.liner,56,true));gComb.add(cyl(0.16,0.16,1.32,1.66,M.liner,56,true));
+{const dome=new THREE.Mesh(new THREE.RingGeometry(0.16,0.30,56),M.liner);dome.position.z=1.32;gComb.add(dome);}
+const flame=new THREE.Mesh(new THREE.TorusGeometry(0.23,0.05,14,64),M.flame);flame.position.z=1.46;gComb.add(flame);
+const flame2=new THREE.Mesh(new THREE.TorusGeometry(0.23,0.028,10,64),M.flame2);flame2.position.z=1.54;gComb.add(flame2);
+{const man=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.012,8,72),M.brass);man.position.z=1.30;gComb.add(man);
+ for(let i=0;i<16;i++){const a=i/16*2*PI;gComb.add(pipe([cos(a)*0.36,sin(a)*0.36,1.30],[cos(a)*0.29,sin(a)*0.29,1.36],0.011,M.brass));}
+ [4.19,5.24].forEach(a=>{gComb.add(pipe([cos(a)*0.38,sin(a)*0.38,1.48],[cos(a)*0.28,sin(a)*0.28,1.48],0.02,M.igniter));});
 }
+
+const gAug=pg('augmentor',statics);
+gAug.add(cyl(0.385,0.385,2.30,3.22,M.aug,64,true));
+[2.48,2.72,2.96].forEach(z=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.30,0.011,8,48),M.brass);ring.position.z=z;gAug.add(ring);
+  for(let i=0;i<8;i++){const a=i/8*2*PI+z;gAug.add(pipe([cos(a)*0.38,sin(a)*0.38,z],[cos(a)*0.22,sin(a)*0.22,z],0.008,M.brass));}});
+[3.02,3.12].forEach((z,k)=>{const gut=new THREE.Mesh(new THREE.TorusGeometry(0.22+k*0.08,0.016,6,40),M.hotCase);gut.position.z=z;gAug.add(gut);});
+const augFlame=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.22,0.7,28,1,true).rotateX(PI/2),M.abFlame);augFlame.position.z=3.05;gAug.add(augFlame);
 
 const gNozzle=pg('nozzle',statics);
-gNozzle.add(lathe([[0.36,2.70],[0.335,2.95],[0.30,3.12],[0.31,3.12],[0.345,2.95],[0.37,2.70]],M.hotCase,72));
-gNozzle.add(lathe([[0.19,2.62],[0.18,2.75],[0.12,3.05],[0.03,3.33],[0,3.36]],M.plug,56));
-const plume=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.27,1,32,1,true).rotateX(PI/2).translate(0,0,0.5),M.plume);plume.position.z=3.12;scene.add(plume);
-const plume2=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.16,1,24,1,true).rotateX(PI/2).translate(0,0,0.5),M.plume2);plume2.position.z=3.12;scene.add(plume2);
+{const NP=15;const hinge=new THREE.Mesh(new THREE.TorusGeometry(0.40,0.022,8,NP*4),M.hotCase);hinge.position.z=3.40;gNozzle.add(hinge);
+ for(let i=0;i<NP;i++){const a0=i/NP*2*PI,sw=2*PI/NP;
+  const prim=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.40,0.42,3,1,true,a0,sw*0.84).rotateX(PI/2),M.hotCase);prim.position.z=3.58;gNozzle.add(prim);
+  const sec=new THREE.Mesh(new THREE.CylinderGeometry(0.50,0.32,0.56,3,1,true,a0+sw*0.08,sw*0.76).rotateX(PI/2),M.feather);sec.position.z=3.98;gNozzle.add(sec);
+  const act=cyl(0.012,0.016,3.42,3.78,M.gear,6);act.position.x=cos(a0+sw*0.5)*0.44;act.position.y=sin(a0+sw*0.5)*0.44;gNozzle.add(act);}}
+gNozzle.add(lathe([[0.16,2.28],[0.14,2.8],[0.08,3.25],[0.02,3.55],[0,3.68]],M.plug,48));
+const plume=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.28,1.2,32,1,true).rotateX(PI/2).translate(0,0,0.6),M.plume);plume.position.z=4.15;scene.add(plume);
+const plume2=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.12,1.2,24,1,true).rotateX(PI/2).translate(0,0,0.6),M.plume2);plume2.position.z=4.15;scene.add(plume2);
 
 const gGear=pg('gearbox',statics);
-{const b=box(0.44,0.17,0.32,M.gear);b.position.set(0,-0.445,1.02);gGear.add(b);
- const starter=cyl(0.065,0.065,0.66,0.9,M.gear,32);starter.position.x=0.17;starter.position.y=-0.45;gGear.add(starter);
- const sCap=cyl(0.04,0.065,0.6,0.66,M.steel,32);sCap.position.x=0.17;sCap.position.y=-0.45;gGear.add(sCap);
- const gen=cyl(0.06,0.06,1.18,1.42,M.gear,32);gen.position.x=-0.16;gen.position.y=-0.45;gGear.add(gen);
- const pump=cyl(0.045,0.045,0.72,0.86,M.steel,24);pump.position.x=-0.16;pump.position.y=-0.45;gGear.add(pump);
- gGear.add(pipe([0,-0.36,0.86],[0,-0.1,0.86],0.018,M.shaft2));
- const bev=cyl(0.045,0.045,0.82,0.9,M.casing,24);bev.position.y=-0.35;gGear.add(bev);
- gGear.add(pipe([0,-0.45,1.18],[0,-0.42,1.48],0.012,M.brass));gGear.add(pipe([0,-0.42,1.48],[0,-0.375,1.5],0.012,M.brass));
+{const b=box(0.42,0.16,0.30,M.gear);b.position.set(0,-0.82,0.32);gGear.add(b);
+ const starter=cyl(0.06,0.06,-0.02,0.22,M.gear,32);starter.position.x=0.16;starter.position.y=-0.82;gGear.add(starter);
+ const gen=cyl(0.055,0.055,0.42,0.66,M.gear,32);gen.position.x=-0.15;gen.position.y=-0.82;gGear.add(gen);
+ const pump=cyl(0.04,0.04,0.08,0.22,M.steel,24);pump.position.x=-0.15;pump.position.y=-0.82;gGear.add(pump);
+ gGear.add(pipe([0,-0.74,0.32],[0,-0.12,0.32],0.016,M.shaft2));
+ gGear.add(pipe([0,-0.82,0.42],[0,-0.42,0.7],0.011,M.brass));
 }
-// test stand
-[0.62,1.62].forEach(z=>{const s=box(0.22,0.46,0.3,M.steel);s.position.set(0,-0.92,z);scene.add(s);const foot=box(0.5,0.04,0.5,M.steel);foot.position.set(0,-1.13,z);scene.add(foot);});
+[0.15,2.55].forEach(z=>{const s=box(0.22,0.42,0.28,M.steel);s.position.set(0,-0.94,z);scene.add(s);const foot=box(0.5,0.04,0.5,M.steel);foot.position.set(0,-1.13,z);scene.add(foot);});
 
 /* --- Detail: inlet lip, acoustic liner, flanges and bolts, plumbing, harness, manifolds --- */
 M.bolt=std({color:0x3a434f,metalness:0.7,roughness:0.5,clippingPlanes:[cutPlane]});clipped.push(M.bolt);
 M.dark=std({color:0x2a3038,metalness:0.3,roughness:0.85,side:THREE.DoubleSide,clippingPlanes:[cutPlane]});clipped.push(M.dark);
 M.tube=std({color:0x8a939e,metalness:0.8,roughness:0.35});M.harness=std({color:0x15181c,metalness:0.1,roughness:0.9});
-{const lip=new THREE.Mesh(new THREE.TorusGeometry(0.655,0.056,16,96),M.nacelle);lip.position.z=-0.55;gNacelle.add(lip);
- gNacelle.add(cyl(0.573,0.573,-0.45,-0.03,M.dark,80,true));            // inlet acoustic liner
- gNacelle.add(cyl(0.748,0.748,-0.06,0.26,M.nacelle,80,true));           // fan containment band
- [-0.06,0.26].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(0.74,0.012,8,80),M.nacelle);r.position.z=z;gNacelle.add(r);});}
-function flange(parent,z,r,n){const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.015,10,80),M.casing);t.position.z=z;parent.add(t);
-  const bolts=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.009,0.009,0.034,8).rotateX(PI/2),M.bolt,n);const m=new THREE.Matrix4();
+{const lip=new THREE.Mesh(new THREE.TorusGeometry(0.64,0.05,16,96),M.nacelle);lip.position.z=-0.56;gNacelle.add(lip);
+ gNacelle.add(cyl(0.595,0.595,-0.42,0.02,M.dark,80,true));
+ gNacelle.add(cyl(0.72,0.72,-0.02,0.22,M.nacelle,80,true));
+ [-0.02,0.22].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(0.715,0.012,8,80),M.nacelle);r.position.z=z;gNacelle.add(r);});}
+function flange(parent,z,r,n){const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.014,10,80),M.casing);t.position.z=z;parent.add(t);
+  const bolts=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.008,0.008,0.032,8).rotateX(PI/2),M.bolt,n);const m=new THREE.Matrix4();
   for(let i=0;i<n;i++){const a=(i+0.5)/n*2*PI;m.makeTranslation(cos(a)*(r+0.004),sin(a)*(r+0.004),z);bolts.setMatrixAt(i,m);}bolts.instanceMatrix.needsUpdate=true;parent.add(bolts);}
-[[0.62,0.362],[0.745,0.29],[1.455,0.245],[1.515,0.335],[1.905,0.335],[2.135,0.295],[2.64,0.376]].forEach(([z,r])=>flange(gCasing,z,r,28));
-flange(gNozzle,2.72,0.37,28);
-const CASEP=[[0.25,0.355],[0.30,0.36],[0.60,0.36],[0.72,0.30],[0.76,0.278],[1.39,0.218],[1.46,0.24],[1.52,0.33],[1.90,0.335],[1.93,0.29],[2.12,0.29],[2.17,0.31],[2.62,0.375],[2.70,0.36]];
-function runLine(parent,ang,z0,z1,off,r,mat,step){let prev=null;for(let z=z0;z<=z1+1e-6;z+=step||0.08){const rr=rAt(CASEP,min(z,2.7))+off;const p=[cos(ang)*rr,sin(ang)*rr,z];if(prev)parent.add(pipe(prev,p,r,mat));prev=p;}}
-runLine(gCasing,3.75,0.66,2.6,0.035,0.013,M.tube);     // fuel line to manifold
-runLine(gCasing,4.55,0.66,2.6,0.03,0.011,M.tube);      // oil supply
-runLine(gCasing,5.35,0.66,2.6,0.03,0.011,M.tube);      // oil scavenge
-runLine(gCasing,4.15,0.66,2.6,0.045,0.016,M.harness);  // electrical harness
-[[1.0,4.15],[2.0,4.15]].forEach(([z,a])=>{const b=box(0.07,0.04,0.09,M.gear);const rr=rAt(CASEP,z)+0.05;b.position.set(cos(a)*rr,sin(a)*rr,z);b.rotation.z=a-PI/2;gCasing.add(b);});
-[[1.05,4.6],[1.2,5.1]].forEach(([z,a])=>{const b=box(0.07,0.05,0.07,M.gear);const rr=rAt(CASEP,z)+0.035;b.position.set(cos(a)*rr,sin(a)*rr,z);b.rotation.z=a-PI/2;gCasing.add(b);}); // bleed valves
-{const vsv=new THREE.Mesh(new THREE.TorusGeometry(0.30,0.01,8,80),M.casing);vsv.position.z=0.9;gCasing.add(vsv);}      // variable stator actuation ring
-[[2.0,0.31],[2.35,0.355]].forEach(([z,r])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.012,8,80),M.casing);t.position.z=z;gCasing.add(t);}); // turbine case cooling manifolds
-gCasing.add(cyl(0.337,0.337,1.56,1.86,M.dark,72,true)); // combustor case insulation blanket
+[[0.55,0.36],[1.22,0.26],[1.40,0.31],[1.95,0.36],[2.30,0.40],[3.15,0.42]].forEach(([z,r])=>flange(gCasing,z,r,24));
+flange(gNozzle,3.40,0.40,24);
+const CASEP=[[0.32,0.40],[0.55,0.36],[0.68,0.345],[1.20,0.25],[1.38,0.30],[1.68,0.33],[1.95,0.36],[2.25,0.40],[3.22,0.42],[3.42,0.40]];
+function runLine(parent,ang,z0,z1,off,r,mat,step){let prev=null;for(let z=z0;z<=z1+1e-6;z+=step||0.1){const rr=rAt(CASEP,min(z,3.42))+off;const p=[cos(ang)*rr,sin(ang)*rr,z];if(prev)parent.add(pipe(prev,p,r,mat));prev=p;}}
+runLine(gCasing,3.75,0.6,3.1,0.03,0.012,M.tube);
+runLine(gCasing,4.55,0.6,2.4,0.026,0.01,M.tube);
+runLine(gCasing,5.35,0.6,2.4,0.026,0.01,M.tube);
+runLine(gCasing,4.15,0.6,3.1,0.04,0.015,M.harness);
+[[0.95,4.15],[1.7,4.15],[2.6,4.15]].forEach(([z,a])=>{const b=box(0.07,0.04,0.08,M.gear);const rr=rAt(CASEP,z)+0.045;b.position.set(cos(a)*rr,sin(a)*rr,z);b.rotation.z=a-PI/2;gCasing.add(b);});
+[[0.85,4.7],[1.05,5.2]].forEach(([z,a])=>{const b=box(0.06,0.045,0.06,M.gear);const rr=rAt(CASEP,z)+0.032;b.position.set(cos(a)*rr,sin(a)*rr,z);b.rotation.z=a-PI/2;gCasing.add(b);});
+{const vsv=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.01,8,80),M.casing);vsv.position.z=0.85;gCasing.add(vsv);}
+gCasing.add(cyl(0.34,0.34,1.34,1.64,M.dark,72,true));
 /* shadows */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-3.2;key.shadow.camera.right=3.2;key.shadow.camera.top=3.2;key.shadow.camera.bottom=-3.2;key.shadow.camera.near=1;key.shadow.camera.far=30;key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;
-key.target.position.set(0,-0.3,1.3);scene.add(key.target);
+key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4.2;key.shadow.camera.right=4.2;key.shadow.camera.top=4.2;key.shadow.camera.bottom=-4.2;key.shadow.camera.near=1;key.shadow.camera.far=36;key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;
+key.target.position.set(0,-0.3,1.9);scene.add(key.target);
 floor.receiveShadow=true;
 scene.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent&&o!==floor){o.castShadow=true;o.receiveShadow=true;}});
 clipped.forEach(m=>{m.clipShadows=true;});
 
 // rotation blur discs
-const fanBlur=new THREE.Mesh(new THREE.RingGeometry(0.23,0.56,72),M.blur);fanBlur.position.z=0.08;scene.add(fanBlur);
-const hpcBlur=cyl(0.205,0.265,0.76,1.4,M.blur2,48,true);scene.add(hpcBlur);
+const fanBlur=new THREE.Mesh(new THREE.RingGeometry(0.25,0.585,72),M.blur);fanBlur.position.z=0.1;scene.add(fanBlur);
+const hpcBlur=cyl(0.24,0.34,0.68,1.22,M.blur2,48,true);scene.add(hpcBlur);
 
 /* --- Airflow particles --- */
-const NP=1100,NBYP=680;
-const BYP=[[-0.95,0.52],[-0.55,0.5],[0,0.46],[0.5,0.46],[1.9,0.45],[2.6,0.47],[3.9,0.56]];
-const CORE=[[-0.95,0.3],[-0.55,0.3],[0.25,0.3],[0.6,0.3],[0.76,0.22],[1.39,0.19],[1.53,0.235],[1.88,0.235],[1.95,0.225],[2.6,0.28],[3.1,0.25],[3.6,0.22],[4.9,0.32]];
+const NP=1100,NBYP=320;
+const BYP=[[-0.75,0.52],[-0.25,0.50],[0.15,0.54],[0.65,0.56],[1.05,0.40],[1.6,0.58]];
+const CORE=[[-0.75,0.28],[0.1,0.26],[0.45,0.24],[0.72,0.32],[1.22,0.22],[1.55,0.28],[1.9,0.32],[2.4,0.36],[3.15,0.36],[3.6,0.26],[4.05,0.30],[4.6,0.46],[5.6,0.64]];
 function rAt(path,z){for(let i=1;i<path.length;i++){if(z<=path[i][0]){const a=path[i-1],b=path[i];return lerp(a[1],b[1],(z-a[0])/(b[0]-a[0]));}}return path[path.length-1][1];}
 const fPos=new Float32Array(NP*3),fCol=new Float32Array(NP*3),fU=new Float32Array(NP),fAng=new Float32Array(NP),fR=new Float32Array(NP);
 for(let i=0;i<NP;i++){fU[i]=Math.random();fAng[i]=Math.random()*2*PI;fR[i]=0.78+0.3*Math.random();}
@@ -604,23 +620,24 @@ function updateFlow(dt){
   const hotness=lit?clamp((sim.egt-200)/600,0,1):clamp((sim.egt-200)/600,0,1)*0.6;
   for(let i=0;i<NP;i++){
     const byp=i<NBYP,path=byp?BYP:CORE;const z0=path[0][0],z1=path[path.length-1][0],zl=z1-z0;
-    let z=z0+fU[i]*zl;const accel=(!byp&&z>1.88)?(1+1.2*hotness):1;
+    let z=z0+fU[i]*zl;const accel=(!byp&&z>1.7)?(1+1.4*hotness+(z>3.2?(sim.ab||0):0)):1;
     fU[i]+=dt*v*accel/zl;if(fU[i]>=1)fU[i]-=1;z=z0+fU[i]*zl;
     const r=rAt(path,z)*fR[i];const a=fAng[i];
     fPos[i*3]=cos(a)*r;fPos[i*3+1]=sin(a)*r;fPos[i*3+2]=z;
     let cr,cg,cb;
     if(byp){cr=0.45;cg=0.7;cb=1;}
-    else if(z<1.53){const t=clamp((z-0.7)/0.75,0,1);cr=lerp(0.45,0.95,t);cg=lerp(0.7,0.9,t);cb=lerp(1,0.85,t);}
-    else{const t=clamp((z-1.95)/2.5,0,1);const hr=lerp(1,1,t),hg=lerp(0.42,0.62,t),hb=lerp(0.08,0.35,t);cr=lerp(0.8,hr,hotness);cg=lerp(0.8,hg,hotness);cb=lerp(0.85,hb,hotness);}
+    else if(z<1.45){const t=clamp((z-0.6)/0.8,0,1);cr=lerp(0.45,0.95,t);cg=lerp(0.7,0.9,t);cb=lerp(1,0.85,t);}
+    else if(z<3.2){const t=clamp((z-1.5)/1.4,0,1);cr=lerp(0.85,1,hotness);cg=lerp(0.75,0.42+0.2*(1-t),hotness);cb=lerp(0.8,0.08,hotness);}
+    else{const ab=sim.ab||0,t=clamp((z-3.2)/1.6,0,1);cr=lerp(1,lerp(1,0.75,ab),t);cg=lerp(0.45,lerp(0.55,0.82,ab),t);cb=lerp(0.1,lerp(0.25,1,ab),t);}
     fCol[i*3]=cr*br;fCol[i*3+1]=cg*br;fCol[i*3+2]=cb*br;
   }
   flowGeo.attributes.position.needsUpdate=true;flowGeo.attributes.color.needsUpdate=true;
 }
 
 /* --- Camera orbit --- */
-const cam={theta:-0.95,phi:1.12,dist:4.6,target:new THREE.Vector3(0,-0.05,1.3),gTarget:new THREE.Vector3(0,-0.05,1.3),gDist:4.6};
-const DEF={theta:-0.95,phi:1.12,dist:4.6,target:[0,-0.05,1.3]};
-const VIEWS={front:{theta:-0.95,phi:1.12,dist:4.6},side:{theta:-PI/2,phi:1.35,dist:4.8},top:{theta:-PI/2,phi:0.25,dist:4.6},rear:{theta:2.2,phi:1.15,dist:4.8}};
+const cam={theta:-0.95,phi:1.12,dist:6.4,target:new THREE.Vector3(0,-0.05,1.9),gTarget:new THREE.Vector3(0,-0.05,1.9),gDist:6.4};
+const DEF={theta:-0.95,phi:1.12,dist:6.4,target:[0,-0.05,1.9]};
+const VIEWS={front:{theta:-0.95,phi:1.12,dist:6.4},side:{theta:-PI/2,phi:1.35,dist:6.8},top:{theta:-PI/2,phi:0.22,dist:6.6},rear:{theta:2.2,phi:1.15,dist:6.4}};
 function applyCamera(dt){
   const k=1-exp(-dt/0.22);cam.target.lerp(cam.gTarget,k);cam.dist+=(cam.gDist-cam.dist)*k;
   const sp=sin(cam.phi);camera.position.set(cam.target.x+cam.dist*sp*cos(cam.theta),cam.target.y+cam.dist*cos(cam.phi),cam.target.z+cam.dist*sp*sin(cam.theta));
@@ -630,10 +647,10 @@ const ptrs=new Map();let dragMoved=0,pinch0=0,dist0=0;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragMoved=0;canvas.classList.add('drag');if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=cam.gDist;}});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;dragMoved+=abs(dx)+abs(dy);
   if(ptrs.size===1){cam.theta+=dx*0.006;cam.phi=clamp(cam.phi-dy*0.006,0.12,PI-0.12);}
-  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)cam.gDist=clamp(dist0*pinch0/d,1.1,12);}});
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)cam.gDist=clamp(dist0*pinch0/d,1.2,14);}});
 const endPtr=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(ptrs.size===0)canvas.classList.remove('drag');if(was===1&&dragMoved<6)pick(e);};
 canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
-canvas.addEventListener('wheel',e=>{e.preventDefault();cam.gDist=clamp(cam.gDist*exp(e.deltaY*0.0012),1.1,12);},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();cam.gDist=clamp(cam.gDist*exp(e.deltaY*0.0012),1.2,14);},{passive:false});
 document.querySelectorAll('.viewbar button').forEach(b=>b.addEventListener('click',()=>{const v=VIEWS[b.dataset.view];cam.theta=v.theta;cam.phi=v.phi;cam.gDist=v.dist;cam.gTarget.set(...DEF.target);}));
 
 /* --- Selection & labels --- */
@@ -657,37 +674,40 @@ let cardT=0;function updateCard(force){if(!selected)return;cardT+=1;if(!force&&c
   rows.forEach((r,i)=>{dl.children[i*2].textContent=r[0];dl.children[i*2+1].textContent=r[1];});}
 
 const rpm1=s=>fmt(s.n1/100*ENG.n1Max)+' rpm',rpm2=s=>fmt(s.n2/100*ENG.n2Max)+' rpm';
+const net=s=>s.thrust+(s.thrustAB||0);
 const PARTS={
-  nacelle:{name:'Inlet & nacelle',sub:'Stations 0 to 2 · fan case, bypass nozzle',zoom:3.2,role:'The inlet lip slows the oncoming air and feeds it evenly to the fan face. The nacelle shell also carries the fan case, which must contain a released blade, and the bypass nozzle at the back.',
-    live:s=>[['Inlet airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05))+' lb/s'],['Fan face speed',fmt(175*s.n1/100)+' m/s'],['Ambient',ENG.ambient+' °C'],['Bypass ratio','5.0 : 1']]},
-  spinner:{name:'Spinner',sub:'Bolted to the fan disk · turns with N1',zoom:1.8,role:'A conical nose cone that guides air smoothly into the fan root and flexes to shed ice. It turns with the fan.',
+  nacelle:{name:'Inlet & fan cowl',sub:'Short bypass duct · fighter installation',zoom:3.4,role:'A pitot inlet feeds the fan face. On this low-bypass engine the cowl is only as long as the fan module: most of the air goes into the core, and the small bypass stream leaves just behind the fan.',
+    live:s=>[['Inlet airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05))+' lb/s'],['Bypass ratio',ENG.bpr.toFixed(2)+' : 1'],['Ambient',ENG.ambient+' °C']]},
+  spinner:{name:'Spinner',sub:'Bolted to the fan disk · turns with N1',zoom:1.8,role:'A conical nose that guides air into the fan root. It turns with the three-stage fan.',
     live:s=>[['Speed',rpm1(s)],['Spool','N1 (low pressure)']]},
-  fan:{name:'Fan',sub:'N1 rotor · 24 wide-chord blades · 1.12 m diameter',zoom:2.4,role:'Wide-chord titanium blades accelerate the whole airstream. About four fifths of the air goes around the core through the bypass duct and produces most of the thrust; the rest enters the core.',
-    live:s=>[['N1 speed',rpm1(s)+' ('+fmt(s.n1,1)+' %)'],['Tip speed',fmt(2*PI*ENG.fanR*s.n1/100*ENG.n1Max/60)+' m/s'],['Fan pressure ratio',(1+0.62*pow(s.n1/100,2)).toFixed(2)],['Bypass airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05)*5/6)+' lb/s']]},
-  ogv:{name:'Outlet guide vanes & bypass duct',sub:'Station 13 · 30 fixed vanes',zoom:2.4,role:'Fixed vanes take the swirl out of the fan’s bypass flow so it leaves the duct straight. Cold bypass air exits the back of the nacelle at about 300 m/s at takeoff and makes roughly three quarters of the total thrust.',
-    live:s=>[['Bypass exit velocity',fmt(s.lit?60+250*pow(s.thrust/ENG.thrustMax,0.5):40*s.n1/100)+' m/s'],['Bypass thrust',fmt(s.thrust*0.78)+' lbf'],['Share of total','78 %']]},
-  lpc:{name:'Low-pressure compressor (booster)',sub:'N1 · 3 stages · station 2 to 2.5',zoom:1.9,role:'Three rotor stages bolted behind the fan disk supercharge the core inlet flow before it reaches the high-pressure compressor. Stator vanes between the rotors turn the air back onto the next row.',
-    live:s=>[['N1 speed',rpm1(s)],['Booster pressure ratio',(1+1.1*pow(s.n1/100,2)).toFixed(2)],['Core airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05)/6)+' lb/s']]},
-  casing:{name:'Core casing & splitter',sub:'Stations 2.5 to 5 · holds every stator row',zoom:2.6,role:'The splitter lip divides the fan flow between the bypass duct and the core. The casing holds the stator vanes, keeps blade tip clearances tight as it heats and grows, and carries the engine mounts.',
-    live:s=>[['Forward case temp',fmt(ENG.ambient+(s.t3-ENG.ambient)*0.35)+' °C'],['Turbine case temp',fmt(ENG.ambient+(s.egt-ENG.ambient)*0.55)+' °C'],['Stator rows','3 + 10 + 2 + 4']]},
-  hpc:{name:'High-pressure compressor',sub:'N2 · 10 stages · station 2.5 to 3',zoom:2,role:'Ten rotor stages on the N2 spool squeeze the core air to 22 times inlet pressure. Each stage adds a little; pressure and temperature climb steadily toward the combustor. The starter spins this spool first.',
-    live:s=>[['N2 speed',rpm2(s)+' ('+fmt(s.n2,1)+' %)'],['Overall pressure ratio',s.opr.toFixed(1)+' : 1'],['P3 discharge',fmt(s.p3)+' psi'],['T3 discharge',fmt(s.t3)+' °C']]},
-  combustor:{name:'Annular combustor',sub:'Station 3 to 4 · 16 fuel nozzles · 2 igniters',zoom:1.9,role:'Fuel sprays into the primary zone and burns continuously once lit; the igniters are only needed to light it. Most of the compressor air bypasses the flame to cool the liner and dilute the gas to a temperature the turbine can survive.',
-    live:s=>[['Fuel flow',fmt(s.ff)+' pph'],['Igniters',s.ignition?'ON':'off'],['Flame',s.lit?'LIT':'out'],['Turbine inlet T4',s.lit?fmt(s.egt+360*(0.3+0.7*s.thrust/ENG.thrustMax))+' °C':'—']]},
-  hpt:{name:'High-pressure turbine',sub:'N2 · 2 stages · air-cooled blades',zoom:1.9,role:'Expands the hottest gas first and drives the HP compressor through the outer shaft. The blades run in gas hotter than their own melting point, kept alive by compressor air pumped through internal cooling passages.',
-    live:s=>[['N2 speed',rpm2(s)],['Inlet gas temp',s.lit?fmt(s.egt+360*(0.3+0.7*s.thrust/ENG.thrustMax))+' °C':fmt(s.egt)+' °C'],['Cooling air','18 % of core flow']]},
-  lpt:{name:'Low-pressure turbine',sub:'N1 · 4 stages · station 4.5 to 5',zoom:2,role:'Four larger stages extract the remaining energy to drive the fan and booster through the long inner shaft. The exhaust gas thermocouples that feed the EGT gauge sit just behind the last stage.',
-    live:s=>[['N1 speed',rpm1(s)],['EGT (station 5)',fmt(s.egt)+' °C'],['Shaft power to fan',fmt(14000*pow(s.n1/100,3))+' hp']]},
-  n1shaft:{name:'N1 shaft (low-pressure spool)',sub:'Runs full length inside the N2 shaft',zoom:2.2,role:'Connects the LP turbine at the back to the fan and booster at the front. Long, slender and comparatively slow, it passes right through the hollow N2 shaft.',
-    live:s=>[['Speed',rpm1(s)],['Max','7,400 rpm'],['Direction','clockwise from the front']]},
-  n2shaft:{name:'N2 shaft (high-pressure spool)',sub:'Short stiff tube around the N1 shaft',zoom:2.2,role:'Links the HP turbine to the HP compressor. It spins more than twice as fast as N1 and drives the accessory gearbox through a radial tower shaft.',
-    live:s=>[['Speed',rpm2(s)],['Max','17,800 rpm'],['Drives','HPC, gearbox']]},
-  nozzle:{name:'Core nozzle & exhaust plug',sub:'Station 8',zoom:2.4,role:'The hot core gas accelerates through the converging nozzle and leaves at around 500 m/s. The plug smooths the flow off the turbine hub. The remaining fifth of the thrust comes from here.',
-    live:s=>[['EGT',fmt(s.egt)+' °C'],['Core jet velocity',fmt(s.lit?120+400*pow(s.thrust/ENG.thrustMax,0.5):50*s.n1/100)+' m/s'],['Core thrust',fmt(s.thrust*0.22)+' lbf']]},
-  gearbox:{name:'Accessory gearbox',sub:'Driven from N2 by the tower shaft',zoom:2,role:'Carries the starter, fuel pump, oil pump and generator. On start the starter motors N2 through this gearbox; after starter cutout the power flow reverses and N2 drives everything else.',
-    live:s=>[['Starter',s.starter?'ENGAGED':'off'],['Oil pressure',fmt(s.oilP)+' psi'],['Oil temp',fmt(s.oilT)+' °C'],['Fuel pump',fmt(s.n2/100*ENG.n2Max*0.3)+' rpm']]},
+  fan:{name:'Fan, stage 1',sub:'N1 · 20 wide-chord blades · 1.17 m',zoom:2.6,role:'Twenty wide-chord blades do the first and largest pressure rise. Unlike an airliner fan, only about a third of the air goes around the core. The rest is handed to the two fan stages behind it.',
+    live:s=>[['N1 speed',rpm1(s)+' ('+fmt(s.n1,1)+' %)'],['Tip speed',fmt(2*PI*ENG.fanR*s.n1/100*ENG.n1Max/60)+' m/s'],['Fan pressure ratio',(1+1.6*pow(s.n1/100,2)).toFixed(2)],['Bypass airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05)*ENG.bpr/(1+ENG.bpr))+' lb/s']]},
+  lpc:{name:'Fan stages 2 and 3',sub:'N1 · complete the fan pressure rise',zoom:2.2,role:'Two more fan stages, on the same spool, raise the pressure of the core stream before the splitter. There is no separate booster: the three-stage fan is the low-pressure compressor.',
+    live:s=>[['N1 speed',rpm1(s)],['Core airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05)/(1+ENG.bpr))+' lb/s']]},
+  ogv:{name:'Outlet guide vanes',sub:'Take the swirl out of the bypass stream',zoom:2.4,role:'Fixed vanes straighten the small bypass flow so it leaves the short duct axially. On a fighter engine this stream is a minority of the thrust; the augmentor makes the rest.',
+    live:s=>[['Bypass exit',fmt(s.lit?80+180*pow(s.thrust/ENG.thrustMax,0.5):40*s.n1/100)+' m/s'],['Bypass share of dry thrust','about 20 %']]},
+  casing:{name:'Core case & splitter',sub:'Holds the stators from fan to turbine',zoom:2.8,role:'The splitter sends most of the fan flow into the core. The case carries the stator rows and grows with temperature so the blade tip clearances stay tight.',
+    live:s=>[['Forward case',fmt(ENG.ambient+(s.t3-ENG.ambient)*0.35)+' °C'],['Turbine case',fmt(ENG.ambient+(s.egt-ENG.ambient)*0.55)+' °C'],['Stator rows','2 fan + 6 HPC + 1 NGV + 2 LPT']]},
+  hpc:{name:'High-pressure compressor',sub:'N2 · 6 stages',zoom:2.2,role:'Six stages on the high-speed spool finish the compression. Overall pressure ratio is 28 at full speed. The starter motors this spool to light the engine.',
+    live:s=>[['N2 speed',rpm2(s)+' ('+fmt(s.n2,1)+' %)'],['Overall pressure ratio',s.opr.toFixed(1)+' : 1'],['P3',fmt(s.p3)+' psi'],['T3',fmt(s.t3)+' °C']]},
+  combustor:{name:'Annular combustor',sub:'16 fuel nozzles · 2 igniters',zoom:2,role:'Fuel burns continuously once lit. The igniters are only for the light. Dilution air keeps the gas leaving the combustor cool enough for the single-stage high-pressure turbine.',
+    live:s=>[['Core fuel flow',fmt(Math.max(0,s.ff-(s.ab||0)*ENG.ffAB))+' pph'],['Igniters',s.ignition?'ON':'off'],['Flame',s.lit?'LIT':'out']]},
+  hpt:{name:'High-pressure turbine',sub:'N2 · 1 cooled stage',zoom:2,role:'One stage extracts the power for the compressor. The blades are hollow and film-cooled, because the gas is hotter than the metal.',
+    live:s=>[['N2 speed',rpm2(s)],['Cooling','compressor bleed']]},
+  lpt:{name:'Low-pressure turbine',sub:'N1 · 2 stages',zoom:2.1,role:'Two stages drive the three-stage fan through the inner shaft. The EGT probes sit just downstream, still ahead of the augmentor, so afterburner fuel does not raise the indicated EGT.',
+    live:s=>[['N1 speed',rpm1(s)],['EGT',fmt(s.egt)+' °C']]},
+  augmentor:{name:'Augmentor',sub:'Spray bars and flame holders',zoom:2.6,role:'Past the turbines, rings of spray bars add fuel and V-gutter flame holders keep it burning. The last 10 % of the thrust lever lights it. Thrust rises from 28,000 lbf at military power to 41,000 lbf fully augmented.',
+    live:s=>[['Augmentor',s.abOn?'LIT':'out'],['Schedule',fmt((s.ab||0)*100,0)+' %'],['Augmentor fuel',fmt((s.ab||0)*ENG.ffAB)+' pph'],['Added thrust',fmt(s.thrustAB||0)+' lbf']]},
+  nozzle:{name:'Convergent-divergent nozzle',sub:'15 primary petals · 15 feathers',zoom:2.8,role:'Primary petals pinch the jet at military power. The outer feathers open as the augmentor lights, so the nozzle becomes divergent and the extra pressure turns into speed. On the aircraft this whole nozzle also vectors.',
+    live:s=>[['Feathers',(s.ab||0)>0.05?'opening':'military'],['Jet',fmt(s.lit?180+520*pow(net(s)/ENG.thrustAB,0.5):40*s.n1/100)+' m/s'],['Net thrust',fmt(net(s))+' lbf']]},
+  n1shaft:{name:'N1 shaft',sub:'Fan and LP turbine',zoom:2.4,role:'Connects the two-stage LP turbine to the three-stage fan. It runs inside the hollow N2 shaft.',
+    live:s=>[['Speed',rpm1(s)],['Max',fmt(ENG.n1Max)+' rpm']]},
+  n2shaft:{name:'N2 shaft',sub:'HP compressor and HP turbine',zoom:2.2,role:'Links the single-stage HP turbine to the six-stage compressor and drives the accessory gearbox through a tower shaft.',
+    live:s=>[['Speed',rpm2(s)],['Max',fmt(ENG.n2Max)+' rpm']]},
+  gearbox:{name:'Accessory gearbox',sub:'Starter, pumps and generator',zoom:2.2,role:'Hung under the fan case. On start the starter motors N2 through it; once the engine is running, N2 drives the fuel pump, oil pump and generator.',
+    live:s=>[['Starter',s.starter?'ENGAGED':'off'],['Oil pressure',fmt(s.oilP)+' psi'],['Oil temp',fmt(s.oilT)+' °C']]},
 };
-const LABELS=[{id:'spinner',p:[0,0.12,-0.3]},{id:'nacelle',p:[0,0.74,-0.1]},{id:'fan',p:[0,0.5,0.08]},{id:'lpc',p:[0,0.33,0.43]},{id:'ogv',p:[0,0.5,0.6]},{id:'casing',p:[0,0.38,0.8]},{id:'hpc',p:[0,0.26,1.1]},{id:'n2shaft',p:[0,0.09,1.3]},{id:'combustor',p:[0,0.33,1.7]},{id:'hpt',p:[0,0.29,2.02]},{id:'lpt',p:[0,0.36,2.36]},{id:'n1shaft',p:[0,0.05,2.6]},{id:'nozzle',p:[0,0.3,3.0]},{id:'gearbox',p:[0,-0.56,1.02]}];
+const LABELS=[{id:'spinner',p:[0,0.35,-0.3]},{id:'nacelle',p:[0,0.9,-0.15]},{id:'fan',p:[0,0.85,0.08]},{id:'lpc',p:[0,0.7,0.35]},{id:'ogv',p:[0,0.82,0.58]},{id:'casing',p:[0,0.6,0.9]},{id:'hpc',p:[0,0.55,1.0]},{id:'n2shaft',p:[0,0.12,1.25]},{id:'combustor',p:[0,0.55,1.5]},{id:'hpt',p:[0,0.52,1.78]},{id:'lpt',p:[0,0.58,2.1]},{id:'augmentor',p:[0,0.62,2.75]},{id:'nozzle',p:[0,0.7,3.85]},{id:'n1shaft',p:[0,0.08,1.6]},{id:'gearbox',p:[0,-0.95,0.32]}];
 const labelEls=LABELS.map((l,i)=>{const el=document.createElement('button');el.type='button';el.className='lbl';el.dataset.id=l.id;const nm=PARTS[l.id].name;el.title=nm;el.setAttribute('aria-label',(i+1)+'. '+nm);
   const dot=document.createElement('i');dot.textContent=i+1;const sp=document.createElement('span');sp.textContent=nm.split(' (')[0].split(' &')[0];el.appendChild(dot);el.appendChild(sp);
   el.addEventListener('click',()=>select(l.id,true));$('labels').appendChild(el);return el;});
@@ -721,7 +741,7 @@ class Gauge{constructor(id,o){this.c=$(id);this.ctx=this.c.getContext('2d');this
 const gaN1=new Gauge('gN1',{min:0,max:110,tick:10,every:2,amber:100,red:105,label:'N1',unit:'% RPM',fmt:v=>v.toFixed(1)});
 const gaN2=new Gauge('gN2',{min:0,max:110,tick:10,every:2,amber:100,red:105,label:'N2',unit:'% RPM',fmt:v=>v.toFixed(1)});
 const gaEGT=new Gauge('gEGT',{min:0,max:1100,tick:100,every:2,amber:900,red:950,label:'EGT',unit:'°C',fmt:v=>String(Math.round(v))});
-const gaFF=new Gauge('gFF',{min:0,max:4000,tick:500,every:2,amber:4000,red:4000,label:'FF',unit:'PPH',tl:t=>String(t/1000).replace('0.','.'),fmt:v=>String(Math.round(v/10)*10)});
+const gaFF=new Gauge('gFF',{min:0,max:50000,tick:10000,every:1,amber:40000,red:48000,label:'FF',unit:'PPH',tl:t=>String(t/1000),fmt:v=>String(Math.round(v/10)*10)});
 
 /* ================= 3D thrust lever (Boeing-style quadrant) ================= */
 const quadEl=$('quad'),lvCanvas=$('lever');
@@ -788,13 +808,13 @@ const RO={EPR:$('roEPR'),OilP:$('roOilP'),OilT:$('roOilT'),Vib:$('roVib'),P3:$('
 const setTxt=(el,t,cls)=>{if(el.textContent!==t)el.textContent=t;if(cls!==undefined&&el.className!==cls)el.className=cls;};
 let roT=0;
 function updatePanel(dt){
-  const s=sim;gaN1.draw(s.n1);gaN2.draw(s.n2);gaEGT.draw(s.egt);gaFF.draw(s.ff);
-  setTxt($('thrustVal'),fmt(s.thrust));setTxt($('thrustPct'),fmt(s.thrust/ENG.thrustMax*100,s.thrust<1000?1:0)+' % rated');$('thrustFill').style.width=clamp(s.thrust/ENG.thrustMax*100,0,100)+'%';
+  const s=sim,tot=s.thrust+(s.thrustAB||0);gaN1.draw(s.n1);gaN2.draw(s.n2);gaEGT.draw(s.egt);gaFF.draw(s.ff);
+  setTxt($('thrustVal'),fmt(tot));setTxt($('thrustPct'),(s.ab>0.02?'AB ':'')+fmt(tot/ENG.thrustAB*100,tot<1000?1:0)+' % max');$('thrustFill').style.width=clamp(tot/ENG.thrustAB*100,0,100)+'%';
   roT+=dt;if(roT>0.15){roT=0;
     setTxt(RO.EPR,s.epr.toFixed(2));setTxt(RO.OilP,fmt(s.oilP)+' psi',(s.n2>20&&s.oilP<15)?'red':'');setTxt(RO.OilT,fmt(s.oilT)+' °C',s.oilT>120?'amber':'');
     setTxt(RO.Vib,s.vib.toFixed(1)+' mils',s.vib>1.5?'amber':'');setTxt(RO.P3,fmt(s.p3)+' psi');setTxt(RO.T3,fmt(s.t3)+' °C');
     setTxt(RO.FFg,(s.ff/6.7/60).toFixed(2)+' gal/min');setTxt(RO.Fuel,s.fuelUsed<100?s.fuelUsed.toFixed(1)+' lb':fmt(s.fuelUsed)+' lb ('+fmt(s.fuelUsed/6.7)+' gal)');
-    setTxt(RO.TSFC,s.thrust>300?(s.ff/s.thrust).toFixed(3)+' lb/lbf·h':'—');
+    setTxt(RO.TSFC,tot>300?(s.ff/tot).toFixed(3)+' lb/lbf·h':'—');
     setTxt($('clock'),'T+'+tcode(s.t));}
 }
 
@@ -807,19 +827,21 @@ function frame(now){
   requestAnimationFrame(frame);
   let dt=min(0.05,(now-last)/1000);last=now;if(document.hidden)return;
   step(dt);updateAudio(dt);
-  const s=sim,n1f=s.n1/100,n2f=s.n2/100,th=s.thrust/ENG.thrustMax;
+  const s=sim,n1f=s.n1/100,n2f=s.n2/100,ab=s.ab||0,tot=s.thrust+(s.thrustAB||0),th=tot/ENG.thrustAB;
   rotorN1.rotation.z+=2*PI*(n1f*ENG.n1Max/60)*KVIS*dt;rotorN2.rotation.z+=2*PI*(n2f*ENG.n2Max/60)*KVIS*dt;
   M.blur.opacity=0.5*clamp((n1f-0.08)/0.5,0,1);M.blur2.opacity=0.35*clamp((n2f-0.1)/0.5,0,1);
   flick=0.85+0.15*sin(now*0.021)*sin(now*0.0137);
-  const burn=s.lit?clamp(s.ff/ENG.ffMax,0,1):0;
+  const burn=s.lit?clamp((s.n2-58)/42,0,1):0;
   M.liner.emissiveIntensity=s.lit?(0.25+1.1*burn)*flick:clamp((s.egt-300)/700,0,0.3);
+  M.aug.emissiveIntensity=s.lit?(0.12+1.7*ab)*flick:0;
   M.flame.opacity=s.lit?(0.35+0.5*burn)*flick:0;M.flame2.opacity=s.lit?(0.15+0.5*burn)*flick:0;
-  flame.scale.setScalar(1+0.08*burn*(flick-0.85)*6);
+  M.abFlame.opacity=s.lit?(0.05+0.85*ab)*flick:0;
+  flame.scale.setScalar(1+0.08*burn*(flick-0.85)*6);augFlame.scale.set(1,1,0.6+1.4*ab);
   combLight.intensity=s.lit?(1.5+7*burn)*flick:0;
   const hot=clamp((s.egt-450)/500,0,1);M.hotBlade.emissiveIntensity=hot*0.9;M.lptBlade.emissiveIntensity=hot*0.35;
-  plume.scale.z=0.5+2.4*th;plume.material.opacity=s.lit?0.05+0.3*pow(th,0.9):0;
-  plume2.scale.z=0.3+1.6*th;M.plume2.opacity=s.lit?0.03+0.45*pow(th,1.2):0;
-  exhLight.intensity=s.lit?0.5+9*th:0;exhLight.position.z=3.3+1.2*th;
+  plume.scale.z=0.4+2.8*th;plume.material.opacity=s.lit?0.05+0.28*pow(th,0.9):0;plume.material.color.setHex(ab>0.15?0xfff2d0:0xff8a3a);
+  plume2.scale.z=0.25+2.2*th;M.plume2.opacity=s.lit?0.03+0.4*pow(th,1.1):0;
+  exhLight.intensity=s.lit?0.4+10*th:0;exhLight.position.z=4.2+1.1*th;
   sparkLight.intensity=s.ignition&&(Math.floor(now/90)%6===0)?6:0;
   if(flowOn)updateFlow(dt);
   applyCamera(dt);renderer.render(scene,camera);

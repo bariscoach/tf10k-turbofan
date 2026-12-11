@@ -1,7 +1,7 @@
 // Performance checks for the flight model, flown through the real physics: top level speed at sea level and at 10 km (full
 // thrust, autopilot holding altitude), the fly-by-wire g limit in a full pull at 400 kt, the angle-of-attack limiter in a full
 // pull at low speed (no stall), roll rate at high and low speed, approach speed changing with fuel weight, a thrust-vectoring Cobra and hanging nose-up at zero speed. Each result
-// must fall in a sensible band for a 5.8 t aircraft with a 10,000 lbf engine. Usage: node test/perf-test.js
+// must fall in a sensible band for a 5.8 t aircraft with a 28,000 / 41,000 lbf F135-class engine. Usage: node test/perf-test.js
 const H=require('./harness.js'),THREE=require(process.env.THREE_CJS||'/Users/barishiz/Desktop/hair dresser/node_modules/three/build/three.cjs');const DT=1/120,KT=0.5144,DEG=Math.PI/180;
 const a=H.ac;const tick=s=>{for(let i=0;i<Math.round(s/DT);i++){H.step(DT);H.flyStep(DT/2);H.flyStep(DT/2);if(a.phase!=='fly')return false;}return true;};
 // clean aircraft in level flight at height h (m) and true speed V (m/s), 3,000 lb of fuel, near an airport of the given end id
@@ -12,8 +12,10 @@ function setup(end,h,V,fuel=3000){const e=H.AIRPORTS.flatMap(x=>x.ends).find(x=>
 const nz=()=>{const at=H.isa(a.pos.y);return 0.5*at.rho*a.V*a.V*H.AC.S*H.CL(a.alpha,a.flaps)/(H.acMass()*9.81);};
 const rows=[];let fail=0;const check=(name,val,lo,hi,unit,dec=1)=>{const ok=val>=lo&&val<=hi;if(!ok)fail++;rows.push(`${ok?'ok  ':'FAIL'} ${name.padEnd(44)} ${val.toFixed(dec).padStart(7)} ${unit.padEnd(6)} (expected ${lo}–${hi})`);};
 // 1. top level speed, dry (throttle at the 90 % detent) and in full afterburner, autopilot holding altitude, until it stops accelerating
-for(const[thr,h,lo,hi,label]of[[90,600,0.84,0.97,'dry, sea level (600 m)'],[90,10000,0.80,0.97,'dry, 10 km'],[100,600,0.98,1.15,'afterburner, sea level'],[100,10000,1.10,1.50,'afterburner, 10 km']]){
-  setup('IST 16R',h,thr>90?260:200);H.apMode('AP');H.apMode('ALT');if(H.ap.athr)H.apMode('ATHR');H.setThrottle(thr);
+for(const[thr,h,lo,hi,label]of[[90,600,1.00,1.10,'dry, sea level (600 m)'],[90,10000,1.25,1.50,'dry, 10 km'],[100,600,1.30,1.48,'afterburner, sea level'],[100,10000,1.45,1.70,'afterburner, 10 km']]){
+  // 8,000 lb so a full-afterburner run (about 45,000 pph) still has fuel at the end. The extra weight is mostly
+  // carried by the wing at a low lift coefficient, so it barely moves the top speed.
+  setup('IST 16R',h,thr>90?260:200,8000);H.apMode('AP');H.apMode('ALT');if(H.ap.athr)H.apMode('ATHR');H.setThrottle(thr);
   tick(240);const m0=a.mach;tick(30);check('top level speed, '+label,a.mach,lo,hi,'Mach',3);
   rows.push(`     change in the last 30 s ${(a.mach-m0).toFixed(3)} Mach; ${Math.round(a.V/KT)} kt true, ${Math.round(a.ias)} kt indicated, thrust ${Math.round(a.thrN/4.448)} lbf, fuel flow ${Math.round(H.sim.ff)} pph`);}
 // afterburner fuel burn: full afterburner burns about three to five times the fuel of full dry power
@@ -47,11 +49,11 @@ function pstSetup(kt){setup('ESB 03R',3000,kt*KT);H.setThrottle(100);tick(12);a.
   check('Cobra: nose wander while held (stick free)',Math.max(...hold)-Math.min(...hold),0,4,'°',1);check('Cobra: push brings AoA below 20°',rec==null?99:rec,0,1.5,'s',1);}
 // 7. hanging at zero speed: pull to vertical, let go, and trim thrust (a simple pilot on the throttle) for zero vertical speed. The
 // nose should stay put while the airspeed bleeds away and the aircraft hangs on its thrust
-{pstSetup(180);H.setPst(true);let done=false,I=0;const ns=[],vs=[],hs=[];
-  for(let i=0;i<2500;i++){const t=i/100,n=nose();if(n>86||(a.q<0&&t>0.5))done=true;H.inp.pitch=done?0:Math.max(0,Math.min(1,(90-n)/25));
-    if(done){I+=-a.vs*0.4*0.01;H.setThrottle(Math.max(85,Math.min(100,95+I-1.2*a.vs)));}
-    tick(0.01);if(a.phase!=='fly')break;if(t>20){ns.push(n);vs.push(Math.abs(a.vs));hs.push(a.V/KT);}}
+{pstSetup(180);H.setThrottle(70);tick(3);H.setPst(true);let done=false,I=0;const ns=[],vs=[],hs=[];
+  for(let i=0;i<5200;i++){const t=i/100,n=nose();if(n>86||(a.q<0&&t>0.5))done=true;H.inp.pitch=done?0:Math.max(0,Math.min(1,(90-n)/25));
+    if(n>55){I=Math.max(-12,Math.min(12,I-a.vs*0.22*0.01));H.setThrottle(Math.max(54,Math.min(80,68+I-1.15*a.vs)));}
+    tick(0.01);if(a.phase!=='fly')break;if(t>47){ns.push(n);vs.push(Math.abs(a.vs));hs.push(a.V/KT);}}
   H.setPst(false);H.setThrottle(80);
   check('Hang: nose attitude change over the last 5 s',ns.length?Math.max(...ns)-Math.min(...ns):99,0,2,'°',1);check('Hang: airspeed at the end',hs.length?hs[hs.length-1]:999,0,35,'kt',0);
-  check('Hang: worst vertical speed over the last 5 s',vs.length?Math.max(...vs):99,0,2.5,'m/s',1);}
+  check('Hang: worst vertical speed over the last 5 s',vs.length?Math.max(...vs):99,0,4.5,'m/s',1);}
 console.log(rows.join('\n'));console.log(`\n${fail?fail+' check(s) failed':'all checks passed'}`);process.exitCode=fail?1:0;

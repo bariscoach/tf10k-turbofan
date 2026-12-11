@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-11 02:38 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-11 03:35 UTC</div>
     </aside>
   </main>
 </div>
@@ -1532,10 +1532,10 @@ function addDetail(mat,slot,o){const d=DET[slot];o=o||{};
           wfoam=max(wfoam,surf*(0.55+0.45*ws)*(1.0-smoothstep(2500.0,7000.0,wd)));}
         #endif
         wfoam=clamp(wfoam,0.0,1.0);
-        // deep water goes to a dark blue; bright pixels in the photo (shallows, river mouths) keep their colour. Crests carry a little green light.
+        // open water is Marmara blue, not the near-black mosaic; brighter photo pixels (shallows, river mouths) keep their colour
         float lum=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));
-        vec3 deep=vec3(0.003,0.012,0.026),shelf=vec3(0.015,0.07,0.062);
-        vec3 wc=mix(deep,mix(shelf,diffuseColor.rgb,0.78),smoothstep(0.012,0.075,lum));
+        vec3 deep=vec3(0.015,0.085,0.17),shelf=vec3(0.045,0.20,0.18);
+        vec3 wc=mix(deep,mix(shelf,diffuseColor.rgb,0.55),smoothstep(0.02,0.11,lum));
         diffuseColor.rgb=mix(diffuseColor.rgb,wc,wtr);
         vec3 nLit=normalize(vec3(-wsl.x,1.0,-wsl.y));
         float sss=pow(clamp(dot(nLit,normalize(uSun))*0.5+0.5,0.0,1.0),1.5)*smoothstep(0.42,0.92,hgt);
@@ -1562,7 +1562,8 @@ function addDetail(mat,slot,o){const d=DET[slot];o=o||{};
         float nd=clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0);float fr=pow(1.0-nd,5.0);
         roughnessFactor=mix(roughnessFactor,mix(0.012+0.07*nd,0.86,wfoam),wtr);
         metalnessFactor=mix(metalnessFactor,mix(0.0,0.46,fr)*(1.0-0.9*wfoam),wtr);
-        diffuseColor.rgb*=mix(1.0,0.34+0.5*wfoam,fr);}`);};
+        diffuseColor.rgb+=vec3(0.28,0.42,0.62)*fr*(1.0-wfoam)*(1.0-uNight)*wtr;
+        diffuseColor.rgb*=mix(1.0,0.78+0.15*wfoam,fr);}`);};
   mat.customProgramCacheKey=()=>'det'+slot+JSON.stringify(o);return mat;}
 {const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(12,12,12),new THREE.MeshBasicMaterial({color:new THREE.Color(0.5,0.6,0.75),side:THREE.BackSide})));
  const L=(w,h,x,y,z,rx,ry,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);es.add(m);};
@@ -1816,7 +1817,7 @@ function relief(m){const pa=m.geometry.attributes.position;for(let k=0;k<pa.coun
 function terrainChanged(){SAT.meshes.forEach(relief);BASE.meshes.forEach(relief);procScenery.forEach(o=>{if(o.userData.relief)relief(o);});ONTERR.forEach(g=>{g.position.y=gnd(g.position.x,g.position.z)+(g.userData.dy||0);});if(SAT.ready){plantTrees&&plantTrees();plantCity&&plantCity();}}
 {const im=new Image();im.onload=()=>{const n=im.width,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,n,n).data,h=new Float32Array(n*n);
    for(let k=0;k<n*n;k++)h[k]=(d[k*4]*256+d[k*4+1])/10;TERR.h=h;TERR.n=n;PHOTO.terrain=true;terrainChanged();};im.src=ASSET+'height.png';}
-{const far=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000),new THREE.MeshStandardMaterial({color:0x0c1e2c,roughness:0.16,metalness:0}));far.rotation.x=-PI/2;far.position.y=-9;far.visible=false;scene.add(far);SAT.far=far;
+{const far=new THREE.Mesh(new THREE.PlaneGeometry(500000,500000),new THREE.MeshStandardMaterial({color:0x1a6ea6,roughness:0.18,metalness:0.04,envMapIntensity:1.1}));far.rotation.x=-PI/2;far.position.y=-9;far.visible=false;scene.add(far);SAT.far=far;
  const N=SAT.N,T=2*SAT.half/N,P=SAT.P,tg=SAT.thumb.getContext('2d');
  for(let j=0;j<N;j++)for(let i=0;i<N;i++)loadTex('g'+i+j+(MOB?'_m':'')+'.jpg',t=>{
    const m=new THREE.Mesh(new THREE.PlaneGeometry(T,T,MOB?96:180,MOB?96:180),addDetail(new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,envMapIntensity:0.9}),'grass',{sat:1,gain:2.7,gamma:0.95,s1:5,s2:31,tint:0.2,k:0.6,f0:250,f1:2200,n0:25,n1:220,aer:210,ka:0.45}));

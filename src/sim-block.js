@@ -44,7 +44,7 @@ function step(dt){
   let fft=0;
   if(s.fuelOn){
     if(s.phase==='start')fft=s.lit?300+220*clamp((s.n2-20)/40,0,1):300;
-    else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=ENG.ffIdle+(ENG.ffMax-ENG.ffIdle)*pow(x,1.6)+ENG.ffIdle*0.36*clamp(n2dot/8,0,1);}
+    else if(s.phase==='run'){const x=clamp((s.n2-60)/40,0,1);fft=(ENG.ffIdle+(ENG.ffMax-ENG.ffIdle)*pow(x,1.6))*(s.ffKd??1)+ENG.ffIdle*0.36*clamp(n2dot/8,0,1);}
   }
   // EGT follows core power, not the pound-per-hour figure. Afterburner fuel is sprayed aft of the turbine, so lighting the
   // augmentor must not shove EGT into the ENG FIRE / EGT HIGH bands.
@@ -56,7 +56,7 @@ function step(dt){
   {const abCmd=s.phase==='run'&&s.lit&&s.throttle>0.905&&s.n2>97?clamp((s.throttle-0.9)/0.1,0.15,1):0;
    if(abCmd>0){if(!s.abOn){s.abT+=dt;if(s.abT>0.4)s.abOn=true;}}else{s.abOn=false;s.abT=0;}
    s.ab+=((s.abOn?abCmd:0)-s.ab)*(1-exp(-dt/(s.abOn?0.7:0.25)));if(s.ab<1e-3&&!s.abOn)s.ab=0;
-   s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB;}
+   s.thrustAB=(ENG.thrustAB-ENG.thrustMax)*s.ab;fft+=s.ab*ENG.ffAB*(s.ffKa??1);}   // ffKd / ffKa: installed-thrust and consumption scaling set by the flight model (1 on the test stand)
   s.ff+=(fft-s.ff)*(1-exp(-dt/0.35));s.fuelUsed+=s.ff/3600*dt;
   const tauE=egtT>s.egt?1.4:(s.lit?4:8+(1-s.n2/100)*22);s.egt+=(egtT-s.egt)*(1-exp(-dt/tauE));
   // N1^3.4 keeps twin-engine ground idle soft enough for wheel brakes and A/THR to hold an approach

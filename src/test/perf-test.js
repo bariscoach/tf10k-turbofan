@@ -11,12 +11,13 @@ function setup(end,h,V,fuel=4500){const e=H.AIRPORTS.flatMap(x=>x.ends).find(x=>
   a.trim=(a.alpha-H.PM.a0)*H.PM.ka/H.PM.kd;a.va.set(Math.sin(a.psiB),0,-Math.cos(a.psiB)).multiplyScalar(V);a.pOm=null;H.sync();H.inp.pitch=0;H.inp.roll=0;}
 const nz=()=>{const at=H.isa(a.pos.y);return 0.5*at.rho*a.V*a.V*H.AC.S*H.CL(a.alpha,a.flaps)/(H.acMass()*9.81);};
 const rows=[];let fail=0;const check=(name,val,lo,hi,unit,dec=1)=>{const ok=val>=lo&&val<=hi;if(!ok)fail++;rows.push(`${ok?'ok  ':'FAIL'} ${name.padEnd(44)} ${val.toFixed(dec).padStart(7)} ${unit.padEnd(6)} (expected ${lo}–${hi})`);};
-// 1. top level speed, dry (throttle at the 90 % detent) and in full afterburner, autopilot holding altitude, until it stops accelerating
-for(const[thr,h,lo,hi,label]of[[90,600,1.02,1.18,'dry, sea level (600 m)'],[90,10000,1.15,1.40,'dry, 10 km'],[100,600,1.15,1.38,'afterburner, sea level'],[100,10000,1.28,1.55,'afterburner, 10 km']]){
+// 1. top level speed, dry (throttle at the 90 % detent) and in full afterburner, autopilot holding altitude, until it stops accelerating.
+// The engines follow a Mattingly thrust lapse, so hot dense air caps the jet low down and it passes Mach 2 high up.
+for(const[thr,h,lo,hi,label]of[[90,600,1.10,1.32,'dry, sea level (600 m)'],[90,10000,1.60,2.00,'dry, 10 km (supercruise)'],[100,600,1.25,1.50,'afterburner, sea level'],[100,10000,1.90,2.30,'afterburner, 10 km']]){
   // 9,000 lb so a full-afterburner twin run still has fuel at the end.
-  setup('IST 16R',h,thr>90?260:200,9000);H.apMode('AP');H.apMode('ALT');if(H.ap.athr)H.apMode('ATHR');H.setThrottle(thr);
+  setup('IST 16R',h,thr>90?260:200,9000);H.apMode('AP');H.apMode('ALT');H.ap.sel.alt=Math.round(h/0.3048);if(H.ap.athr)H.apMode('ATHR');H.setThrottle(thr);   // hold the set height (ac.alt is stale until the first step)
   tick(240);const m0=a.mach;tick(30);check('top level speed, '+label,a.mach,lo,hi,'Mach',3);
-  rows.push(`     change in the last 30 s ${(a.mach-m0).toFixed(3)} Mach; ${Math.round(a.V/KT)} kt true, ${Math.round(a.ias)} kt indicated, thrust ${Math.round(a.thrN/4.448)} lbf, fuel flow ${Math.round(H.sim.ff)} pph`);}
+  rows.push(`     at ${Math.round(a.pos.y)} m; change in the last 30 s ${(a.mach-m0).toFixed(3)} Mach; ${Math.round(a.V/KT)} kt true, ${Math.round(a.ias)} kt indicated, thrust ${Math.round(a.thrN/4.448)} lbf, fuel flow ${Math.round(H.sim.ff)} pph`);}
 // afterburner fuel burn: full afterburner burns about three to five times the fuel of full dry power
 {setup('IST 16R',600,200);H.setThrottle(90);tick(20);const dry=H.sim.ff;H.setThrottle(100);tick(20);check('fuel flow, full afterburner ÷ full dry power',H.sim.ff/dry,3,5.5,'×');}
 // 2. full pull at 400 kt, 3 km: the g limiter holds about 9 g

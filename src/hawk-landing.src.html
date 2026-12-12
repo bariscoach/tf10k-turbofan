@@ -355,7 +355,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </div>
         <canvas id="hdgTape" width="720" height="104" aria-label="Heading tape with the autopilot heading bug"></canvas>
         <div id="fma"><span id="fmaA">—</span><span id="fmaL">—</span><span id="fmaV">—</span><span id="fmaS">AP OFF</span></div>
-        <div class="hb" id="hIAS"><span class="k">IAS</span><span class="v" id="hIASv">0</span><span class="u">kt · <span id="hVREF">Vref 127</span></span></div>
+        <div class="hb" id="hIAS"><span class="k">IAS</span><span class="v" id="hIASv">0</span><span class="u">kt · <span id="hVREF">Vref 127</span></span><span class="u" id="hSPDX">0 km/h · M 0.00</span></div>
         <div class="hb" id="hALT"><span class="k">Alt</span><span class="v" id="hALTv">0</span><span class="u" id="hALTu">ft above sea level</span></div>
         <div class="hb sm" id="hVS"><span class="k">V/S</span><span class="v" id="hVSv">0</span><span class="u">fpm</span></div>
         <div class="hb sm" id="hAOA"><span class="k">AoA</span><span class="v" id="hAOAv">0.0°</span><span class="u">pitch <span id="hPITCH">0°</span> · bank <span id="hBANK">0°</span></span></div>
@@ -752,7 +752,7 @@ function apMode(m){
   onApChange();
 }
 function apSel(k,dir,big){const st={ias:big?10:1,hdg:big?10:1,alt:big?1000:100,vs:100}[k];ap.sel[k]+=dir*st;
-  if(k==='hdg')ap.sel.hdg=((ap.sel.hdg%360)+360)%360;if(k==='ias')ap.sel.ias=clamp(ap.sel.ias,90,220);if(k==='alt')ap.sel.alt=clamp(ap.sel.alt,0,20000);if(k==='vs')ap.sel.vs=clamp(ap.sel.vs,-4000,4000);
+  if(k==='hdg')ap.sel.hdg=((ap.sel.hdg%360)+360)%360;if(k==='ias')ap.sel.ias=clamp(ap.sel.ias,90,800);if(k==='alt')ap.sel.alt=clamp(ap.sel.alt,0,45000);if(k==='vs')ap.sel.vs=clamp(ap.sel.vs,-4000,4000);
   if(k==='alt'&&ap.on)ap.altArm=true;onApChange();}
 // press and hold a − / + (panel button or glareshield window): one step at once, repeating after 0.4 s and quicker after 0.8 s;
 // held past 1.5 s it moves in big steps (10 kt, 10°, 1,000 ft), like spinning a real autopilot knob faster
@@ -862,11 +862,12 @@ function CL(a,f){const st=AC.aStall[f],sp=ac.splr?AC.clSplr:0;const lin=AC.clA*(
   const peak=AC.clA*(st-AC.a0)+AC.clFlap[f];return lerp(max(0.3,peak-(a-st)*AC.cls),1.15*sin(2*a),sstep(st,st+20*DEG,a))+sp;}
 // International Standard Atmosphere: temperature falls 6.5 °C per km to 11 km, then stays at -56.5 °C; pressure, density and the
 // speed of sound follow, so the Mach number, the engine's thrust and the drag rise near Mach 1 come out right at any height
-function isa(h){h=clamp(h,-500,20000);const T=h<11000?288.15-0.0065*h:216.65,p=h<11000?101325*pow(T/288.15,5.2559):22632*exp(-(h-11000)/6341.6);return{T,rho:p/(287.05*T),a:sqrt(401.87*T)};}
+function isa(h){h=clamp(h,-500,20000);const T=h<11000?288.15-0.0065*h:216.65,p=h<11000?101325*pow(T/288.15,5.2559):22632*exp(-(h-11000)/6341.6);return{T,p,rho:p/(287.05*T),a:sqrt(401.87*T)};}
 // weight follows the fuel: the reference 7,200 kg is with 4,500 lb aboard (a full 9,000 lb twin-engine load is about 9,240 kg)
 const LB=0.4536,FUEL_REF=4500,acMass=()=>AC.mass+((ac.fuel??FUEL_REF)-FUEL_REF)*LB;
-// drag rise near Mach 1: shock waves on the wing and body from Mach 0.8, easing a little once supersonic
-const waveCd=M=>M<0.8?0:M<1.05?0.055*pow((M-0.8)/0.25,2.2):0.055-0.012*min(1,(M-1.05)/0.45);
+// drag rise near Mach 1: shock waves on the wing and body from Mach 0.8, peaking at Mach 1.05 and easing off once the shocks
+// lie back on an area-ruled body, so a 6th-gen airframe can reach Mach 2 high up
+const waveCd=M=>M<0.8?0:M<1.05?0.05*pow((M-0.8)/0.25,2.2):0.05-0.022*min(1,(M-1.05)/0.95);
 function vrefCalc(f){f=f==null?ac.flaps:f;return 1.3*sqrt(2*acMass()*9.81/(1.225*AC.S*CL(AC.aStall[f],f)))/KT;}
 function flyStep(dt){
   const a=ac;a.t+=dt;a.gy=gnd(a.pos.x,a.pos.z);a.airT=a.onGround?0:(a.airT||0)+dt;
@@ -946,10 +947,17 @@ function flyStep(dt){
   const cdP=a.stalled?lerp(cd,AC.cd0+1.85*sin(a.alpha)**2+AC.cdGear*a.gearT,sstep(st,st+20*DEG,a.alpha)):cd;
   const L=qbar*AC.S*cl,D=qbar*AC.S*cdP;
   const m=acMass(),g=9.81;a.wf=1-clamp(L/(m*g),0,1);
-  // installed twin thrust: falls with air density (about sigma^0.75). Speed dips it through the transonic and ram brings a little
-  // back; above Mach 1.05 the buried inlets and flat nozzles roll the thrust off hard so the twin 41k pair cannot run away
-  {const M=a.mach||0,m=min(M,1.05);let k=1-0.62*m+0.36*m*m;if(M>1.05)k*=clamp(1-(M-1.05)/0.85,0.14,1);
-   a.thrN=engNet()*LBF*pow(rho/1.225,0.75)*k;
+  // installed twin thrust, by the thrust-lapse model for an afterburning low-bypass fighter turbofan (Mattingly, Aircraft Engine
+  // Design): with theta0 and delta0 the total temperature and pressure of the air arriving at the inlet (ram included), full
+  // afterburner gives delta0 x static thrust and military power 0.6 x delta0, until theta0 passes the throttle ratio TR. Past that
+  // the turbine-inlet temperature limit makes the FADEC pull thrust back fast. So ram pressure adds thrust as the jet speeds up,
+  // more for the afterburner than for dry power, and hot dense air at low level caps it near Mach 1.4 while thin cold air high up
+  // lets it pass Mach 2. Each part (dry and afterburner) is scaled to its own static rating; 8 % is lost to the buried inlets and
+  // flat nozzles. Fuel flow follows the installed thrust with the textbook rise in specific consumption with speed and temperature.
+  {const M=a.mach||0,r=1+0.2*M*M,th0=atm.T/288.15*r,d0=atm.p/101325*pow(r,3.5),TR=1.07,br=x=>th0>TR?1-x*(th0-TR)/th0:1;
+   const aMax=max(0,d0*br(3.5)),aMil=max(0,0.6*d0*br(3.8)),Ld=aMil/0.6,La=max(0,aMax-aMil)/0.4;
+   a.thrN=(sim.thrust*Ld+(sim.thrustAB||0)*La)*engN()*LBF*0.92;a.thrLd=Ld;
+   const sq=sqrt(atm.T/288.15);sim.ffKd=Ld*sq*(1+0.33*M);sim.ffKa=La*sq*(1+0.17*M);
    // differential thrust from pedal yaw demand (Russian twin-engine TVC feel); capped so linked throttles stay the baseline
    a.thrDiff=clamp((a.drTot||0)*0.12+(pst?clamp(a.dr||0,-1,1)*0.18:0),-0.22,0.22);}
   const T=a.thrN;
@@ -1367,9 +1375,10 @@ function applyTOD(){const k=TODK[tod],seg=(a,b,c)=>k<0.55?lerp(a,b,k/0.55):lerp(
       vec3 dusk=mix(vec3(0.45,0.22,0.38),vec3(1.2,0.52,0.18),sunSide);
       day=mix(day,mix(day,dusk,0.7)*1.05,lowSun*(0.4+0.5*hor));
       day=mix(day,vec3(0.18,0.14,0.38),lowSun*(1.0-sunSide)*smoothstep(-0.02,0.55,cy)*0.5);
-      // Compact sun: keep the disc bright but not so hot that bloom + ACES fringe a green annulus on the blue sky.
+      // Compact sun. The disc and its corona are added after the inverse tone curve (below), as real HDR light: put through invTM
+      // they pushed the sky past white, where the inverse curve has no answer and came out black with a green-fringed rim.
       float disc=smoothstep(0.99972,0.99997,mu);float corona=pow(max(mu,0.0),420.0)*0.85+pow(max(mu,0.0),48.0)*0.08;
-      day+=vec3(1.0,0.96,0.88)*(disc*10.0+corona)*(1.0-night)*smoothstep(-0.1,0.06,sunY);
+      float sunK=(1.0-night)*smoothstep(-0.1,0.06,sunY)*(cy<0.0?0.0:1.0);
       if(cy<0.0)day=mix(fogC*0.5,vec3(0.16,0.18,0.2),clamp(-cy*3.0,0.0,1.0));
       float space=smoothstep(3500.0,16000.0,h);
       day=mix(day,mix(day*vec3(0.5,0.62,0.98),vec3(0.008,0.012,0.035),space),space*smoothstep(0.04,0.75,cy));
@@ -1378,7 +1387,11 @@ function applyTOD(){const k=TODK[tod],seg=(a,b,c)=>k<0.55?lerp(a,b,k/0.55):lerp(
         float star=step(0.99935,rh)*smoothstep(0.02,0.35,cy);nightCol+=vec3(0.85,0.9,1.0)*star*(0.55+0.45*fract(rh*17.0));}
       float band=exp(-pow((d.y-0.15)*4.0,2.0))*exp(-pow(d.x*1.2+d.z*0.4,2.0))*0.04;nightCol+=vec3(0.35,0.4,0.55)*band;
       vec3 c=mix(day,nightCol,smoothstep(0.25,0.85,night))*tint;
-      c=invTM(c,1.2);
+      // ACES only reaches 1/0.9837 (about 1.017): past that the inverse is negative (black), just short of it the result explodes
+      // per channel (a coloured ring). Capping at 0.95 keeps the sky itself below the bloom threshold and free of both.
+      c=invTM(min(c,vec3(0.95)),0.95);
+      vec3 sunC=vec3(1.0,0.96,0.88)*tint*sunK;
+      c+=invOn>0.5?sunC*(disc*40.0+corona*3.0):sunC*(disc*10.0+corona);
       gl_FragColor=linearToOutputTexel(vec4(max(c,0.0),1.0));
     }`});}
 /* Cumulus deck + thin high cirrus, built the way classic flight simulators do it: each cloud is a cluster of soft camera-facing
@@ -2588,7 +2601,7 @@ function drawCockpitDisplays(a){
    const tape=(x,val,step,lbl,col,fmtv)=>{g.fillStyle='#11161c';g.fillRect(x,96,86,300);g.save();g.beginPath();g.rect(x,96,86,300);g.clip();g.strokeStyle='#cfd8e2';g.fillStyle='#cfd8e2';g.font='600 20px IBM Plex Mono, monospace';g.textAlign='center';g.textBaseline='middle';
      const px=300/(step*6);const base=Math.floor(val/step)*step;for(let v=base-step*4;v<=base+step*4;v+=step){const y=246-(v-val)*px;g.beginPath();g.moveTo(x+(lbl==='ias'?70:0),y);g.lineTo(x+(lbl==='ias'?86:16),y);g.stroke();if(v>=0)g.fillText(String(v),x+43,y);}g.restore();
      g.fillStyle='#000';g.strokeStyle=col;g.lineWidth=2;g.fillRect(x-2,228,90,36);g.strokeRect(x-2,228,90,36);g.fillStyle=col;g.font='700 24px IBM Plex Mono, monospace';g.textAlign='center';g.fillText(fmtv,x+43,247);};
-   tape(10,Math.round(a.ias),10,'ias','#7df5a0',String(Math.round(a.ias)));tape(416,Math.round(max(0,a.alt)),100,'alt','#7df5a0',String(Math.round(max(0,a.alt))));if(a.agl<2500){g.fillStyle='#ffb432';g.font='600 16px IBM Plex Mono, monospace';g.textAlign='right';g.fillText('RA '+Math.round(max(0,a.agl)),500,386);g.textAlign='center';}
+   tape(10,Math.round(a.ias),10,'ias','#7df5a0',String(Math.round(a.ias)));g.fillStyle='#7df5a0';g.font='700 16px IBM Plex Mono, monospace';g.textAlign='center';g.fillText('M '+(a.mach||0).toFixed(2),53,410);g.fillStyle='#cfd8e2';g.font='600 13px IBM Plex Mono, monospace';g.fillText(Math.round((a.V||0)*3.6)+' km/h',53,90);tape(416,Math.round(max(0,a.alt)),100,'alt','#7df5a0',String(Math.round(max(0,a.alt))));if(a.agl<2500){g.fillStyle='#ffb432';g.font='600 16px IBM Plex Mono, monospace';g.textAlign='right';g.fillText('RA '+Math.round(max(0,a.agl)),500,386);g.textAlign='center';}
    const isTo=a.onGround&&a.toPhase&&a.toPhase!=='air'&&a.toPhase!=='climb';const vr=isTo?vrCalc():vrefCalc();const ypx=246-(vr-a.ias)*(300/60);if(ypx>96&&ypx<396){g.fillStyle='#3fd3e6';g.font='700 16px IBM Plex Mono, monospace';g.textAlign='left';g.fillText(isTo?'VR':'REF',96,ypx);}
    g.fillStyle='#cfd8e2';g.font='600 18px IBM Plex Mono, monospace';g.textAlign='center';const hd=((a.psiB/DEG)%360+360)%360;g.fillText('HDG '+String(Math.round(hd)).padStart(3,'0')+'   V/S '+fmt(Math.round(a.vs/FT*60/10)*10),256,430);
    g.fillStyle='#7df5a0';g.font='700 18px Rajdhani, sans-serif';g.fillText((ap.athr?'SPD '+ap.sel.ias:'MAN THR')+'   '+(ap.on?(ap.lat==='LOC'?'LOC':'HDG '+String(ap.sel.hdg).padStart(3,'0')):'—')+'   '+(ap.on?(ap.vert==='GS'?'G/S':ap.vert==='FLARE'?'FLARE':ap.vert==='ALT'?'ALT '+ap.sel.alt:'V/S '+ap.sel.vs):'—')+'   '+(ap.on?'AP1':''),256,40);
@@ -2668,7 +2681,7 @@ function drawHUD(a){{const P=Hh*0.1763/Math.tan(camera.fov*DEG/2);HUDK.k=clamp(1
   // boresight W
   g.beginPath();g.moveTo(c-46,c);g.lineTo(c-22,c);g.lineTo(c-11,c+14);g.lineTo(c,c);g.lineTo(c+11,c+14);g.lineTo(c+22,c);g.lineTo(c+46,c);g.stroke();
   g.font=hf(700,26,'IBM Plex Mono, monospace');g.textAlign='center';g.textBaseline='middle';
-  g.strokeRect(36,236,88,40);g.fillText(String(Math.round(a.ias)),80,256);g.strokeRect(388,236,96,40);g.fillText(String(Math.round(max(0,a.alt))),436,256);if(a.agl<2500){g.font=hf(600,18,'IBM Plex Mono, monospace');g.fillText('R '+Math.round(max(0,a.agl)),436,326);g.font=hf(700,26,'IBM Plex Mono, monospace');}
+  g.strokeRect(36,236,88,40);g.fillText(String(Math.round(a.ias)),80,256);g.font=hf(600,18,'IBM Plex Mono, monospace');g.fillText('M '+(a.mach||0).toFixed(2),80,296);g.font=hf(700,26,'IBM Plex Mono, monospace');g.strokeRect(388,236,96,40);g.fillText(String(Math.round(max(0,a.alt))),436,256);if(a.agl<2500){g.font=hf(600,18,'IBM Plex Mono, monospace');g.fillText('R '+Math.round(max(0,a.agl)),436,326);g.font=hf(700,26,'IBM Plex Mono, monospace');}
   g.font=hf(600,20,'IBM Plex Mono, monospace');g.fillText(String(Math.round(((a.psiB/DEG)%360+360)%360)).padStart(3,'0'),256,60);
   {const hd=((a.psiB/DEG)%360+360)%360,pp=7;g.save();g.beginPath();g.rect(126,70,260,40);g.clip();g.lineWidth=2*HUDK.l;for(let d=Math.floor((hd-20)/5)*5;d<=hd+20;d+=5){const x=256+(d-hd)*pp,dd=((d%360)+360)%360;g.beginPath();g.moveTo(x,74);g.lineTo(x,dd%10===0?86:80);g.stroke();if(dd%10===0){g.font=hf(600,15,'IBM Plex Mono, monospace');g.fillText(String(dd/10).padStart(2,'0'),x,98);}}
     const df=clamp(hdgDiff(ap.sel.hdg,hd),-18,18),x=256+df*pp;g.beginPath();g.moveTo(x-8,72);g.lineTo(x-8,80);g.lineTo(x,74);g.lineTo(x+8,80);g.lineTo(x+8,72);g.stroke();g.restore();g.beginPath();g.moveTo(256,74);g.lineTo(251,66);g.lineTo(261,66);g.closePath();g.fill();g.font=hf(600,20,'IBM Plex Mono, monospace');}g.fillText('AOA '+(a.alpha/DEG).toFixed(1),80,300);g.fillText(Math.round(a.vs/FT*60/10)*10+' fpm',436,300);
@@ -3300,10 +3313,10 @@ function updateRunwaySymbol(){
     RS.arrow.setAttribute('points',`${ax},${ay} ${ax-dx*16+nx*8},${ay-dy*16+ny*8} ${ax-dx*16-nx*8},${ay-dy*16-ny*8}`);
     RS.txt.setAttribute('x',(ax-dx*30).toFixed(0));RS.txt.setAttribute('y',(ay-dy*30+4).toFixed(0));RS.txt.textContent=label;}
 }
-const H={dest:$('hDEST'),fma:{a:$('fmaA'),l:$('fmaL'),v:$('fmaV'),s:$('fmaS')},ias:$('hIASv'),alt:$('hALTv'),altU:$('hALTu'),vs:$('hVSv'),aoa:$('hAOAv'),pitch:$('hPITCH'),bank:$('hBANK'),hdg:$('hHDG'),dist:$('hDIST'),wind:$('hWIND'),n1:$('hN1'),vref:$('hVREF'),thr:$('sTHR'),loc:$('cdiLoc'),gs:$('cdiGs'),warn:$('warn'),pill:$('pill'),clock:$('clock')};
+const H={dest:$('hDEST'),fma:{a:$('fmaA'),l:$('fmaL'),v:$('fmaV'),s:$('fmaS')},ias:$('hIASv'),alt:$('hALTv'),altU:$('hALTu'),vs:$('hVSv'),aoa:$('hAOAv'),pitch:$('hPITCH'),bank:$('hBANK'),hdg:$('hHDG'),dist:$('hDIST'),wind:$('hWIND'),n1:$('hN1'),vref:$('hVREF'),spdx:$('hSPDX'),thr:$('sTHR'),loc:$('cdiLoc'),gs:$('cdiGs'),warn:$('warn'),pill:$('pill'),clock:$('clock')};
 let warnKey='';
 function updateHUD(dt){
-  const a=ac;setTxt(H.ias,fmt(a.ias));setTxt(H.alt,fmt(max(0,a.alt)));setTxt(H.altU,a.agl<2500?'ft · '+fmt(max(0,a.agl))+' above ground':'ft above sea level');setTxt(H.vs,fmt(Math.round(a.vs/FT*60/10)*10));setTxt(H.aoa,fmt(a.alpha/DEG,1)+'°');setTxt(H.pitch,fmt(a.theta/DEG,0)+'°');setTxt(H.bank,fmt(a.phi/DEG,0)+'°');
+  const a=ac;setTxt(H.ias,fmt(a.ias));setTxt(H.spdx,fmt((a.V||0)*3.6)+' km/h · M '+(a.mach||0).toFixed(2));setTxt(H.alt,fmt(max(0,a.alt)));setTxt(H.altU,a.agl<2500?'ft · '+fmt(max(0,a.agl))+' above ground':'ft above sea level');setTxt(H.vs,fmt(Math.round(a.vs/FT*60/10)*10));setTxt(H.aoa,fmt(a.alpha/DEG,1)+'°');setTxt(H.pitch,fmt(a.theta/DEG,0)+'°');setTxt(H.bank,fmt(a.phi/DEG,0)+'°');
   let trk=((a.psiB/DEG)%360+360)%360;setTxt(H.hdg,String(Math.round(trk)).padStart(3,'0'));drawHdgTape(trk);
   const lt=local(target,a.pos);const distNm=max(0,-lt.u)/1852;setTxt(H.dist,lt.u<0?distNm.toFixed(1)+' nm':fmt(lt.u)+' m in');setTxt(H.dest,target.id+' · '+target.ap.name);
   const w=SCEN[scen];setTxt(H.wind,w.label);setTxt(H.n1,fmt(sim.n1)+' %');setTxt(H.vref,(a.onGround&&a.toPhase&&a.toPhase!=='air'&&a.toPhase!=='climb')?'Vr '+vrCalc():'Vref '+fmt(vref()));setTxt(H.thr,'Thr '+fmt(sim.throttle*100)+' %'+(sim.ab>0.02?' · AB':''));setTxt($('sTRIM'),(autoTrim?'A-trim ':'Trim ')+(ac.trim>=0?'+':'')+(ac.trim||0).toFixed(2));

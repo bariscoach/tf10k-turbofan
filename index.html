@@ -600,20 +600,20 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         <div class="adiBox"><canvas id="adi" aria-label="Attitude indicator"></canvas><div class="adiTxt"><span>Pitch <b id="adiP">0.0°</b></span><span>Bank <b id="adiB">0°</b></span></div></div>
         <dl class="spec">
           <dt>Type</dt><dd>Canard-delta unmanned fighter · twin buried engines</dd>
-          <dt>Landing weight</dt><dd>15,900 lb (7,200 kg) at reference fuel</dd>
-          <dt>Wing</dt><dd>10.4 m span · 28 m² · AR 3.9 · cranked delta</dd>
+          <dt>Landing weight</dt><dd>68,300 lb (31,000 kg) at reference fuel (9,000 lb) · 18,000 lb internal fuel</dd>
+          <dt>Wing</dt><dd>105 m² · cranked delta · about 300 kg/m² wing loading</dd>
           <dt>Length</dt><dd>15.1 m · twin canted tails · flat boat-tail</dd>
-          <dt>Stall, flaps 30</dt><dd>~109 kt at 21° AoA · Vref ~142 kt</dd>
-          <dt>Stall, clean</dt><dd>~115 kt at 24° AoA</dd>
-          <dt>Engines</dt><dd>Twin TF-135, F-35 class: 2×28,000 lbf military, 2×41,000 lbf with afterburner (last 10 % of the throttle) · bypass 0.57 · T/W ~3.5 military, ~5.2 with afterburner</dd>
-          <dt>Drag chute</dt><dd>5 m ribbon chute in a tail canister · about 10 m² drag area · deploy after touchdown, up to 185 kt (U)</dd>
+          <dt>Stall, flaps 30</dt><dd>~112 kt at 21° AoA · Vref ~146 kt</dd>
+          <dt>Stall, clean</dt><dd>~118 kt at 24° AoA</dd>
+          <dt>Engines</dt><dd>Twin TF-135, F-35 class: 2×28,000 lbf military, 2×41,000 lbf with afterburner (last 10 % of the throttle) · bypass 0.57 · T/W 0.82 military, 1.20 with afterburner (F-22 class)</dd>
+          <dt>Drag chute</dt><dd>5 m ribbon chute in a tail canister · about 40 m² drag area · deploy after touchdown, up to 185 kt (U)</dd>
           <dt>Thrust vectoring</dt><dd>Twin buried 2-D nozzles with serrated lips, ±20° pitch at 90°/s, differential pitch and thrust for yaw (Russian-style 3-D authority) · pitch-rate command with attitude hold · post-stall beyond 90° AoA and hanging on thrust at zero speed (J)</dd>
           <dt>Tail clearance</dt><dd>about 13° nose-up on the mains</dd>
           <dt>Airfields</dt><dd>18 across Turkey: Istanbul (IST, SAW, ISL, SMD), Ankara, İzmir, Antalya, Dalaman, Bodrum, Adana, Kayseri, Konya, Samsun, Trabzon, Gaziantep, Diyarbakır, Erzurum and Van</dd>
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-12 02:55 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-12 03:10 UTC</div>
     </aside>
   </main>
 </div>
@@ -631,9 +631,9 @@ const MOB=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&M
 const KT=0.5144, FT=0.3048, LBF=4.44822;
 
 /* propulsion: twin F-35-class low-bypass turbofans (TF-135). Each is 28,000 lbf military / 41,000 lbf augmented;
-   sim.thrust / sim.ff are one engine; installed totals multiply by ENG.count. Fuel flow is kept short of a real
-   F135 pair so a sortie still fits the tanks. Twin 3-D TVC uses differential pitch on buried 2-D nozzles. */
-const ENG={count:2,thrustMax:28000,thrustAB:41000,ffAB:35000,n1Max:8500,n2Max:15000,fanBlades:20,bpr:0.57,opr:28,egtMax:950,ffMax:10000,ffIdle:1450,massFlow:380,fanR:0.585,ambient:15};
+   sim.thrust / sim.ff are one engine; installed totals multiply by ENG.count. Fuel flow is a real F135's: specific
+   consumption about 0.75 lb/lbf/h dry and 1.95 in full afterburner, at sea level, static. Twin 3-D TVC uses differential pitch on buried 2-D nozzles. */
+const ENG={count:2,thrustMax:28000,thrustAB:41000,ffAB:59000,n1Max:8500,n2Max:15000,fanBlades:20,bpr:0.57,opr:28,egtMax:950,ffMax:21000,ffIdle:1800,massFlow:380,fanR:0.585,ambient:15};
 const engN=()=>ENG.count||1;
 const engNet=()=>(sim.thrust+(sim.thrustAB||0))*engN();
 const engFF=()=>sim.ff*engN();
@@ -805,8 +805,9 @@ function applyVolume(){if(audio.volNode)audio.volNode.gain.setTargetAtTime(audio
 
 
 /* ================= Aircraft ================= */
-// H-20 canard-delta unmanned fighter: ~7,200 kg with twin TF-135 bays and fuel at the reference load, low-aspect-ratio cranked delta (AR 3.9), flaperons, speed brake
-const AC={mass:7200,S:28,span:10.4,cd0:0.023,k:1/(PI*0.75*3.85),clA:2.9,a0:-1*DEG,aStall:[24*DEG,22*DEG,21*DEG],cls:1.5,clFlap:[0,0.15,0.3],cdFlap:[0,0.01,0.025],cdGear:0.02,cdSplr:0.06,clSplr:-0.05,gearH:1.62,
+// H-20 canard-delta unmanned fighter, sized like an F-22 for its two 41,000 lbf engines: 31 t at the reference fuel load (thrust to
+// weight 0.82 dry, 1.20 with afterburner), 105 m² of wing (about 300 kg/m², so the approach speeds stay those of a big delta), low-aspect-ratio cranked delta (AR 3.9), flaperons, speed brake
+const AC={mass:31000,S:105,span:10.4,cd0:0.016,k:1/(PI*0.75*3.85),clA:2.9,a0:-1*DEG,aStall:[24*DEG,22*DEG,21*DEG],cls:1.5,clFlap:[0,0.15,0.3],cdFlap:[0,0.01,0.025],cdGear:0.02,cdSplr:0.06,clSplr:-0.05,gearH:1.62,
   tipY:5.0,tipL:-2.9,tipZ:-0.15,tailL:-7.3,tailZ:-0.45};
 // world: a 72 km square of Istanbul centred on 41.07 N 29.00 E; x is east, z is south, metres. The ground is flat at sea level.
 const GEO={lat0:41.07,lon0:29.00,half:36000};
@@ -863,7 +864,7 @@ function gnd(x,z){let bw=0,be=0;const R=(TERR.h||TERR.c)?900:4000;for(const ap o
   return bw>=1?be:terrRaw(x,z)*(1-bw)+be*bw;}
 /* landing gear: nose + two mains as oleo struts (spring + damper). l = metres forward of CG, y = metres right */
 const GEAR=[{id:'N',l:4.6,y:0,f:0.30},{id:'L',l:-2.0,y:-1.4,f:0.35},{id:'R',l:-2.0,y:1.4,f:0.35}];
-const GX={ext:1.72,stroke:0.3,stat:0.1,Iy:48000,Ix:11000,arm:0.85,mk:0.4};
+const GX={ext:1.72,stroke:0.3,stat:0.1,Iy:207000,Ix:47000,arm:0.85,mk:0.4};
 GEAR.forEach(gr=>{gr.k=gr.f*AC.mass*9.81/GX.stat;gr.b=2*0.65*sqrt(gr.k*gr.f*AC.mass);});
 function gearForces(a){const o={F:[0,0,0],c:[0,0,0],Fz:0,M:0,Lr:0,any:false,mains:false,bottom:false,nose:false};if(a.gearT<0.95)return o;
   const st=sin(a.theta),sp=sin(a.phi),ct=cos(a.theta),cp=cos(a.phi);
@@ -885,7 +886,7 @@ const SCEN=[{name:'Calm',wind:[0,0,0],gust:0,label:'calm',cloud:0.4},{name:'Cros
 let scen=0,invert=true,autoTrim=true,autoRudder=true,pst=false;   // pst: thrust-vectoring post-stall mode (J)
 // twin thrust vectoring: each buried nozzle pitches ±20° at 90°/s (Su-57-style authority); yaw comes from differential pitch
 // plus a shared yaw bias. arm = CG to nozzle hinge; yArm = half-spacing of the twin nozzles; Iz = yaw inertia
-const TVC={max:20*DEG,rate:90*DEG,arm:6.6,yArm:0.58,Iz:62000,qMax:70*DEG,kq:6,rMax:30*DEG,kr:3};
+const TVC={max:20*DEG,rate:90*DEG,arm:6.6,yArm:0.58,Iz:267000,qMax:70*DEG,kq:6,rMax:30*DEG,kr:3};
 // pitch/roll model (normalised moments): trim AoA, AoA stiffness, elevator power, pitch damping, aileron power, roll damping, dihedral, auto-trim gain
 const PM={qref:0.5*1.225*61.7*61.7,a0:6*DEG,ka:6,kd:1.3,kq:3.2,la:1.3,lp:2.4,ld:0.12,at:1.6,
   // directional: weathercock stiffness, yaw damping, rudder power, adverse yaw, side force, dihedral effect (roll from sideslip)
@@ -978,7 +979,7 @@ const inp={pitch:0,roll:0,kUp:false,kDn:false,kL:false,kR:false,kRudL:false,kRud
 // the bag and the lines stretch (0.35 s), the reefed canopy opens to about a third of its area (to 0.7 s), then it disreefs to full,
 // with a little overshoot and breathing. Above 185 kt it shreds; afterburner flame burns it off; in a crosswind it weathervanes,
 // pulling the tail downwind so the nose swings into wind. Press again to jettison (normally before about 40 kt, before turning off).
-const CHUTE={CdS:10,vMax:185,armH:0.55,yaw:0.08};
+const CHUTE={CdS:40,vMax:185,armH:0.55,yaw:0.08};
 const _cF=new THREE.Vector3();
 const chute={st:'stowed',t:0,infl:0,F:0,Vr:0,lon:0,lat:0,rel:new THREE.Vector3(),kt:0,ktOff:0,why:''};
 function chuteReset(){Object.assign(chute,{st:'stowed',t:0,infl:0,F:0,Vr:0,lon:0,lat:0,kt:0,ktOff:0,why:''});chute.rel.set(0,0,0);}
@@ -1008,15 +1009,15 @@ function resetFlight(){
   const s=SCEN[scen];ac.wind.set(...s.wind);ac.gustV.set(0,0,0);
   ac.pos.copy(worldAt(target,-9300,120,549));ac.V=82;ac.gamma=-2.5*DEG;ac.psi=target.hdg*DEG;ac.psiB=ac.psi;ac.r=0;ac.beta=0;ac.dr=0;ac.psiDot=0;ac.fpHold=null;ac.drTot=0;ac.gc=[0,0,0];ac.wasC=false;ac.settleT=0;ac.jolt=0;ac.surf='grass';ac.stopSurf='';ac.gy=gnd(ac.pos.x,ac.pos.z);ac.agl=(ac.pos.y-ac.gy-AC.gearH)/FT;ac.alt=(ac.pos.y-AC.gearH)/FT;ac.vs=-ac.V*sin(2.5*DEG);ac.ias=ac.V/KT;ac.rwy=null;ac.de=0;ac.da=0;
   ap.on=false;ap.athr=false;ap.app=false;ap.loc=false;ap.gs=false;ap.lat='HDG';ap.vert='VS';ap.msg='';ap.sel={ias:160,hdg:Math.round(target.hdg)%360,alt:Math.round(ac.alt/100)*100,vs:-700};onApChange();
-  {const rho=isa(ac.pos.y).rho;const clNeed=acMass()*9.81*cos(ac.gamma)/(0.5*rho*ac.V*ac.V*AC.S);const aNeed=clNeed/AC.clA+AC.a0;ac.theta=ac.gamma+aNeed;ac.trim=(aNeed-PM.a0)*PM.ka/PM.kd;}ac.phi=0;ac.q=0;ac.p=0;ac.flaps=0;ac.gear=0;ac.gearT=0;ac.splr=false;ac.brk=false;ac.onGround=false;ac.stalled=false;ac.td=null;ac.maxBank=0;ac.phase='fly';ac.t=0;ac.stopDist=0;ac.fuel=2500;
+  {const rho=isa(ac.pos.y).rho;const clNeed=acMass()*9.81*cos(ac.gamma)/(0.5*rho*ac.V*ac.V*AC.S);const aNeed=clNeed/AC.clA+AC.a0;ac.theta=ac.gamma+aNeed;ac.trim=(aNeed-PM.a0)*PM.ka/PM.kd;}ac.phi=0;ac.q=0;ac.p=0;ac.flaps=0;ac.gear=0;ac.gearT=0;ac.splr=false;ac.brk=false;ac.onGround=false;ac.stalled=false;ac.td=null;ac.maxBank=0;ac.phase='fly';ac.t=0;ac.stopDist=0;ac.fuel=4000;
   Object.assign(sim,{phase:'run',n1:40,n2:72,egt:520,ff:900,thrust:1800,lit:true,fuelOn:true,starter:false,ignition:false,throttle:0.3,fuelUsed:0});
   thr.value=30;updateThrOut();syncSys();
   ac.toPhase=null;ac.toLift=null;ac.toTail=false;ac.flapWarn=false;ac.airHigh=true;
   if(mission==='takeoff'){const e=origin||target;ac.pos.copy(worldAt(e,60,0,AC.gearH));ac.V=0;ac.gamma=0;ac.theta=0;ac.q=0;ac.psi=ac.psiB=e.hdg*DEG;ac.phi=0;ac.p=0;ac.r=0;ac.beta=0;
-    ac.onGround=true;ac.gear=1;ac.gearT=1;ac.flaps=1;ac.brk=true;ac.splr=false;ac.trim=-0.35;ac.gc=[GX.stat,GX.stat,GX.stat];ac.gy=e.ap.elev;ac.agl=0;ac.alt=e.ap.elev/FT;ap.sel.alt=Math.round((ac.alt+1800)/100)*100;ac.vs=0;ac.ias=0;ac.fuel=6000;ac.rwy=e;ap.sel.hdg=Math.round(e.hdg)%360;ac.surf='runway';
+    ac.onGround=true;ac.gear=1;ac.gearT=1;ac.flaps=1;ac.brk=true;ac.splr=false;ac.trim=-0.35;ac.gc=[GX.stat,GX.stat,GX.stat];ac.gy=e.ap.elev;ac.agl=0;ac.alt=e.ap.elev/FT;ap.sel.alt=Math.round((ac.alt+1800)/100)*100;ac.vs=0;ac.ias=0;ac.fuel=14000;ac.rwy=e;ap.sel.hdg=Math.round(e.hdg)%360;ac.surf='runway';
     Object.assign(sim,{phase:'run',n1:22,n2:60,egt:430,ff:520,thrust:600,lit:true,fuelOn:true,starter:false,ignition:false,throttle:0});thr.value=0;updateThrOut();ac.toPhase='hold';ac.airHigh=false;syncSys();
     onEvent('Lined up on '+e.id+'. Parking brake set. Press B to release, then full thrust.','');}
-  if(mission==='intercept'){const e=target;ac.pos.copy(worldAt(e,-16*NM,0,6100));ac.psi=ac.psiB=((e.hdg+180)%360)*DEG;ac.V=215;ac.gamma=0;ac.q=ac.p=ac.r=0;ac.phi=0;ac.gear=0;ac.gearT=0;ac.flaps=0;ac.fuel=6000;ac.vs=0;
+  if(mission==='intercept'){const e=target;ac.pos.copy(worldAt(e,-16*NM,0,6100));ac.psi=ac.psiB=((e.hdg+180)%360)*DEG;ac.V=215;ac.gamma=0;ac.q=ac.p=ac.r=0;ac.phi=0;ac.gear=0;ac.gearT=0;ac.flaps=0;ac.fuel=12000;ac.vs=0;
     {const rho=isa(ac.pos.y).rho;const aN=acMass()*9.81/(0.5*rho*ac.V*ac.V*AC.S)/AC.clA+AC.a0;ac.theta=aN;ac.trim=(aN-PM.a0)*PM.ka/PM.kd;}
     ac.alt=(ac.pos.y-AC.gearH)/FT;ac.gy=gnd(ac.pos.x,ac.pos.z);ac.agl=(ac.pos.y-ac.gy-AC.gearH)/FT;ac.ias=ac.V*Math.sqrt(isa(ac.pos.y).rho/1.225)/KT;
     Object.assign(sim,{phase:'run',n1:88,n2:96,egt:760,ff:2500,thrust:6800,lit:true,fuelOn:true,starter:false,ignition:false,throttle:0.88});thr.value=88;updateThrOut();
@@ -1035,11 +1036,11 @@ function CL(a,f){const st=AC.aStall[f],sp=ac.splr?AC.clSplr:0;const lin=AC.clA*(
 // International Standard Atmosphere: temperature falls 6.5 °C per km to 11 km, then stays at -56.5 °C; pressure, density and the
 // speed of sound follow, so the Mach number, the engine's thrust and the drag rise near Mach 1 come out right at any height
 function isa(h){h=clamp(h,-500,20000);const T=h<11000?288.15-0.0065*h:216.65,p=h<11000?101325*pow(T/288.15,5.2559):22632*exp(-(h-11000)/6341.6);return{T,p,rho:p/(287.05*T),a:sqrt(401.87*T)};}
-// weight follows the fuel: the reference 7,200 kg is with 4,500 lb aboard (a full 9,000 lb twin-engine load is about 9,240 kg)
-const LB=0.4536,FUEL_REF=4500,acMass=()=>AC.mass+((ac.fuel??FUEL_REF)-FUEL_REF)*LB;
+// weight follows the fuel: the reference 31,000 kg is with 9,000 lb aboard; the full internal 18,000 lb makes it about 35,100 kg
+const LB=0.4536,FUEL_REF=9000,FUEL_MAX=18000,acMass=()=>AC.mass+((ac.fuel??FUEL_REF)-FUEL_REF)*LB;
 // drag rise near Mach 1: shock waves on the wing and body from Mach 0.8, peaking at Mach 1.05 and easing off once the shocks
-// lie back on an area-ruled body, so a 6th-gen airframe can reach Mach 2 high up
-const waveCd=M=>M<0.8?0:M<1.05?0.05*pow((M-0.8)/0.25,2.2):0.05-0.022*min(1,(M-1.05)/0.95);
+// lie back on an area-ruled body. Clean stealth shaping with internal weapons: CD0 0.016 on 105 m², wave drag peak 0.025
+const waveCd=M=>M<0.8?0:M<1.05?0.025*pow((M-0.8)/0.25,2.2):0.025-0.01*min(1,(M-1.05)/0.95);
 function vrefCalc(f){f=f==null?ac.flaps:f;return 1.3*sqrt(2*acMass()*9.81/(1.225*AC.S*CL(AC.aStall[f],f)))/KT;}
 function flyStep(dt){
   const a=ac;a.t+=dt;a.gy=gnd(a.pos.x,a.pos.z);a.airT=a.onGround?0:(a.airT||0)+dt;
@@ -1124,9 +1125,9 @@ function flyStep(dt){
   // afterburner gives delta0 x static thrust and military power 0.6 x delta0, until theta0 passes the throttle ratio TR. Past that
   // the turbine-inlet temperature limit makes the FADEC pull thrust back fast. So ram pressure adds thrust as the jet speeds up,
   // more for the afterburner than for dry power, and hot dense air at low level caps it near Mach 1.4 while thin cold air high up
-  // lets it pass Mach 2. Each part (dry and afterburner) is scaled to its own static rating; 8 % is lost to the buried inlets and
+  // lets it pass Mach 2. TR 1.12 is an engine matched for supercruise, as the F-22's F119 is. Each part (dry and afterburner) is scaled to its own static rating; 8 % is lost to the buried inlets and
   // flat nozzles. Fuel flow follows the installed thrust with the textbook rise in specific consumption with speed and temperature.
-  {const M=a.mach||0,r=1+0.2*M*M,th0=atm.T/288.15*r,d0=atm.p/101325*pow(r,3.5),TR=1.07,br=x=>th0>TR?1-x*(th0-TR)/th0:1;
+  {const M=a.mach||0,r=1+0.2*M*M,th0=atm.T/288.15*r,d0=atm.p/101325*pow(r,3.5),TR=1.12,br=x=>th0>TR?1-x*(th0-TR)/th0:1;
    const aMax=max(0,d0*br(3.5)),aMil=max(0,0.6*d0*br(3.8)),Ld=aMil/0.6,La=max(0,aMax-aMil)/0.4;
    a.thrN=(sim.thrust*Ld+(sim.thrustAB||0)*La)*engN()*LBF*0.92;a.thrLd=Ld;
    const sq=sqrt(atm.T/288.15);sim.ffKd=Ld*sq*(1+0.33*M);sim.ffKa=La*sq*(1+0.17*M);
@@ -2940,8 +2941,8 @@ function drawCockpitDisplays(a){
    const bar=(y,lbl,v,max_,txt,col)=>{g.fillStyle='#8b9aab';g.font='700 14px Rajdhani, sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(lbl,268,y);g.fillStyle='#14303c';g.fillRect(332,y-6,104,12);g.fillStyle=col||'#55db8e';g.fillRect(332,y-6,104*clamp(v/max_,0,1),12);
      g.fillStyle='#e3eaf2';g.font='600 14px IBM Plex Mono, monospace';g.textAlign='right';g.fillText(txt,500,y);};
    const run=sim.lit,oil=run?42+sim.n2*0.3:sim.n2*0.6,hyd=min(3000,sim.n2*40);
-   bar(64,'N2 %',sim.n2,110,sim.n2.toFixed(1));bar(88,'FF PPH',engFF(),90000,fmt(Math.round(engFF()/10)*10),'#3fd3e6');bar(112,'OIL PSI',oil,100,String(Math.round(oil)));bar(136,'HYD PSI',hyd,3200,fmt(Math.round(hyd/10)*10));
-   bar(160,'FUEL LB',ac.fuel,9000,fmt(ac.fuel),ac.fuel<500?'#ff5347':'#ffb432');bar(184,sim.ab>0.02?'THR · AB':'THR %',sim.throttle*100,100,String(Math.round(sim.throttle*100)),sim.ab>0.02?'#ff9a3c':'#cfd8e2');
+   bar(64,'N2 %',sim.n2,110,sim.n2.toFixed(1));bar(88,'FF PPH',engFF(),180000,fmt(Math.round(engFF()/10)*10),'#3fd3e6');bar(112,'OIL PSI',oil,100,String(Math.round(oil)));bar(136,'HYD PSI',hyd,3200,fmt(Math.round(hyd/10)*10));
+   bar(160,'FUEL LB',ac.fuel,FUEL_MAX,fmt(ac.fuel),ac.fuel<500?'#ff5347':'#ffb432');bar(184,sim.ab>0.02?'THR · AB':'THR %',sim.throttle*100,100,String(Math.round(sim.throttle*100)),sim.ab>0.02?'#ff9a3c':'#cfd8e2');
    const row=(x0,x1,t,v,y,col)=>{g.fillStyle='#8b9aab';g.font='700 14px Rajdhani, sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x0,y);g.fillStyle=col||'#e3eaf2';g.font='600 14px IBM Plex Mono, monospace';g.textAlign='right';g.fillText(v,x1,y);};
    panel(260,216,246,140,'AUTOPILOT');{const on=ap.on,G='#7df5a0',D='#5f6d7d';
      row(270,498,'AP',on?'ENGAGED':'OFF',250,on?G:D);row(270,498,'A/THR',ap.athr?'SPD '+ap.sel.ias:'OFF',274,ap.athr?G:D);
@@ -2966,7 +2967,7 @@ function drawCockpitDisplays(a){
      g.strokeStyle='#ecefeb';g.fillStyle='#ecefeb';for(let i=0;i<=20;i++){const an=A0+SW*i/20,maj=i%5===0,l=maj?10:5;g.lineWidth=maj?2.4:1.2;g.beginPath();g.moveTo(cx+cos(an)*r,cy+sin(an)*r);g.lineTo(cx+cos(an)*(r-l),cy+sin(an)*(r-l));g.stroke();}
      g.font='600 13px IBM Plex Mono, monospace';g.textAlign='center';g.textBaseline='middle';marks.forEach((m,i)=>{if(!m)return;const an=A0+SW*i/(marks.length-1);g.fillText(m,cx+cos(an)*(r-22),cy+sin(an)*(r-22));});
      g.fillStyle='#c9d1d8';g.font='700 12px Rajdhani, sans-serif';g.fillText(lbl,cx,cy+r*0.62);};
-   dial(64,'RPM %',['0','','50','','100'],0.93);dial(192,'FTIT ×100',['0','','5','','10'],0.86);dial(320,'FUEL ×1000',['0','2','4','6'],null);d.t.needsUpdate=true;}
+   dial(64,'RPM %',['0','','50','','100'],0.93);dial(192,'FTIT ×100',['0','','5','','10'],0.86);dial(320,'FUEL ×1000',['0','6','12','18'],null);d.t.needsUpdate=true;}
   // nav display
   if(ndMode==='rdr')drawRadarMFD(ckTex.nd);
   else if(ndMode!=='cam'){if(!TOPO.state&&TERR.c&&BASE.n>=8)buildTopo();const d=ckTex.nd,g=ckBg(d,'#04070a');mapCore(g,512,MAPR[mapRi],14,TOPO.c);
@@ -3212,7 +3213,7 @@ function updateChute3D(dt){
 function updateCockpit(dt){const on=camMode==='cockpit';if(on&&!ck.was&&!ck.fovSet)ck.fov=ckFov();ck.dtc=dt;if(ck.boot!=null&&ck.boot<9&&!LOAD.on)ck.boot+=dt;cockpit.visible=on;view.classList.toggle('ckView',on);if(on!==ck.was){ck.t=1;setTubClip(on);const sn=drone.getObjectByName('sensor');if(sn)sn.visible=!on;$('app').classList.toggle('ckFull',on);if(!on){ckTip.hidden=true;canvas.style.cursor='';}}ck.was=on;if(!on)return;updateTubClip();updateCockpitControls();
   ck.stick.rotation.x=(ac.de||0)*0.3;ck.stick.rotation.z=-(ac.da||0)*0.3;{const z=-0.32+sim.throttle*0.34;ck.thr.position.z=z;}
   ck.ped[0].position.z=-0.92-(ac.drTot||0)*0.05;ck.ped[1].position.z=-0.92+(ac.drTot||0)*0.05;
-  if(ck.auxN){const vals=[sim.n2/110,sim.egt/1100,ac.fuel/6000],k=1-exp(-dt/0.25);ck.auxN.forEach((d,i)=>{d.v+=(clamp(vals[i],0,1)-d.v)*k;d.n.rotation.z=d.s.rotation.z=-(0.75*PI+1.5*PI*d.v);});}
+  if(ck.auxN){const vals=[sim.n2/110,sim.egt/1100,ac.fuel/FUEL_MAX],k=1-exp(-dt/0.25);ck.auxN.forEach((d,i)=>{d.v+=(clamp(vals[i],0,1)-d.v)*k;d.n.rotation.z=d.s.rotation.z=-(0.75*PI+1.5*PI*d.v);});}
   if(ck.glare){ck.lad.updateMatrixWorld();const n=_cv.set(0,0,1).transformDirection(ck.lad.matrixWorld),k=clamp(n.dot(_cr.copy(SUNOFF).normalize()),0,1);ck.glare.material.opacity=0.24*k*k*(1-GLU.uNight.value);}
   if(ck.floods){const fk=0.05+0.9*GLU.uNight.value;ck.floods.forEach(m=>{m.material.opacity=fk;});}
   if(ck.hudGlow)ck.hudGlow.material.opacity=0.16+0.22*(sim.n2>30?1:0.25);
@@ -3567,7 +3568,7 @@ class Gauge{constructor(id,o){this.c=$(id);this.ctx=this.c.getContext('2d');this
 const gaN1=new Gauge('gN1',{min:0,max:110,tick:10,every:2,amber:100,red:105,label:'N1',unit:'%',fmt:v=>v.toFixed(1)});
 const gaN2=new Gauge('gN2',{min:0,max:110,tick:10,every:2,amber:100,red:105,label:'N2',unit:'%',fmt:v=>v.toFixed(1)});
 const gaEGT=new Gauge('gEGT',{min:0,max:1100,tick:100,every:2,amber:900,red:950,label:'EGT',unit:'°C',tl:t=>String(t/100),fmt:v=>String(Math.round(v))});
-const gaFF=new Gauge('gFF',{min:0,max:90000,tick:15000,every:1,amber:70000,red:85000,label:'FF',unit:'PPH',tl:t=>String(t/1000),fmt:v=>String(Math.round(v/10)*10)});
+const gaFF=new Gauge('gFF',{min:0,max:180000,tick:30000,every:1,amber:140000,red:170000,label:'FF',unit:'PPH',tl:t=>String(t/1000),fmt:v=>String(Math.round(v/10)*10)});
 
 /* ================= Input ================= */
 window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&e.key===' ')return;const k=e.key;

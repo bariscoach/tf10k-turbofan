@@ -16,7 +16,7 @@ check('autoland without chute: stops on the runway',!!(base.r&&base.r.ok&&base.r
 check('in the air at 10–40 m the chute stays stowed (inhibited)',wc.airTry&&C.kt>0&&C.kt<a.td.ias+2,'deployed at '+Math.round(C.kt)+' kt after touchdown');
 check('with chute: stops on the runway',!!(wc.r&&wc.r.ok&&wc.r.td.onRwy),Math.round(wc.stop)+' m');
 check('chute shortens the landing roll by 15–60 %',wc.stop<base.stop*0.85&&wc.stop>base.stop*0.4,Math.round((1-wc.stop/base.stop)*100)+' % shorter');
-check('peak chute drag 15–40 kN (about 0.3–0.7 g)',wc.peak>15000&&wc.peak<40000,(wc.peak/1000).toFixed(1)+' kN = '+(wc.peak/(H.acMass()*9.81)).toFixed(2)+' g');
+check('peak chute drag about 0.3–0.7 g',wc.peak/(H.acMass()*9.81)>0.3&&wc.peak/(H.acMass()*9.81)<0.7,(wc.peak/1000).toFixed(1)+' kN = '+(wc.peak/(H.acMass()*9.81)).toFixed(2)+' g');
 // 2. takeoff roll: deploy at a given speed (a rejected takeoff) with dry or afterburner power
 function roll(thr,kt,chop){const e=H.AIRPORTS.flatMap(x=>x.ends).find(x=>x.id==='IST 16R');H.setScen(0);H.setMission('takeoff');H.setTarget(e);H.resetFlight();a.brk=false;H.setThrottle(thr);
   let done=false;for(let t=0;t<120&&a.phase==='fly';t+=DT){sub();if(!done&&a.ias>=kt){done=true;H.chuteCmd();if(chop){H.setThrottle(0);a.brk=true;a.splr=true;}}if(done&&a.t>0)if(C.t>2||C.st!=='out')break;}

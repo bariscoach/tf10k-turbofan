@@ -520,8 +520,10 @@ const gN2=pg('n2shaft',rotorN2);gN2.add(cyl(0.08,0.08,0.66,1.86,M.shaft2,32,true
 
 /* --- Static structure --- */
 const gNacelle=pg('nacelle',statics);
-// short fan cowl: the bypass duct ends just aft of the fan, the way a low-bypass fighter engine does
-gNacelle.add(lathe([[0.56,-0.58],[0.60,-0.32],[0.615,0.05],[0.60,0.72],[0.44,1.12],[0.54,1.14],[0.68,0.78],[0.70,0.15],[0.66,-0.38],[0.56,-0.58]],M.nacelle,80));
+// fan case and bypass duct: on a low-bypass mixed-flow fighter engine (F119, F135) the bypass duct runs the whole length of the
+// core, between the core case and the outer case, and the cool bypass air rejoins the hot core flow at the mixer ahead of the augmentor
+gNacelle.add(lathe([[0.56,-0.58],[0.60,-0.32],[0.615,0.05],[0.60,0.72],[0.565,1.3],[0.53,1.8],[0.49,2.15],[0.455,2.38],[0.44,2.46],
+  [0.475,2.46],[0.515,2.3],[0.56,2.0],[0.62,1.5],[0.68,0.9],[0.70,0.15],[0.66,-0.38],[0.56,-0.58]],M.nacelle,80));
 const gOgv=pg('ogv',statics);
 stage(gOgv,{z:0.56,hub:0.34,tip:0.60,n:34,chord:0.09,stagger:-0.28,twist:0.08,camber:0.04,taper:0.95,mat:M.vane,disk:false});
 const gCasing=pg('casing',statics);
@@ -571,6 +573,7 @@ const gGear=pg('gearbox',statics);
 }
 [0.15,2.55].forEach(z=>{const s=box(0.22,0.42,0.28,M.steel);s.position.set(0,-0.94,z);scene.add(s);const foot=box(0.5,0.04,0.5,M.steel);foot.position.set(0,-1.13,z);scene.add(foot);});
 
+
 /* --- Detail: inlet lip, acoustic liner, flanges and bolts, plumbing, harness, manifolds --- */
 M.bolt=std({color:0x3a434f,metalness:0.7,roughness:0.5,clippingPlanes:[cutPlane]});clipped.push(M.bolt);
 M.dark=std({color:0x2a3038,metalness:0.3,roughness:0.85,side:THREE.DoubleSide,clippingPlanes:[cutPlane]});clipped.push(M.dark);
@@ -594,6 +597,54 @@ runLine(gCasing,4.15,0.6,3.1,0.04,0.015,M.harness);
 [[0.85,4.7],[1.05,5.2]].forEach(([z,a])=>{const b=box(0.06,0.045,0.06,M.gear);const rr=rAt(CASEP,z)+0.032;b.position.set(cos(a)*rr,sin(a)*rr,z);b.rotation.z=a-PI/2;gCasing.add(b);});
 {const vsv=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.01,8,80),M.casing);vsv.position.z=0.85;gCasing.add(vsv);}
 gCasing.add(cyl(0.34,0.34,1.34,1.64,M.dark,72,true));
+/* --- Parts a real F119/F135-class engine has that a simplified one leaves out --- */
+M.frame=std({color:0x8a939d,metalness:0.7,roughness:0.4,side:THREE.DoubleSide});
+// fan inlet guide vanes: variable-camber vanes on the front frame, ahead of the first fan stage, with the struts that carry the front bearing
+const gIgv=pg('igv',statics);
+stage(gIgv,{z:-0.13,hub:0.2,tip:0.6,n:22,chord:0.1,stagger:-0.12,twist:0.05,camber:0.03,taper:0.95,mat:M.vane,disk:false});
+gIgv.add(cyl(0.2,0.19,-0.2,-0.06,M.casing,48));
+// lobed mixer: 18 lobes wave the core and bypass streams into each other so they mix in a short length before the augmentor
+const gMixer=pg('mixer',statics);
+{const N=18,g=new THREE.CylinderGeometry(1,1,0.34,N*8,8,true);g.rotateX(PI/2);const pa=g.attributes.position;
+ for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),a=Math.atan2(y,x),t=clamp((z+0.17)/0.34,0,1);
+   const r=0.405+t*0.065*sin(N*a)-t*0.01;pa.setXYZ(i,cos(a)*r,sin(a)*r,z);}
+ g.computeVertexNormals();const m=new THREE.Mesh(g,M.hotCase);m.position.z=2.42;gMixer.add(m);}
+// structural frames: struts that carry the bearings and take the engine loads into the outer case
+const gFrames=pg('frames',statics);
+const strut=(z,r0,r1,n,ch,th,a0)=>{for(let i=0;i<n;i++){const a=(a0||0)+i/n*2*PI,len=r1-r0;const b=box(th,len,ch,M.frame);b.position.set(-sin(a)*(r0+len/2),cos(a)*(r0+len/2),z);b.rotation.z=a;gFrames.add(b);}};
+strut(0.62,0.345,0.6,8,0.12,0.03,PI/8);       // fan frame (intermediate case): through the bypass duct
+strut(0.62,0.1,0.2,6,0.08,0.022);              // ... and inward to the No. 3 thrust bearing
+strut(1.27,0.1,0.25,8,0.09,0.024);             // diffuser case / mid frame, around the HP spool bearing
+strut(2.27,0.12,0.41,9,0.11,0.035,PI/9);       // turbine rear frame: airfoil struts in the hot core flow, behind the LP turbine
+gFrames.add(cyl(0.12,0.12,2.2,2.34,M.hotCase,32));
+// engine mounts: forward trunnions on the fan frame and the aft link on the turbine rear frame
+[[1,0.62],[-1,0.62]].forEach(([sd,z])=>{const t=cyl(0.035,0.035,-0.05,0.05,M.steel,16);t.rotation.y=PI/2;t.position.set(0.74*sd,0,z);gFrames.add(t);});
+{const lk=box(0.05,0.14,0.05,M.steel);lk.position.set(0,0.53,2.27);gFrames.add(lk);}
+// variable stator actuation on the HP compressor: unison rings around the case, a lever arm on every vane, two fuel-driven actuators
+const gVsv=pg('vsv',statics);
+{const lever=new THREE.BoxGeometry(0.008,0.006,0.04);
+ for(let k=0;k<4;k++){const z=0.745+0.09*k,r=rAt(CASEP,z)+0.03,n=34+4*k;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.007,6,96),M.gear);ring.position.z=z+0.03;gVsv.add(ring);
+  const im=new THREE.InstancedMesh(lever,M.tube,n);const m=new THREE.Matrix4(),q=new THREE.Quaternion();
+  for(let i=0;i<n;i++){const a=i/n*2*PI;q.setFromEuler(new THREE.Euler(0,0,a));m.compose(new THREE.Vector3(cos(a)*(r-0.012),sin(a)*(r-0.012),z+0.015),q,new THREE.Vector3(1,1,1));im.setMatrixAt(i,m);}
+  im.instanceMatrix.needsUpdate=true;gVsv.add(im);}
+ [0.55,0.55+PI].forEach(a=>{const r=rAt(CASEP,0.9)+0.07;const act=cyl(0.02,0.02,0.7,1.08,M.steel,16);act.position.x=cos(a)*r;act.position.y=sin(a)*r;gVsv.add(act);
+   gVsv.add(pipe([cos(a)*r,sin(a)*r,0.78],[cos(a)*(r-0.04),sin(a)*(r-0.04),1.02],0.008,M.gear));});}
+// compressor bleed: valves on the HP compressor case and ducts that dump into the bypass stream (start and surge protection)
+const gBleed=pg('bleed',statics);
+[0.9,2.2,3.5,4.8].forEach(a=>{const z=1.08,r=rAt(CASEP,z);const v=cyl(0.035,0.035,z-0.04,z+0.04,M.steel,16);v.rotation.y=0;v.position.set(cos(a)*(r+0.04),sin(a)*(r+0.04),0);
+  const vb=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.07,16),M.steel);vb.position.set(cos(a)*(r+0.035),sin(a)*(r+0.035),z);vb.rotation.z=a-PI/2;gBleed.add(vb);
+  gBleed.add(pipe([cos(a)*(r+0.06),sin(a)*(r+0.06),z],[cos(a)*0.46,sin(a)*0.46,z+0.35],0.016,M.tube));});
+// lubrication: bearing sumps on the shafts, oil tank on the fan frame, fuel-oil and air-oil heat exchangers on the core case
+const gLube=pg('lube',statics);
+[[0.52,0.66],[1.2,1.32],[1.88,2.0]].forEach(([z0,z1])=>{gLube.add(cyl(0.105,0.105,z0,z1,M.disk,32,true));});
+{const tank=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.32,24).rotateX(PI/2),M.gear);tank.position.set(cos(2.55)*0.82,sin(2.55)*0.82,0.35);gLube.add(tank);
+ const cap=cyl(0.02,0.02,0.14,0.2,M.brass,12);cap.position.x=cos(2.55)*0.82;cap.position.y=sin(2.55)*0.82+0.07;gLube.add(cap);
+ [[2.1,0.95,0.2,0.07,0.16],[1.15,1.5,0.16,0.06,0.2]].forEach(([a,z,w,h,d])=>{const r=rAt(CASEP,z)+0.06;const hx=box(w,h,d,M.gear);hx.position.set(cos(a)*r,sin(a)*r,z);hx.rotation.z=a-PI/2;gLube.add(hx);
+   gLube.add(pipe([cos(a)*r,sin(a)*r,z-d/2],[cos(a)*(r-0.05),sin(a)*(r-0.05),z-d/2-0.12],0.01,M.brass));});
+ gLube.add(pipe([cos(2.55)*0.8,sin(2.55)*0.8,0.5],[cos(2.3)*0.42,sin(2.3)*0.42,0.85],0.011,M.brass));}
+
+
 /* shadows */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-4.2;key.shadow.camera.right=4.2;key.shadow.camera.top=4.2;key.shadow.camera.bottom=-4.2;key.shadow.camera.near=1;key.shadow.camera.far=36;key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;
@@ -608,7 +659,7 @@ const hpcBlur=cyl(0.24,0.34,0.68,1.22,M.blur2,48,true);scene.add(hpcBlur);
 
 /* --- Airflow particles --- */
 const NP=1100,NBYP=320;
-const BYP=[[-0.75,0.52],[-0.25,0.50],[0.15,0.54],[0.65,0.56],[1.05,0.40],[1.6,0.58]];
+const BYP=[[-0.75,0.52],[-0.25,0.50],[0.15,0.50],[0.6,0.49],[1.2,0.43],[1.7,0.44],[2.15,0.43],[2.42,0.40],[2.7,0.35],[3.1,0.33]];   // along the full bypass duct, into the mixer
 const CORE=[[-0.75,0.28],[0.1,0.26],[0.45,0.24],[0.72,0.32],[1.22,0.22],[1.55,0.28],[1.9,0.32],[2.4,0.36],[3.15,0.36],[3.6,0.26],[4.05,0.30],[4.6,0.46],[5.6,0.64]];
 function rAt(path,z){for(let i=1;i<path.length;i++){if(z<=path[i][0]){const a=path[i-1],b=path[i];return lerp(a[1],b[1],(z-a[0])/(b[0]-a[0]));}}return path[path.length-1][1];}
 const fPos=new Float32Array(NP*3),fCol=new Float32Array(NP*3),fU=new Float32Array(NP),fAng=new Float32Array(NP),fR=new Float32Array(NP);
@@ -684,7 +735,7 @@ const PARTS={
     live:s=>[['N1 speed',rpm1(s)+' ('+fmt(s.n1,1)+' %)'],['Tip speed',fmt(2*PI*ENG.fanR*s.n1/100*ENG.n1Max/60)+' m/s'],['Fan pressure ratio',(1+1.6*pow(s.n1/100,2)).toFixed(2)],['Bypass airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05)*ENG.bpr/(1+ENG.bpr))+' lb/s']]},
   lpc:{name:'Fan stages 2 and 3',sub:'N1 · complete the fan pressure rise',zoom:2.2,role:'Two more fan stages, on the same spool, raise the pressure of the core stream before the splitter. There is no separate booster: the three-stage fan is the low-pressure compressor.',
     live:s=>[['N1 speed',rpm1(s)],['Core airflow',fmt(ENG.massFlow*pow(s.n1/100,1.05)/(1+ENG.bpr))+' lb/s']]},
-  ogv:{name:'Outlet guide vanes',sub:'Take the swirl out of the bypass stream',zoom:2.4,role:'Fixed vanes straighten the small bypass flow so it leaves the short duct axially. On a fighter engine this stream is a minority of the thrust; the augmentor makes the rest.',
+  ogv:{name:'Outlet guide vanes',sub:'Take the swirl out of the bypass stream',zoom:2.4,role:'Fixed vanes straighten the bypass flow before it runs down the full-length duct to the mixer. On a fighter engine this stream is a minority of the thrust; the augmentor makes the rest.',
     live:s=>[['Bypass exit',fmt(s.lit?80+180*pow(s.thrust/ENG.thrustMax,0.5):40*s.n1/100)+' m/s'],['Bypass share of dry thrust','about 20 %']]},
   casing:{name:'Core case & splitter',sub:'Holds the stators from fan to turbine',zoom:2.8,role:'The splitter sends most of the fan flow into the core. The case carries the stator rows and grows with temperature so the blade tip clearances stay tight.',
     live:s=>[['Forward case',fmt(ENG.ambient+(s.t3-ENG.ambient)*0.35)+' °C'],['Turbine case',fmt(ENG.ambient+(s.egt-ENG.ambient)*0.55)+' °C'],['Stator rows','2 fan + 6 HPC + 1 NGV + 2 LPT']]},
@@ -706,8 +757,20 @@ const PARTS={
     live:s=>[['Speed',rpm2(s)],['Max',fmt(ENG.n2Max)+' rpm']]},
   gearbox:{name:'Accessory gearbox',sub:'Starter, pumps and generator',zoom:2.2,role:'Hung under the fan case. On start the starter motors N2 through it; once the engine is running, N2 drives the fuel pump, oil pump and generator.',
     live:s=>[['Starter',s.starter?'ENGAGED':'off'],['Oil pressure',fmt(s.oilP)+' psi'],['Oil temp',fmt(s.oilT)+' °C']]},
+  igv:{name:'Fan inlet guide vanes',sub:'Variable camber · front frame',zoom:2.4,role:'Vanes ahead of the first fan stage turn the incoming air so the fan meets it at the right angle across the speed range. Their trailing flaps move with N1. The front frame struts behind them carry the forward bearing.',
+    live:s=>[['N1',fmt(s.n1,1)+' %'],['Flap schedule',s.n1<70?'closed down':'open']]},
+  mixer:{name:'Lobed mixer',sub:'18 lobes · ahead of the augmentor',zoom:2.6,role:'The bypass duct runs the whole length of the core. Here its cool air folds into the hot core flow through wavy lobes, so the two streams mix in a short length and the augmentor burns in one evenly mixed stream.',
+    live:s=>[['Core in',fmt(s.egt)+' °C'],['Bypass in',fmt(ENG.ambient+(s.t3-ENG.ambient)*0.3)+' °C']]},
+  frames:{name:'Structural frames & mounts',sub:'Fan frame · mid frame · turbine rear frame',zoom:2.8,role:'Three frames of radial struts hold the bearings that carry both spools and take the thrust and the weight out to the case. The trunnions on the fan frame and the link on the rear frame bolt the engine to the airframe.',
+    live:s=>[['Thrust through the mounts',fmt(net(s))+' lbf']]},
+  vsv:{name:'Variable stators',sub:'Unison rings · lever arms · actuators',zoom:2.2,role:'The front stator rows of the HP compressor turn on their own axes. A lever on every vane is linked to a unison ring, and two fuel-pressure actuators rotate the rings on a schedule set by the FADEC, so the compressor does not stall at low speed.',
+    live:s=>[['N2',fmt(s.n2,1)+' %'],['Vanes',s.n2<75?'closed':'open']]},
+  bleed:{name:'Compressor bleed',sub:'Valves and dump ducts',zoom:2.2,role:'Valves let air out of the HP compressor during starts and rapid throttle movements and dump it into the bypass stream. Cooling air for the turbine blades is bled the same way.',
+    live:s=>[['Start bleed',s.phase==='start'||s.n2<65?'OPEN':'closed']]},
+  lube:{name:'Lubrication',sub:'Sumps · oil tank · heat exchangers',zoom:2.2,role:'Each bearing sits in a sealed sump. The oil tank on the fan frame feeds the pumps in the gearbox; the oil is cooled by fuel in one heat exchanger and by bypass air in another before it returns.',
+    live:s=>[['Oil pressure',fmt(s.oilP)+' psi'],['Oil temp',fmt(s.oilT)+' °C']]},
 };
-const LABELS=[{id:'spinner',p:[0,0.35,-0.3]},{id:'nacelle',p:[0,0.9,-0.15]},{id:'fan',p:[0,0.85,0.08]},{id:'lpc',p:[0,0.7,0.35]},{id:'ogv',p:[0,0.82,0.58]},{id:'casing',p:[0,0.6,0.9]},{id:'hpc',p:[0,0.55,1.0]},{id:'n2shaft',p:[0,0.12,1.25]},{id:'combustor',p:[0,0.55,1.5]},{id:'hpt',p:[0,0.52,1.78]},{id:'lpt',p:[0,0.58,2.1]},{id:'augmentor',p:[0,0.62,2.75]},{id:'nozzle',p:[0,0.7,3.85]},{id:'n1shaft',p:[0,0.08,1.6]},{id:'gearbox',p:[0,-0.95,0.32]}];
+const LABELS=[{id:'spinner',p:[0,0.35,-0.3]},{id:'nacelle',p:[0,0.9,-0.15]},{id:'fan',p:[0,0.85,0.08]},{id:'lpc',p:[0,0.7,0.35]},{id:'ogv',p:[0,0.82,0.58]},{id:'casing',p:[0,0.6,0.9]},{id:'hpc',p:[0,0.55,1.0]},{id:'n2shaft',p:[0,0.12,1.25]},{id:'combustor',p:[0,0.55,1.5]},{id:'hpt',p:[0,0.52,1.78]},{id:'lpt',p:[0,0.58,2.1]},{id:'augmentor',p:[0,0.62,2.75]},{id:'nozzle',p:[0,0.7,3.85]},{id:'n1shaft',p:[0,0.08,1.6]},{id:'gearbox',p:[0,-0.95,0.32]},{id:'igv',p:[0,0.72,-0.13]},{id:'mixer',p:[0,0.5,2.42]},{id:'frames',p:[0,0.48,2.27]},{id:'vsv',p:[0.3,0.38,0.85]},{id:'bleed',p:[0.25,0.32,1.08]},{id:'lube',p:[-0.65,0.5,0.35]}];
 const labelEls=LABELS.map((l,i)=>{const el=document.createElement('button');el.type='button';el.className='lbl';el.dataset.id=l.id;const nm=PARTS[l.id].name;el.title=nm;el.setAttribute('aria-label',(i+1)+'. '+nm);
   const dot=document.createElement('i');dot.textContent=i+1;const sp=document.createElement('span');sp.textContent=nm.split(' (')[0].split(' &')[0];el.appendChild(dot);el.appendChild(sp);
   el.addEventListener('click',()=>select(l.id,true));$('labels').appendChild(el);return el;});

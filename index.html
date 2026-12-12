@@ -613,7 +613,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px
         </dl>
         <ul id="msgs"></ul>
       </details>
-      <div class="credit-foot">Made by Baris Hiz · build 2026-12-12 03:10 UTC</div>
+      <div class="credit-foot">Made by Baris Hiz · build 2026-12-12 04:14 UTC</div>
     </aside>
   </main>
 </div>
@@ -1501,6 +1501,88 @@ const WATER={wind:{value:new THREE.Vector3(-0.7,0.7,0.3)},tex:{value:null}};
  let hn=1e9,hx=-1e9,rs=0,smB=1e-4;for(let i=0;i<N*N;i++){hn=min(hn,h[i]);hx=max(hx,h[i]);rs+=gx[i]*gx[i]+gy[i]*gy[i];smB=max(smB,Math.hypot(gx[i],gy[i]));}const sm=3*Math.sqrt(rs/(N*N)/2);
  const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=clamp(128+127*gx[i]/sm,0,255);d[i*4+1]=clamp(128+127*gy[i]/sm,0,255);d[i*4+2]=clamp(255*Math.hypot(gx[i],gy[i])/smB,0,255);d[i*4+3]=255*(h[i]-hn)/(hx-hn);}
  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=MOB?4:16;t.needsUpdate=true;WATER.tex.value=t;}
+
+/* Shipping in Istanbul's waters, from real routes and anchorages: city ferries shuttling across the Bosphorus mouth, tankers,
+   bulk carriers and container ships transiting the strait in two lanes and crossing the Marmara, and the ships that are always at
+   anchor off Ahırkapı, Kadıköy and the Black Sea entrance waiting their turn. Each type is one instanced mesh; moving ships draw a
+   Kelvin wake (the 19.5° V every displacement hull makes) and a white stern wash. Any ship that would sit on land is hidden. */
+const SHIPS=(()=>{if(typeof scene==='undefined')return null;
+  // one geometry per type from coloured boxes and a pointed hull; length along +x (bow), beam along z, waterline at y = 0
+  const parts=[];const C=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
+  const put=(g,col)=>{g=g.index?g.toNonIndexed():g;g.computeVertexNormals();const n=g.attributes.position.count,cl=new Float32Array(n*3);for(let i=0;i<n;i++)cl.set(col,i*3);g.setAttribute('color',new THREE.BufferAttribute(cl,3));parts.push(g);};
+  const bx=(w,h,d,x,y,z,col)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);put(g,C(col));};
+  const hull=(L,B,y0,y1,col,bow)=>{const sh=new THREE.Shape(),b=bow||B*1.1;sh.moveTo(-L/2,-B/2);sh.lineTo(L/2-b,-B/2);sh.quadraticCurveTo(L/2-b*0.25,-B*0.4,L/2,0);sh.quadraticCurveTo(L/2-b*0.25,B*0.4,L/2-b,B/2);sh.lineTo(-L/2,B/2);sh.lineTo(-L/2,-B/2);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false,curveSegments:5});g.rotateX(-PI/2);g.translate(0,y0,0);put(g,C(col));};
+  const merge=()=>{let n=0;parts.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3);let o=0;
+    parts.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);K.set(g.attributes.color.array,o*3);o+=g.attributes.position.count;});parts.length=0;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(K,3));g.computeBoundingSphere();return g;};
+  const T={};
+  // city ferry: 70 m, dark hull, white upper hull and two passenger decks, funnel amidships
+  hull(70,13,-2.6,0.8,0x22262b,9);hull(70,13.4,0.8,3.2,0xf2f2ee,9);bx(54,2.6,12,-2,4.5,0,0xf4f4f0);bx(44,2.4,11,-4,7,0,0xeeeeea);bx(10,1.6,9,14,9,0,0xe8e8e4);
+  bx(3.2,5,3.2,-6,10.2,0,0xe8c23a);bx(3.3,1.2,3.3,-6,13.2,0,0x1b1d20);for(let i=0;i<9;i++){bx(3.2,1.1,12.1,-25+i*5.4,4.6,0,0x2b3440);bx(3,1,11.1,-27+i*5,7.1,0,0x2b3440);}T.ferry={geo:merge(),L:70};
+  // crude-oil tanker: 230 m, red bottom, black topsides, deck piping, aft accommodation block and funnel
+  hull(230,40,-12,-2,0x8a2a22,26);hull(230,40,-2,8,0x1f2226,26);bx(190,0.8,30,10,8.4,0,0x6b2c26);bx(160,1.2,2,10,9.5,0,0x8b8f93);
+  bx(22,18,36,-96,17,0,0xf0f0ec);bx(26,2,40,-96,26.5,0,0xf0f0ec);bx(7,10,7,-108,30,0,0x1c1e22);bx(10,1.2,38,-90,17,0,0x2b3440);T.tanker={geo:merge(),L:230};
+  // container ship: 200 m, dark blue hull, bays of coloured containers, bridge three-quarters aft, funnel behind it
+  hull(200,32,-10,-1,0x8a2a22,24);hull(200,32,-1,9,0x1d3657,24);
+  const CC=[0xb5402f,0x2f6aa8,0xd9a227,0x3b8a4f,0xe8e8e2,0x7a4b8c,0xd2632a,0x6b6f74];let k=0;
+  for(let b=0;b<11;b++){const x=78-b*14.5;if(Math.abs(x+44)<9)continue;for(let r=0;r<4;r++)bx(12.4,2.6,6.6,x,10.3+r*2.6,-9.9+r%2*0+0,CC[(k++)%8]),bx(12.4,2.6,6.6,x,10.3+r*2.6,0,CC[(k++)%8]),bx(12.4,2.6,6.6,x,10.3+r*2.6,9.9,CC[(k++)%8]);}
+  bx(12,22,30,-44,20,0,0xf0f0ec);bx(14,2,32,-44,31.5,0,0xf0f0ec);bx(6,12,8,-58,20,0,0x1c1e22);T.box={geo:merge(),L:200};
+  // bulk carrier: 185 m, black hull, hatch covers between four deck cranes, aft house
+  hull(185,32,-11,-1,0x8a2a22,22);hull(185,32,-1,8,0x15171a,22);for(let i=0;i<5;i++){bx(18,1.6,20,62-i*27,9,0,0x7a4a2a);}
+  for(let i=0;i<4;i++){bx(2,18,2,48-i*27,17,8,0xd9c227);bx(16,1.2,1.2,42-i*27,25,8,0xd9c227);}
+  bx(16,16,28,-76,16,0,0xf0f0ec);bx(18,1.6,30,-76,24.6,0,0xf0f0ec);bx(6,9,6,-86,26,0,0x1c1e22);T.bulk={geo:merge(),L:185};
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.62,metalness:0.12});
+  // routes and berths from real coordinates
+  const P=(lat,lon)=>ll(lat,lon);
+  const FERRY=[[[41.0185,28.9765],[41.0105,28.9950],[40.9945,29.0205]],          // Eminönü – Kadıköy
+    [[41.0205,28.9790],[41.0110,28.9985],[40.9975,29.0170]],                      // Karaköy – Kadıköy
+    [[41.0400,29.0090],[41.0345,29.0110],[41.0270,29.0128]],                      // Beşiktaş – Üsküdar
+    [[41.0325,28.9960],[41.0290,29.0040],[41.0258,29.0080]],                      // Kabataş – Üsküdar
+    [[41.0185,28.9770],[41.0215,28.9930],[41.0250,29.0070]]];                     // Eminönü – Üsküdar
+  // Bosphorus fairway, south to north, mid-channel
+  const LANE=[[40.965,28.985],[40.995,28.992],[41.012,28.998],[41.027,29.000],[41.037,29.016],[41.046,29.035],[41.058,29.046],[41.068,29.052],[41.077,29.056],
+    [41.085,29.061],[41.095,29.061],[41.104,29.062],[41.115,29.070],[41.128,29.078],[41.143,29.062],[41.160,29.066],[41.177,29.082],[41.195,29.100],[41.212,29.118],[41.240,29.135],[41.275,29.150]];
+  const MARM=[[40.930,28.600],[40.945,28.800],[40.955,28.990],[40.890,29.100],[40.800,29.250]];
+  const path=(pts,off)=>{const W=pts.map(q=>P(q[0],q[1]));const out=[];for(let i=0;i<W.length;i++){const a=W[max(0,i-1)],b=W[min(W.length-1,i+1)];const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;out.push([W[i][0]-dz/L*off,W[i][1]+dx/L*off]);}
+    const cum=[0];for(let i=1;i<out.length;i++)cum.push(cum[i-1]+Math.hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));return {pts:out,cum,len:cum[cum.length-1]};};
+  const at=(pa,d)=>{d=clamp(d,0,pa.len);let i=1;while(i<pa.cum.length-1&&pa.cum[i]<d)i++;const a=pa.pts[i-1],b=pa.pts[i],t=(d-pa.cum[i-1])/max(1e-6,pa.cum[i]-pa.cum[i-1]);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,atan2(b[1]-a[1],b[0]-a[0])];};
+  let sd=777;const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  const list=[];
+  FERRY.forEach((r,i)=>{const pa=path(r,0);for(let k=0;k<2;k++)list.push({type:'ferry',pa,mode:'shuttle',v:6.2,d:pa.len*(k?0.3:0.75),dir:k?1:-1,dwell:0});});
+  const north=path(LANE,180),south=path(LANE,-180),marm=path(MARM,0);
+  ['tanker','bulk','box','bulk'].forEach((t,i)=>list.push({type:t,pa:north,mode:'loop',v:4.6,d:north.len*(i/4+0.05),dir:1}));
+  ['box','tanker','bulk','tanker'].forEach((t,i)=>list.push({type:t,pa:south,mode:'loop',v:4.4,d:south.len*(i/4+0.15),dir:-1}));
+  ['bulk','box','tanker'].forEach((t,i)=>list.push({type:t,pa:marm,mode:'loop',v:5,d:marm.len*(i/3),dir:i%2?1:-1}));
+  const anchorage=(lat0,lat1,lon0,lon1,n)=>{for(let i=0;i<n;i++){const [x,z]=P(lat0+(lat1-lat0)*rnd(),lon0+(lon1-lon0)*rnd());list.push({type:['tanker','bulk','box','bulk'][i%4],mode:'anchor',x,z,h:2.3+0.35*(rnd()-0.5)});}};
+  anchorage(40.968,40.996,28.925,28.985,16);   // Ahırkapı – Yenikapı anchorage, south of the historic peninsula (heads into the north-easterly)
+  anchorage(40.955,40.980,29.005,29.040,6);    // off Moda and Kadıköy
+  anchorage(41.255,41.320,29.080,29.220,10);   // Black Sea entrance, waiting for the northbound passage
+  // instanced meshes per type, plus one wake mesh for everything that moves
+  const IM={};for(const t in T){const n=list.filter(s=>s.type===t).length;const m=new THREE.InstancedMesh(T[t].geo,mat,max(1,n));m.count=n;m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;scene.add(m);IM[t]={m,n:0};}
+  const wg=(()=>{const g=new THREE.BufferGeometry(),P=[],K=[],a=19.5*DEG;const tri=(p,c)=>{p.forEach(v=>P.push(...v));c.forEach(v=>K.push(...v));};
+    for(const s of[-1,1]){const ex=-1,ez=s*Math.tan(a);tri([[0,0.15,s*0.45],[ex,0.15,ez],[ex,0.15,ez+s*0.06]],[[1,1,1,0.75],[1,1,1,0],[1,1,1,0]]);}
+    tri([[0,0.2,-0.28],[-0.55,0.2,-0.12],[-0.55,0.2,0.12]],[[1,1,1,0.85],[1,1,1,0],[1,1,1,0]]);tri([[0,0.2,-0.28],[-0.55,0.2,0.12],[0,0.2,0.28]],[[1,1,1,0.85],[1,1,1,0],[1,1,1,0.85]]);
+    g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,4));return g;})();
+  const wake=new THREE.InstancedMesh(wg,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true}),list.length);wake.frustumCulled=false;wake.renderOrder=2;scene.add(wake);
+  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),Z0=new THREE.Vector3(0,0,0);
+  // report route points that land on terrain (the strait is narrow): logged once the terrain has loaded
+  let checked=false;const check=()=>{const bad=[];[['lane',LANE],['marmara',MARM]].concat(FERRY.map((r,i)=>['ferry'+i,r])).forEach(([nm,r])=>r.forEach(q=>{const [x,z]=P(q[0],q[1]);const h=gnd(x,z);if(h>1.5)bad.push(nm+' '+q.join(',')+' h='+h.toFixed(1));}));
+    if(bad.length)console.log('[ships] route points on land:',bad.join(' | '));else console.log('[ships] all route points on water');};
+  function tick(dt,t){if(!checked&&typeof TERR!=='undefined'&&TERR.h){checked=true;check();}
+    for(const k in IM)IM[k].n=0;let wn=0;
+    for(const s of list){let x,z,hd,mv=0;
+      if(s.mode==='anchor'){x=s.x;z=s.z;hd=s.h+0.04*sin(t*0.05+x);}
+      else if(s.mode==='shuttle'){if(s.dwell>0){s.dwell-=dt;}else{s.d+=s.dir*s.v*dt;mv=1;if(s.d>=s.pa.len||s.d<=0){s.d=clamp(s.d,0,s.pa.len);s.dir=-s.dir;s.dwell=40;}}
+        const p=at(s.pa,s.d);x=p[0];z=p[1];hd=p[2]+(s.dir<0?PI:0);}
+      else{s.d=(s.d+s.dir*s.v*dt+s.pa.len)%s.pa.len;mv=1;const p=at(s.pa,s.d);x=p[0];z=p[1];hd=p[2]+(s.dir<0?PI:0);}
+      const ty=T[s.type],im=IM[s.type],onLand=checked&&gnd(x,z)>1.5;
+      Q.setFromAxisAngle(Y,-hd);const roll=0.012*sin(t*0.6+x*0.01),pitch=0.006*sin(t*0.45+z*0.01);
+      V.set(x,0.15*sin(t*0.5+z*0.02),z);S.set(1,1,1);if(onLand)S.set(0,0,0);
+      M4.compose(V,Q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(roll,0,pitch))),S);im.m.setMatrixAt(im.n++,M4);
+      if(mv&&!onLand){const L=ty.L,len=L*(s.type==='ferry'?5:3.5);Q.setFromAxisAngle(Y,-hd);V.set(x-cos(hd)*L*0.5,0.05,z-sin(hd)*L*0.5);S.set(len,1,len);M4.compose(V,Q,S);wake.setMatrixAt(wn++,M4);}}
+    for(const k in IM){IM[k].m.count=IM[k].n;IM[k].m.instanceMatrix.needsUpdate=true;}wake.count=wn;wake.instanceMatrix.needsUpdate=true;}
+  return {tick,list};})();
 function addDetail(mat,slot,o){const d=DET[slot];o=o||{};
   const sea=!!(o.sat&&!o.base&&!MOB);
   mat.onBeforeCompile=sh=>{sh.uniforms.detMap=d.map;sh.uniforms.detOn=d.on;sh.uniforms.uHoles=HOLES;sh.uniforms.uHoleN=HOLEN;sh.uniforms.detGain=d.gain;sh.uniforms.aerMap=DET.aerial.map;sh.uniforms.aerOn=DET.aerial.on;sh.uniforms.aerGain=DET.aerial.gain;sh.uniforms.wT=GLU.uTime;sh.uniforms.wN=WATER.tex;sh.uniforms.uWind=WATER.wind;sh.uniforms.uSun={value:SUN};sh.uniforms.uNight=GLU.uNight;if(sea)sh.uniforms.uSea={value:1};
@@ -2151,6 +2233,21 @@ let plantCity=null,drawRoute=null,osmCity=null;const cityChunks=[];
  function spire(J,x,z,base,h,r,col,capCol){const R=[];for(let s=0;s<6;s++){const a=s/6*2*PI;R.push([x+r*cos(a),z+r*sin(a)]);}prism(J,R,base,base+h,col,false);
    const i0=J.P.length/3;for(const q of R)emit(J,q[0],base+h,q[1],0,0,capCol);const tp=emit(J,x,base+h+r*3.2,z,0,0,capCol);
    for(let s=0;s<6;s++)triO(J,i0+s,i0+(s+1)%6,tp,R[s][0]-x,0.3,R[s][1]-z);}
+ // hipped roof, the common Istanbul tile roof: fitted to the footprint's best rectangle (the edge direction that gives the smallest
+ // box); skipped unless the footprint fills most of that box. Ridge along the long side, slopes about 30°, small eaves overhang.
+ function hipRoof(J,R,y,col){const n=R.length;let A=0;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1];}A=abs(A)/2;if(A<25||A>2500)return false;
+   let best=null;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+     let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of R){const u=q[0]*ux+q[1]*uz,v=-q[0]*uz+q[1]*ux;u0=min(u0,u);u1=max(u1,u);v0=min(v0,v);v1=max(v1,v);}
+     const ar=(u1-u0)*(v1-v0);if(!best||ar<best.ar)best={ar,ux,uz,u0,u1,v0,v1};}
+   if(!best||A/best.ar<0.82)return false;
+   let {ux,uz,u0,u1,v0,v1}=best;const e=0.35;u0-=e;u1+=e;v0-=e;v1+=e;
+   if(u1-u0<v1-v0){const t=[ux,uz];ux=-t[1];uz=t[0];[u0,u1,v0,v1]=[v0,v1,-u1,-u0];}   // ridge along the longer side
+   const W=v1-v0,Lr=u1-u0,rh=min(0.29*W,5.5),vm=(v0+v1)/2,ua=u0+W/2,ub=u1-W/2;
+   const P=(u,v)=>[u*ux-v*uz,u*uz+v*ux];const c=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],ra=P(min(ua,(u0+u1)/2),vm),rb=P(max(ub,(u0+u1)/2),vm);
+   const yE=y-0.25,yR=y+rh,i0=J.P.length/3;c.forEach(q=>emit(J,q[0],yE,q[1],0,0,col));emit(J,ra[0],yR,ra[1],0,0,col);emit(J,rb[0],yR,rb[1],0,0,col);
+   const A0=i0,B0=i0+1,C0=i0+2,D0=i0+3,RA=i0+4,RB=i0+5;
+   triO(J,A0,B0,RB,0,1,0);triO(J,A0,RB,RA,0,1,0);triO(J,C0,D0,RA,0,1,0);triO(J,C0,RA,RB,0,1,0);triO(J,B0,C0,RB,0,1,0);triO(J,D0,A0,RA,0,1,0);
+   roof(J,R,y-0.05,col);return true;}
  const WHITE=[225,225,220],LEAD=OSMB.ROOF[5],SEAT=[[190,40,40],[40,70,160],[200,170,40],[60,120,70]].map(c=>c.map(v=>Math.round(255*Math.pow(v/255,2.2))));
  function building(J){const c=J.c,dv=c.dv;let o=J.off;const typ=dv.getUint8(o),h=dv.getUint16(o+2,true)/10,wc=dv.getUint8(o+4),rc=dv.getUint8(o+5),n=dv.getUint16(o+6,true);o+=8;
    _ring.length=0;let sx=0,sz=0;for(let i=0;i<n;i++){const x=dv.getInt16(o,true)/10,z=dv.getInt16(o+2,true)/10;o+=4;_ring.push([x,z]);sx+=x;sz+=z;}J.off=o;
@@ -2165,7 +2262,9 @@ let plantCity=null,drawRoute=null,osmCity=null;const cityChunks=[];
      const H=h,k=0.62,inner=_ring.map(q=>[mx+(q[0]-mx)*k,mz+(q[1]-mz)*k]),seat=SEAT[(wc+rc)%SEAT.length];prism(J,_ring,base,base+1.5+H,WHITE,false);
      const i0=J.P.length/3;for(let i=0;i<n;i++){emit(J,_ring[i][0],base+1.5+H,_ring[i][1],0,0,seat);emit(J,inner[i][0],base+5,inner[i][1],0,0,seat);}
      for(let i=0;i<n;i++){const a=i0+i*2,b=i0+((i+1)%n)*2;triO(J,a,b,b+1,0,1,0);triO(J,a,b+1,a+1,0,1,0);}return;}
-   const top=base+1.5+h;prism(J,_ring,base,top,typ===2?WHITE:wall,typ!==2);roof(J,_ring,top,rf);
+   const top=base+1.5+h;prism(J,_ring,base,top,typ===2?WHITE:wall,typ!==2);
+   if(typ===0&&rc<2&&n<=10&&hipRoof(J,_ring,top,rf))return;   // terracotta-roofed houses and old blocks get a real hipped roof
+   roof(J,_ring,top,rf);
    if(typ===2){let A=0;for(let i=0;i<n;i++){const a=_ring[i],b=_ring[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1];}A=abs(A)/2;
      const R=Math.min(0.36*Math.sqrt(A),15);if(R>2.5)dome(J,mx,mz,top,R,LEAD);
      if(A>120){let fi=0,fd=0;_ring.forEach((q,i)=>{const d=(q[0]-mx)**2+(q[1]-mz)**2;if(d>fd){fd=d;fi=i;}});
@@ -2210,7 +2309,7 @@ const mBody=std({color:0xdadee3,metalness:0.3,roughness:0.5}),mDark=std({color:0
 // exterior light switches and the aircraft's light objects
 const LIGHTS={nav:true,bcn:true,strb:true,ldg:true,taxi:false,logo:false};
 const ACL={pts:null,keys:[],lens:[],ldg:null,taxi:null,beams:[]};
-let nozP=null,nozL=null,nozR=null,chuteCap=null,CH3=null,abFlame=[],abLight=null,abLvl=0,exhaust,exhausts=[],navL,navR,strobe,gearGroup,gearUnits=[],ctrlSurf=[],canards=[];
+let nozP=null,nozL=null,nozR=null,nozFlaps=[],chuteCap=null,CH3=null,abFlame=[],abLight=null,abLvl=0,exhaust,exhausts=[],navL,navR,strobe,gearGroup,gearUnits=[],ctrlSurf=[],canards=[];
 let canopyG,leSurf=[],rudders=[],sbrakes=[],gearDoors=[],mLiner,mLiners=[];const anim={flap:0,le:0,sb:0,door:1};
 {// H-20: lofted blended fuselage with chined nose, cranked delta wing with LE flaps and split flaperons, all-moving canards, twin canted fins with rudders on
  // blended booms, exterior canopy + dorsal spine, ventral intake with diverter, convergent petal nozzle, speed brakes, gear pods/wells/doors, painted panel detail
@@ -2391,23 +2490,26 @@ let canopyG,leSurf=[],rudders=[],sbrakes=[],gearDoors=[],mLiner,mLiners=[];const
     // wingtip launch rail
     add(new THREE.Mesh(new THREE.BoxGeometry(0.07,0.09,2.1),mDark),5.06*sd,-0.16,2.75);add(new THREE.Mesh(new THREE.BoxGeometry(0.03,0.16,0.5),mDark),5.06*sd,-0.26,3.3);}
 
-  // ---------- twin buried 2-D nozzles (6th-gen / YF-23 style troughs + Russian TVC pitch) ----------
-  // flat boat-tail shelf hides the hot nozzles from above and most side aspects; each bay holds a diamond 2-D nozzle that
-  // pitches ±20° for TVC. Yaw comes from differential pitch (and differential thrust in the flight model).
-  {const mBay=std({color:0x2a2e33,metalness:0.72,roughness:0.38,side:THREE.DoubleSide});
-   const mShelf=skin({color:0x6a7076});
-   const mSerr=std({color:0x3a3e43,metalness:0.78,roughness:0.32});
-   const mPet2=std({color:0xb8bbb6,metalness:0.7,roughness:0.36,side:THREE.DoubleSide});
-   const mCool=std({color:0x1a1c1f,metalness:0.55,roughness:0.55,side:THREE.DoubleSide});
-   // upper trailing-edge shelf that buries the nozzles (extends past the hinge plane)
-   {const sh=new THREE.Shape();[[-1.35,6.85],[-1.45,7.55],[1.45,7.55],[1.35,6.85]].forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));
-    const sg=new THREE.ExtrudeGeometry(sh,{depth:0.08,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.03,bevelSegments:1});sg.rotateX(-PI/2);sg.translate(0,-0.04,0);
-    add(new THREE.Mesh(sg,mShelf),0,0.18,0);
-    // centre keel between the twin troughs
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.18,0.22,1.15),mBay),0,-0.02,7.05);
-    // ventral heat shield / cold-air deck under the bays
-    add(new THREE.Mesh(new THREE.BoxGeometry(2.7,0.05,1.05),mCool),0,-0.34,7.05);}
-   // drag-chute canister stays on the spine above the shelf
+  // ---------- twin 2-D convergent-divergent vectoring nozzles (F-22 / F119 style) ----------
+  // A tapered aft body blends the round fuselage into two flat rectangular nozzles, as on the F-22: fixed sidewalls with swept
+  // trailing edges, and an upper and a lower flap with sawtooth tips (edges aligned with the wing sweep, for low radar return).
+  // Both flaps swing together for pitch vectoring (±20°, differential for yaw); they also schedule with power like the real
+  // nozzle: open at idle, closed down to the throat at military power, opening again as the afterburner lights. Inside, the
+  // flaps and throat are dark ceramic that glows with exhaust heat.
+  {const mSkin=skin({color:0x6a7076});
+   const mNoz=std({color:0x5d6166,metalness:0.78,roughness:0.36});           // heat-resistant nozzle panels, a shade darker than the skin
+   const mWall=std({color:0x4b4f54,metalness:0.8,roughness:0.4,side:THREE.DoubleSide});
+   const mIn=std({color:0x1d1b1a,metalness:0.4,roughness:0.75,side:THREE.DoubleSide});
+   // aft body: top-view trapezoid from the fuselage (2.76 m wide) to the nozzle pair (2.3 m), with a pointed stinger between the
+   // engines; extruded through its 0.6 m depth with rounded edges
+   {const sh=new THREE.Shape();[[-1.38,6.05],[1.38,6.05],[1.16,6.95],[0.26,6.95],[0,7.42],[-0.26,6.95],[-1.16,6.95]].forEach(([x,z],k)=>k?sh.lineTo(x,z):sh.moveTo(x,z));
+    const g=new THREE.ExtrudeGeometry(sh,{depth:0.5,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.06,bevelSegments:3,curveSegments:4});
+    g.rotateX(PI/2);g.translate(0,0.25,0);add(new THREE.Mesh(g,mSkin),0,-0.04,0);   // shape y = aircraft z; extruded downward
+    // sawtooth edge strips along the aft-body trailing edge outboard of each nozzle
+    for(const sd of[-1,1]){const t=new THREE.Shape();t.moveTo(0,0);t.lineTo(0.1,0);t.lineTo(0.05,0.16);t.lineTo(0,0);
+      const tg=new THREE.ExtrudeGeometry(t,{depth:0.62,bevelEnabled:false});tg.rotateX(PI/2);tg.translate(0,0.31,0);
+      add(new THREE.Mesh(tg,mSkin),1.13*sd-(sd<0?0.1:0),-0.04,6.95);}}
+   // drag-chute canister stays on the spine
    {const mc=std({color:0x3c4046,metalness:0.6,roughness:0.5});add(new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.17,0.8,20).rotateX(PI/2),mc),0,0.55,6.55);
     chuteCap=add(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.16,0.06,20).rotateX(PI/2),std({color:0x8a3a1c,metalness:0.4,roughness:0.55})),0,0.55,6.97);}
    const fl=(parent,r0,r1,len,k,z0)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,18,16,true).rotateX(PI/2).translate(0,0,len/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
@@ -2418,37 +2520,35 @@ uniform float uT,uI,uK,uHdr;varying vec2 vUv;void main(){
 float x=vUv.y;float dm=pow(max(0.0,sin(x*3.14159*5.0-0.4)),4.0)*(1.0-x);float fl=0.8+0.2*sin(x*36.0-uT*30.0)*sin(uT*18.0+x*8.0);
         vec3 c=mix(vec3(1.0,0.48,0.14),vec3(0.32,0.48,1.0),smoothstep(0.0,0.45,x));c=mix(c,vec3(1.0,0.88,0.7),clamp(dm*1.2+uK*0.3*(1.0-x),0.0,1.0));
         float a=pow(1.0-x,1.85)*(0.34+uK*0.25)*fl+dm*(0.32+uK*0.22);gl_FragColor=vec4(c*1.1*(1.0+uHdr*(1.0+2.0*dm)),clamp(a*uI,0.0,0.78));}`}));m.position.set(0,0,z0);m.visible=false;m.scale.set(1.15,0.55,1);parent.add(m);return m;};
+   // one flap: planform 0.86 m wide, 0.62 m long, three sawtooth tips; outer metal plate over a dark ceramic inner face
+   const flapGeo=(()=>{const sh=new THREE.Shape(),W=0.43;[[-W,0],[W,0],[W,0.62],[W*0.5,0.44],[0,0.62],[-W*0.5,0.44],[-W,0.62]].forEach(([x,z],k)=>k?sh.lineTo(x,z):sh.moveTo(x,z));
+     const g=new THREE.ExtrudeGeometry(sh,{depth:0.04,bevelEnabled:true,bevelThickness:0.008,bevelSize:0.008,bevelSegments:1});g.rotateX(PI/2);return g;})();  // spans y 0..-0.04
+   const wallGeo=(()=>{const sh=new THREE.Shape();[[-0.55,-0.27],[-0.55,0.25],[0.66,0.25],[0.42,-0.27]].forEach(([z,y],k)=>k?sh.lineTo(z,y):sh.moveTo(z,y));
+     const g=new THREE.ExtrudeGeometry(sh,{depth:0.035,bevelEnabled:false});g.rotateY(-PI/2);return g;})();   // z from the hinge, thickness toward -x
    const mkNoz=sd=>{
-     const bay=new THREE.Group();bay.position.set(0.62*sd,-0.06,6.72);drone.add(bay);
-     // fixed trough walls that hide the nozzle from the side
-     add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.42,1.05),mBay),0.42*sd,0.02,0.35,bay);
-     add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.42,1.05),mBay),-0.22*sd,0.02,0.35,bay);
-     add(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.06,1.0),mBay),0.1*sd,0.22,0.32,bay);
-     add(new THREE.Mesh(new THREE.BoxGeometry(0.72,0.05,1.0),mCool),0.1*sd,-0.22,0.32,bay);
-     // serrated aft lip on the trough (breaks radar / IR edges)
-     for(let i=0;i<7;i++){const tooth=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.035,0.12),mSerr);tooth.position.set(-0.28+i*0.1,0.2,0.92);bay.add(tooth);}
-     // pitching nozzle group (2-D diamond petals)
-     const piv=new THREE.Group();piv.position.set(0.1*sd,0,0.55);bay.add(piv);
-     // top / bottom vectoring flaps
-     const top=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.035,0.55),mPet2);top.position.set(0,0.11,0.18);piv.add(top);
-     const bot=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.035,0.55),mPet2);bot.position.set(0,-0.11,0.18);piv.add(bot);
-     for(const s of[-1,1]){const wall=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.24,0.5),mPet2);wall.position.set(0.25*s,0,0.16);piv.add(wall);}
-     // aft diamond / chevron feathers, slightly canted closed for a buried look
-     for(let i=0;i<5;i++){const a=(i/4-0.5)*0.42;const fe=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.028,0.28),mSerr);fe.position.set(a,0.09-Math.abs(a)*0.08,0.48);fe.rotation.x=-0.18;piv.add(fe);
-       const fe2=fe.clone();fe2.position.y=-fe.position.y;fe2.rotation.x=0.18;piv.add(fe2);}
-     const liner=std({color:0x2c2a28,metalness:0.6,roughness:0.55,emissive:0xff6a2a,emissiveIntensity:0,side:THREE.BackSide});
-     add(new THREE.Mesh(new THREE.BoxGeometry(0.44,0.18,0.55),liner),0,0,0.12,piv);
-     add(new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.16),std({color:0x1a1410,metalness:0.7,roughness:0.55,emissive:0x5a2008,emissiveIntensity:0.35})),0,0,-0.12,piv);
-     const glow=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.14,0.7),mGlow);glow.position.set(0,0,0.55);piv.add(glow);
-     const flames=[fl(piv,0.22,0.08,3.6,0,0.72),fl(piv,0.14,0.03,2.4,1,0.72)];
-     return {bay,piv,liner,glow,flames};
+     const bay=new THREE.Group();bay.position.set(0.7*sd,-0.03,6.95);drone.add(bay);   // origin on the flap hinge line
+     // fixed sidewalls with swept trailing edges (longer at the top)
+     add(new THREE.Mesh(wallGeo,mWall),0.47,0,0,bay);add(new THREE.Mesh(wallGeo,mWall),-0.435,0,0,bay);
+     // throat and turbine face, deep inside the duct
+     const liner=std({color:0x161514,metalness:0.55,roughness:0.6,emissive:0xff6a2a,emissiveIntensity:0,side:THREE.DoubleSide});
+     // the throat, just aft of the aft-body face: dark ceramic with the hot turbine and flameholders glowing through it
+     add(new THREE.Mesh(new THREE.PlaneGeometry(0.86,0.44),liner),0,0,0.075,bay);
+     add(new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.18),std({color:0x1a1410,metalness:0.7,roughness:0.55,emissive:0x5a2008,emissiveIntensity:0.35})),0,0,0.08,bay);
+     // vectoring group: both flaps pitch together about the hinge
+     const piv=new THREE.Group();bay.add(piv);
+     const mkFlap=up=>{const h=new THREE.Group();h.position.set(0,up?0.245:-0.245,0);piv.add(h);
+       const o=new THREE.Mesh(flapGeo,mNoz);if(!up)o.rotation.z=PI;h.add(o);
+       const ii=new THREE.Mesh(flapGeo,mIn);ii.scale.set(0.97,0.5,0.97);ii.position.y=up?-0.042:0.042;if(!up)ii.rotation.z=PI;h.add(ii);return h;};
+     const top=mkFlap(true),bot=mkFlap(false);
+     const glow=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.3,0.6),mGlow);glow.position.set(0,0,0.32);piv.add(glow);
+     const flames=[fl(piv,0.3,0.1,3.8,0,0.55),fl(piv,0.19,0.04,2.6,1,0.55)];flames.forEach(f=>f.scale.set(1.35,0.75,1));
+     return {bay,piv,liner,glow,flames,top,bot};
    };
    const L=mkNoz(-1),R=mkNoz(1);
-   nozL=L.piv;nozR=R.piv;nozP=nozL; // keep nozP for any legacy refs; animation drives both
+   nozL=L.piv;nozR=R.piv;nozP=nozL;nozFlaps=[L,R];
    mLiner=L.liner;mLiners=[L.liner,R.liner];exhaust=L.glow;exhausts=[L.glow,R.glow];
    abFlame=[...L.flames,...R.flames];
    abLight=new THREE.PointLight(0xff9a4a,0,26,2);abLight.position.set(0,0.05,8.4);drone.add(abLight);
-   // soft secondary glow for the other bay
    {const al=new THREE.PointLight(0xff8a3a,0,18,2);al.position.set(0.55,0.0,8.1);drone.add(al);abLight.userData.twin=al;}}
   // ---------- exterior lights: nav (red left, green right, white tail), red beacons, white double-flash strobes, landing, taxi, logo ----------
   {const top=fusTopY(0.6,0)+0.06,bot=fusBotY(0.6,0)-0.06;
@@ -3969,23 +4069,25 @@ function frame(now){
     const sb=ease(anim.sb),dr=ease(anim.door);sbrakes.forEach(b=>{b.piv.rotation.x=b.dir*sb*b.max;b.well.visible=sb>0.01;});
     gearDoors.forEach(d=>{d.h.rotation.z=d.sd*dr*d.max;});
     canopyG.visible=camMode!=='cockpit';}
-  // twin buried nozzles: shared pitch, differential pitch for yaw (Russian 3-D TVC on 2-D petals)
+  // twin 2-D nozzles: shared pitch, differential pitch for yaw; flaps schedule with power (open at idle, closed at military
+  // power, opening in afterburner) and close down to about 7° of boat-tail when the engines are off
   {const tp=ac.tvP||0,ty=ac.tvY||0,df=(ac.thrDiff||0)*TVC.max*0.45;
    if(nozL&&nozR){nozL.rotation.set(-(tp)+ty*0.55+df,0,0);nozR.rotation.set(-(tp)-ty*0.55-df,0,0);}
-   else if(nozP)nozP.rotation.set(-tp,ty,0);}
+   else if(nozP)nozP.rotation.set(-tp,ty,0);
+   const want=sim.lit?0.12-0.09*clamp((82-sim.n2)/22,0,1)-0.2*(sim.ab||0):0.12;nozFlaps.forEach(n=>{n.cv=n.cv==null?want:n.cv+(want-n.cv)*(1-exp(-dtFrame/0.6));n.top.rotation.x=n.cv;n.bot.rotation.x=-n.cv;});}
   const th=engNet()/((ENG.thrustAB||ENG.thrustMax)*engN());mGlow.opacity=sim.lit?0.03+0.08*th:0;
   (exhausts.length?exhausts:[exhaust]).forEach((ex,i)=>{if(ex){ex.scale.z=0.35+1.1*th;ex.scale.x=0.9+0.15*th;}});
   // afterburner lights above about 90 % thrust — shorter plumes stay partly tucked in the troughs
   {const want=sim.ab>0.005?0.28+0.55*sim.ab:0;abLvl+=(want-abLvl)*(1-exp(-dtFrame/0.25));const on=abLvl>0.01;abFlame.forEach((m,i)=>{m.visible=on;if(on){m.material.uniforms.uT.value=now/1000;m.material.uniforms.uI.value=abLvl*(i%2?1.0:0.75);m.scale.set(1.05,0.5,0.45+0.4*abLvl+0.03*sin(now/37+i));}});
    if(abLight){abLight.intensity=abLvl*42;if(abLight.userData.twin)abLight.userData.twin.intensity=abLvl*36;}
-   const li=sim.lit?0.1+0.9*th+abLvl*2.2:0;(mLiners.length?mLiners:[mLiner]).forEach(m=>{if(m)m.emissiveIntensity=li;});}
+   const li=sim.lit?0.04+0.5*th*th+abLvl*2.0:0;(mLiners.length?mLiners:[mLiner]).forEach(m=>{if(m)m.emissiveIntensity=li;});}
   strobe.visible=LIGHTS.strb&&((now/1000)%1.2)<0.042;
   // exterior lights follow their switches (taxi light only with the nose gear down); landing lamps light the ground, strongest at night
   {const on=ACL.pts.geometry.getAttribute('aOn');let ch=false;ACL.keys.forEach((k,i)=>{const v=(LIGHTS[k]&&(k!=='taxi'||ac.gearT>0.9))?1:0;if(on.array[i]!==v){on.array[i]=v;ch=true;}});if(ch)on.needsUpdate=true;
    const nk=GLU.uNight.value;ACL.ldg.intensity=LIGHTS.ldg?220000*(0.05+0.95*nk):0;ACL.taxi.intensity=(LIGHTS.taxi&&ac.gearT>0.9)?20000*(0.06+0.94*nk):0;
    ACL.beams.forEach(b=>{const on=LIGHTS[b.k]&&(b.k!=='taxi'||ac.gearT>0.9);b.m.uniforms.uI.value=on?(b.k==='ldg'?0.07:0.06)*clamp((nk-0.25)/0.75,0,1):0;});
    const bc=LIGHTS.bcn&&((now/1000)%1)<0.11;ACL.lens.forEach(b=>b.material.color.setHex(bc?0xff3020:0x5a1008));}
-  GLU.uTime.value=now/1000;{const w=SCEN[scen].wind,sp=Math.hypot(w[0],w[2]);if(sp>0.5)WATER.wind.value.set(w[0]/sp,w[2]/sp,clamp((sp+3)/13,0,1));else WATER.wind.value.set(-0.7071,0.7071,0.25);}GLU.uScale.value=renderer.domElement.height*camera.projectionMatrix.elements[5]*0.5;
+  GLU.uTime.value=now/1000;if(SHIPS)SHIPS.tick(dtFrame*(typeof timeK!=='undefined'?timeK:1),now/1000);{const w=SCEN[scen].wind,sp=Math.hypot(w[0],w[2]);if(sp>0.5)WATER.wind.value.set(w[0]/sp,w[2]/sp,clamp((sp+3)/13,0,1));else WATER.wind.value.set(-0.7071,0.7071,0.25);}GLU.uScale.value=renderer.domElement.height*camera.projectionMatrix.elements[5]*0.5;
   sun.target.position.copy(ac.pos);sun.position.copy(ac.pos).add(SUNOFF);
   // PAPI colours
   papiEnds.forEach((q,k)=>{const l=local(q.end,ac.pos);const ang=atan2(ac.pos.y-AC.gearH-q.end.ap.elev,max(1,q.end.aim-l.u))/DEG;const red=ang<[2.5,2.8,3.2,3.5][q.i];papiAttr.setXYZ(k,1,red?0.15:1,red?0.15:1);});papiAttr.needsUpdate=true;
@@ -4106,7 +4208,7 @@ setInterval(()=>{if(!warmUp.done||camMode==='cockpit'||document.hidden)return;(w
 {let n=0;const t=setInterval(()=>{n++;if((PHOTO.ground>=SAT.N*SAT.N&&PHOTO.base>=8)||n>12){clearInterval(t);(window.requestIdleCallback||setTimeout)(()=>warmUp());}},500);}
 applyQuality(SETTINGS.q);
 if(SETTINGS.route){const[d_,a_]=SETTINGS.route;if(AIRPORTS.some(x=>x.id===d_)&&AIRPORTS.some(x=>x.id===a_))queueMicrotask(()=>{try{window.__hawk.setRoute(d_,a_);}catch(e){}});}
-window.__hawk={PHOTO,SETTINGS,PAUSE,PHYS,TOPO,BASE,FLARE,audio,gameAudio,PERF,drone,gearUnits,LOAD,get OSMB(){return osmCity&&osmCity.OSMB;},ORB,PR,LIGHTS,setTod:(t)=>{tod=t;applyTOD();},GLU,renderer,CLD,camera,FINE,ISTHI,frame:t=>frame(t),get warmed(){return !!warmUp.done;},get origin(){return origin;},pickEnds,setRoute:(d,a)=>{depAp=AIRPORTS.find(x=>x.id===d);arrAp=AIRPORTS.find(x=>x.id===a);$('selDep').value=d;$('selArr').value=a;pickEnds();},setTimeK,get ab(){return [abLvl,abFlame.map(m=>m.visible)];},gnd,TERR,ll,BRIDGES,SAT,setCam:(m)=>{camMode=m;fb.set=false;},ck,ckHits,ac,inp,sim,AC,ap,apMode,apSel,AIRPORTS,get target(){return target;},setTarget,local,worldAt,setThrottle,toggleGear,cycleFlaps,toggleBrk,toggleSplr,startGame,vref};
+window.__hawk={PHOTO,SETTINGS,PAUSE,PHYS,TOPO,BASE,FLARE,audio,gameAudio,PERF,drone,gearUnits,LOAD,get OSMB(){return osmCity&&osmCity.OSMB;},ORB,PR,LIGHTS,setTod:(t)=>{tod=t;applyTOD();},GLU,renderer,CLD,camera,FINE,ISTHI,frame:t=>frame(t),get warmed(){return !!warmUp.done;},get origin(){return origin;},pickEnds,setRoute:(d,a)=>{depAp=AIRPORTS.find(x=>x.id===d);arrAp=AIRPORTS.find(x=>x.id===a);$('selDep').value=d;$('selArr').value=a;pickEnds();},setTimeK,get ab(){return [abLvl,abFlame.map(m=>m.visible)];},gnd,TERR,ll,BRIDGES,SAT,setCam:(m)=>{camMode=m;fb.set=false;},setInsp:(v)=>{ck.insp=v;},get ac(){return ac;},ck,ckHits,ac,inp,sim,AC,ap,apMode,apSel,AIRPORTS,get target(){return target;},setTarget,local,worldAt,setThrottle,toggleGear,cycleFlaps,toggleBrk,toggleSplr,startGame,vref};
 requestAnimationFrame(frame);
 })();
 </script>
